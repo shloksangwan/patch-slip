@@ -1,0 +1,31 @@
+name: Verify Patch Slip
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - run: python -B -m unittest discover -s tests -v
+      - name: Replay bundled regressions and inspect release decisions
+        run: |
+          set +e
+          python -B -m proofpatch --ranker lexical --out runs/ci
+          rc=$?
+          set -e
+          test "$rc" -eq 2
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          cases = json.loads(Path('runs/ci/evidence.json').read_text())
+          assert {c['id']: c['status'] for c in cases} == {
+              'boolean-option': 'verified',
+              'path-diagnostic': 'verified',
+              'wrapped-help': 'needs_review',
+          }
+          PY

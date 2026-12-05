@@ -1,0 +1,20 @@
+{
+  "id": "wrapped-help",
+  "title": "Wrapped help inserts an extra blank row",
+  "summary": "At narrow terminal widths, a multiline option description adds an unexpected blank row between consecutive options.",
+  "upstream": "https://github.com/pallets/click",
+  "issue_url": "https://github.com/pallets/click/issues/1831",
+  "base_sha": "7b1429d0fe234b59617bd771ddff31e228f0ff58",
+  "fix_sha": "bc21607df91d6c18f8c1054b82a59127cd17f0ea",
+  "previous_sha": "3307fc051bba33048755f9591061f46cb5af2f26",
+  "expected_files": [
+    "src/click/formatting.py"
+  ],
+  "license": "BSD-3-Clause",
+  "upstream_package_path": "click/",
+  "previous_upstream_package_path": "click/",
+  "provenance": "Complete upstream Python package, unchanged, rooted at src/click. Patch Slip's four independent unittest checks replay the reported behavior locally. These records do not assert a historical CI run failed.",
+  "expected_symbols": [
+    "src/click/formatting.py::HelpFormatter.write_dl"
+  ]
+}

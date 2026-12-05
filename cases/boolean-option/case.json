@@ -1,0 +1,20 @@
+{
+  "id": "boolean-option",
+  "title": "A value-taking option is reported as a switch",
+  "summary": "Applications inspecting option metadata misidentify a Boolean argument that takes a value as a stand-alone switch.",
+  "upstream": "https://github.com/pallets/click",
+  "issue_url": "https://github.com/pallets/click/issues/1925",
+  "base_sha": "ad52b19c84ab47cf6ec4df25b4e89ac939c3b253",
+  "fix_sha": "ee56925bc4f5451a125317e183f498e8bd1aecb3",
+  "previous_sha": "b131f71de8bba96e367da7c7e9b5fbf721670e28",
+  "expected_files": [
+    "src/click/core.py"
+  ],
+  "license": "BSD-3-Clause",
+  "upstream_package_path": "src/click/",
+  "previous_upstream_package_path": "src/click/",
+  "provenance": "Complete upstream Python package, unchanged, rooted at src/click. Patch Slip's four independent unittest checks replay the reported behavior locally. These records do not assert a historical CI run failed.",
+  "expected_symbols": [
+    "src/click/core.py::Option.__init__"
+  ]
+}

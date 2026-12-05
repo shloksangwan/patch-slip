@@ -1,0 +1,22 @@
+..................................................................x..... [ 24%]
+.......................................F................................ [ 49%]
+.......................................................sssssssssssssssss [ 74%]
+ssss.................................................................... [ 98%]
+...                                                                      [100%]
+=================================== FAILURES ===================================
+________________ test_formatting_usage_multiline_option_padding ________________
+tests/test_formatting.py:326: in test_formatting_usage_multiline_option_padding
+    assert result.output.splitlines() == [
+E   AssertionError: assert ['Usage: foo ...ge and exit.'] == ['Usage: foo ...ps.', '', ...]
+E     At index 5 diff: '  --help      Show this message and exit.' != ''
+E     Right contains one more item: '  --help      Show this message and exit.'
+E     Full diff:
+E       [
+E        'Usage: foo [OPTIONS]',
+E        '',
+E        'Options:',...
+E     
+E     ...Full output truncated (6 lines hidden), use '-vv' to show
+=========================== short test summary info ============================
+FAILED tests/test_formatting.py::test_formatting_usage_multiline_option_padding
+1 failed, 268 passed, 21 skipped, 1 xfailed in 0.40s

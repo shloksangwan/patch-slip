@@ -1,0 +1,20 @@
+{
+  "id": "path-diagnostic",
+  "title": "An unreadable file reports the wrong permission",
+  "summary": "When a CLI needs read access to an existing file, its error tells the user to make the file executable instead.",
+  "upstream": "https://github.com/pallets/click",
+  "issue_url": "https://github.com/pallets/click/pull/2236",
+  "base_sha": "456fbb6b0053fb01bedf90b64999b0a3c645a3cd",
+  "fix_sha": "92cebe902aa7f03a89f6b261d897964dd9c5fa43",
+  "previous_sha": "24992ce4606c62cff4df5ceabcb5a4215d991a1d",
+  "expected_files": [
+    "src/click/types.py"
+  ],
+  "license": "BSD-3-Clause",
+  "upstream_package_path": "src/click/",
+  "previous_upstream_package_path": "src/click/",
+  "provenance": "Complete upstream Python package, unchanged, rooted at src/click. Patch Slip's four independent unittest checks replay the reported behavior locally. These records do not assert a historical CI run failed.",
+  "expected_symbols": [
+    "src/click/types.py::Path.convert"
+  ]
+}

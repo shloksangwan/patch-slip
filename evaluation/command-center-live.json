@@ -1,0 +1,534 @@
+{
+  "source": "Live HTTP acceptance run on a local SIE service. Uploaded logs and session identifiers are excluded.",
+  "test_driver": "evaluation/check_command_center.py",
+  "events": 58,
+  "cases": [
+    {
+      "id": "boolean-option",
+      "case_mode": "sie",
+      "status": "verified",
+      "patch_sha256": "62dc5e4b0439eeff619fc3beb49ae147622c97fff5772f7ca2d8dc822bc78665",
+      "decision": {
+        "verdict": "Accept",
+        "rules": [
+          {
+            "name": "Reproduced failure",
+            "passed": true,
+            "reason": "Original regression must fail before a repair can be considered."
+          },
+          {
+            "name": "Frozen regression tests",
+            "passed": true,
+            "reason": "The same number of tests must pass after the candidate edit."
+          },
+          {
+            "name": "Original compatibility",
+            "passed": true,
+            "reason": "The previously passing compatibility test must still pass."
+          },
+          {
+            "name": "Independent upstream suite",
+            "passed": true,
+            "reason": "A matching audited patch must preserve the wider suite."
+          }
+        ],
+        "reason": "Restore a guard from the previous assignment in Option.__init__",
+        "approval_required": true
+      }
+    },
+    {
+      "id": "path-diagnostic",
+      "case_mode": "sie",
+      "status": "verified",
+      "patch_sha256": "9bdbd1e041cd19aa55e777294a4fcc1c5ca2e9eff1012f462234fe013cdfc64f",
+      "decision": {
+        "verdict": "Accept",
+        "rules": [
+          {
+            "name": "Reproduced failure",
+            "passed": true,
+            "reason": "Original regression must fail before a repair can be considered."
+          },
+          {
+            "name": "Frozen regression tests",
+            "passed": true,
+            "reason": "The same number of tests must pass after the candidate edit."
+          },
+          {
+            "name": "Original compatibility",
+            "passed": true,
+            "reason": "The previously passing compatibility test must still pass."
+          },
+          {
+            "name": "Independent upstream suite",
+            "passed": true,
+            "reason": "A matching audited patch must preserve the wider suite."
+          }
+        ],
+        "reason": "Restore a literal under the same historical condition in Path.convert",
+        "approval_required": true
+      }
+    },
+    {
+      "id": "wrapped-help",
+      "case_mode": "sie",
+      "status": "needs_review",
+      "patch_sha256": "88056021382d4194815b974d0ffa5a7a83c3bc69bf5c2dce4f876c80af8eca42",
+      "decision": {
+        "verdict": "Hold",
+        "rules": [
+          {
+            "name": "Reproduced failure",
+            "passed": true,
+            "reason": "Original regression must fail before a repair can be considered."
+          },
+          {
+            "name": "Frozen regression tests",
+            "passed": true,
+            "reason": "The same number of tests must pass after the candidate edit."
+          },
+          {
+            "name": "Original compatibility",
+            "passed": false,
+            "reason": "The previously passing compatibility test must still pass."
+          },
+          {
+            "name": "Independent upstream suite",
+            "passed": false,
+            "reason": "A matching audited patch must preserve the wider suite."
+          }
+        ],
+        "reason": "Requested behavior conflicts with a previously passing upstream test.",
+        "approval_required": false
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "case_id": "boolean-option",
+      "decision": "approve",
+      "patch_sha256": "62dc5e4b0439eeff619fc3beb49ae147622c97fff5772f7ca2d8dc822bc78665",
+      "action": "Applied to isolated review copy",
+      "at": "2026-12-03T07:02:42.900+00:00",
+      "note": "Acceptance run",
+      "source_sha256": "566300db9b2528dd798efc0b6d48d8f426a9a08ef007fa961e0c6bcb221253a6"
+    },
+    {
+      "case_id": "wrapped-help",
+      "decision": "reject",
+      "patch_sha256": "88056021382d4194815b974d0ffa5a7a83c3bc69bf5c2dce4f876c80af8eca42",
+      "action": "Rejected",
+      "at": "2026-12-03T07:02:42.904+00:00",
+      "note": "Acceptance run",
+      "source_sha256": null
+    }
+  ],
+  "trace": [
+    {
+      "case_id": null,
+      "stage": "queued",
+      "detail": "Judge run queued.",
+      "at": "2026-12-03T07:02:40.913+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": null,
+      "stage": "control",
+      "detail": "Presenter selected step.",
+      "at": "2026-12-03T07:02:40.916+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "boolean-option",
+      "stage": "Ingest",
+      "detail": "Preparing a disposable copy of the pinned source and tests.",
+      "at": "2026-12-03T07:02:40.916+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": null,
+      "stage": "control",
+      "detail": "Presenter selected resume.",
+      "at": "2026-12-03T07:02:40.919+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "boolean-option",
+      "stage": "Policy check",
+      "detail": "Only existing Python files under src/ may be changed.",
+      "at": "2026-12-03T07:02:40.923+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "boolean-option",
+      "stage": "Baseline test",
+      "detail": "Ran the frozen regression tests on the broken revision.",
+      "at": "2026-12-03T07:02:40.974+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "boolean-option",
+      "stage": "Reproduced",
+      "detail": "4 tests ran against the failing revision.",
+      "at": "2026-12-03T07:02:40.975+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "boolean-option",
+      "stage": "Compatibility baseline",
+      "detail": "Checked existing behavior before any edit.",
+      "at": "2026-12-03T07:02:41.020+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "boolean-option",
+      "stage": "Source search",
+      "detail": "Indexed 451 functions and source regions.",
+      "at": "2026-12-03T07:02:41.039+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "boolean-option",
+      "stage": "SIE score",
+      "detail": "The reranker scored the shortlisted source snippets.",
+      "at": "2026-12-03T07:02:41.359+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "boolean-option",
+      "stage": "Ranked functions",
+      "detail": "sie ranked 12 source regions.",
+      "at": "2026-12-03T07:02:41.360+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "boolean-option",
+      "stage": "Proposed patch",
+      "detail": "Restore a guard from the previous assignment in Option.__init__",
+      "at": "2026-12-03T07:02:41.407+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "boolean-option",
+      "stage": "Trial 1",
+      "detail": "Restore a guard from the previous assignment in Option.__init__",
+      "at": "2026-12-03T07:02:41.461+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "boolean-option",
+      "stage": "Regression suite passed",
+      "detail": "4 tests passed with the original test checksum.",
+      "at": "2026-12-03T07:02:41.464+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "boolean-option",
+      "stage": "Compatibility check",
+      "detail": "Tested the patch against the original behavior.",
+      "at": "2026-12-03T07:02:41.516+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "boolean-option",
+      "stage": "Decision",
+      "detail": "Restore a guard from the previous assignment in Option.__init__",
+      "at": "2026-12-03T07:02:41.521+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "boolean-option",
+      "stage": "Message guard",
+      "detail": "Configure SIE_GUARD_MODEL to release generated messages.",
+      "at": "2026-12-03T07:02:41.522+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "boolean-option",
+      "stage": "case_complete",
+      "detail": "Restore a guard from the previous assignment in Option.__init__",
+      "at": "2026-12-03T07:02:41.523+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "path-diagnostic",
+      "stage": "Ingest",
+      "detail": "Preparing a disposable copy of the pinned source and tests.",
+      "at": "2026-12-03T07:02:41.524+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "path-diagnostic",
+      "stage": "Policy check",
+      "detail": "Only existing Python files under src/ may be changed.",
+      "at": "2026-12-03T07:02:41.530+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "path-diagnostic",
+      "stage": "Baseline test",
+      "detail": "Ran the frozen regression tests on the broken revision.",
+      "at": "2026-12-03T07:02:41.606+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "path-diagnostic",
+      "stage": "Reproduced",
+      "detail": "4 tests ran against the failing revision.",
+      "at": "2026-12-03T07:02:41.607+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "path-diagnostic",
+      "stage": "Compatibility baseline",
+      "detail": "Checked existing behavior before any edit.",
+      "at": "2026-12-03T07:02:41.665+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "path-diagnostic",
+      "stage": "Source search",
+      "detail": "Indexed 445 functions and source regions.",
+      "at": "2026-12-03T07:02:41.689+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "path-diagnostic",
+      "stage": "SIE score",
+      "detail": "The reranker scored the shortlisted source snippets.",
+      "at": "2026-12-03T07:02:41.968+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "path-diagnostic",
+      "stage": "Ranked functions",
+      "detail": "sie ranked 12 source regions.",
+      "at": "2026-12-03T07:02:41.969+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "path-diagnostic",
+      "stage": "Proposed patch",
+      "detail": "Restore a literal under the same historical condition in Path.convert",
+      "at": "2026-12-03T07:02:42.013+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "path-diagnostic",
+      "stage": "Trial 1",
+      "detail": "Restore a literal under the same historical condition in Path.convert",
+      "at": "2026-12-03T07:02:42.080+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "path-diagnostic",
+      "stage": "Proposed patch",
+      "detail": "Restore a literal under the same historical condition in Path.convert",
+      "at": "2026-12-03T07:02:42.083+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "path-diagnostic",
+      "stage": "Trial 2",
+      "detail": "Restore a literal under the same historical condition in Path.convert",
+      "at": "2026-12-03T07:02:42.151+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "path-diagnostic",
+      "stage": "Proposed patch",
+      "detail": "Restore a literal under the same historical condition in Path.convert",
+      "at": "2026-12-03T07:02:42.154+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "path-diagnostic",
+      "stage": "Trial 3",
+      "detail": "Restore a literal under the same historical condition in Path.convert",
+      "at": "2026-12-03T07:02:42.218+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "path-diagnostic",
+      "stage": "Proposed patch",
+      "detail": "Restore a literal under the same historical condition in Path.convert",
+      "at": "2026-12-03T07:02:42.220+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "path-diagnostic",
+      "stage": "Trial 4",
+      "detail": "Restore a literal under the same historical condition in Path.convert",
+      "at": "2026-12-03T07:02:42.283+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "path-diagnostic",
+      "stage": "Regression suite passed",
+      "detail": "4 tests passed with the original test checksum.",
+      "at": "2026-12-03T07:02:42.285+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "path-diagnostic",
+      "stage": "Compatibility check",
+      "detail": "Tested the patch against the original behavior.",
+      "at": "2026-12-03T07:02:42.339+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "path-diagnostic",
+      "stage": "Decision",
+      "detail": "Restore a literal under the same historical condition in Path.convert",
+      "at": "2026-12-03T07:02:42.345+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "path-diagnostic",
+      "stage": "Message guard",
+      "detail": "Configure SIE_GUARD_MODEL to release generated messages.",
+      "at": "2026-12-03T07:02:42.346+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "path-diagnostic",
+      "stage": "case_complete",
+      "detail": "Restore a literal under the same historical condition in Path.convert",
+      "at": "2026-12-03T07:02:42.347+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "wrapped-help",
+      "stage": "Ingest",
+      "detail": "Preparing a disposable copy of the pinned source and tests.",
+      "at": "2026-12-03T07:02:42.349+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "wrapped-help",
+      "stage": "Policy check",
+      "detail": "Only existing Python files under src/ may be changed.",
+      "at": "2026-12-03T07:02:42.355+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "wrapped-help",
+      "stage": "Baseline test",
+      "detail": "Ran the frozen regression tests on the broken revision.",
+      "at": "2026-12-03T07:02:42.402+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "wrapped-help",
+      "stage": "Reproduced",
+      "detail": "4 tests ran against the failing revision.",
+      "at": "2026-12-03T07:02:42.403+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "wrapped-help",
+      "stage": "Compatibility baseline",
+      "detail": "Checked existing behavior before any edit.",
+      "at": "2026-12-03T07:02:42.446+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "wrapped-help",
+      "stage": "Source search",
+      "detail": "Indexed 391 functions and source regions.",
+      "at": "2026-12-03T07:02:42.464+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "wrapped-help",
+      "stage": "SIE score",
+      "detail": "The reranker scored the shortlisted source snippets.",
+      "at": "2026-12-03T07:02:42.732+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "wrapped-help",
+      "stage": "Ranked functions",
+      "detail": "sie ranked 12 source regions.",
+      "at": "2026-12-03T07:02:42.733+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "wrapped-help",
+      "stage": "Proposed patch",
+      "detail": "Restore 1 earlier source hunk(s) in src/click/formatting.py",
+      "at": "2026-12-03T07:02:42.776+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "wrapped-help",
+      "stage": "Trial 1",
+      "detail": "Restore 1 earlier source hunk(s) in src/click/formatting.py",
+      "at": "2026-12-03T07:02:42.823+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "wrapped-help",
+      "stage": "Regression suite passed",
+      "detail": "4 tests passed with the original test checksum.",
+      "at": "2026-12-03T07:02:42.825+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "wrapped-help",
+      "stage": "Compatibility check",
+      "detail": "Tested the patch against the original behavior.",
+      "at": "2026-12-03T07:02:42.870+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "wrapped-help",
+      "stage": "Human decision required",
+      "detail": "Requested behavior conflicts with a previously passing upstream test.",
+      "at": "2026-12-03T07:02:42.871+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "wrapped-help",
+      "stage": "Decision",
+      "detail": "Requested behavior conflicts with a previously passing upstream test.",
+      "at": "2026-12-03T07:02:42.874+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "wrapped-help",
+      "stage": "Message guard",
+      "detail": "Configure SIE_GUARD_MODEL to release generated messages.",
+      "at": "2026-12-03T07:02:42.875+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "wrapped-help",
+      "stage": "case_complete",
+      "detail": "Requested behavior conflicts with a previously passing upstream test.",
+      "at": "2026-12-03T07:02:42.876+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": null,
+      "stage": "finished",
+      "detail": "Run finished.",
+      "at": "2026-12-03T07:02:42.877+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "boolean-option",
+      "stage": "review",
+      "detail": "Applied to isolated review copy",
+      "at": "2026-12-03T07:02:42.900+00:00",
+      "mode": "sie"
+    },
+    {
+      "case_id": "wrapped-help",
+      "stage": "review",
+      "detail": "Rejected",
+      "at": "2026-12-03T07:02:42.904+00:00",
+      "mode": "sie"
+    }
+  ]
+}

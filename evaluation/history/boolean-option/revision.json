@@ -1,0 +1,5 @@
+{
+  "upstream": "https://github.com/pallets/click",
+  "sha": "b131f71de8bba96e367da7c7e9b5fbf721670e28",
+  "path": "src/click/"
+}

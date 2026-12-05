@@ -1,0 +1,810 @@
+<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><title>Patch Slip · Repair evidence</title><meta name="description" content="Patch Slip test results, source ranking and verified changes."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23943428' d='M5 2h15l7 7v21H5z'/%3E%3Cpath fill='none' stroke='white' stroke-width='2' d='M10 14h12m-12 6h10'/%3E%3C/svg%3E"><script>try {
+  document.documentElement.dataset.theme = localStorage.getItem('patchslip.theme') === 'dark' ? 'dark' : 'light';
+} catch {}</script><style>:root{color-scheme:light;--ui:Inter,"Noto Sans Devanagari",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--mono:"IBM Plex Mono","Noto Sans Devanagari",monospace;--text-xs:12px;--text-sm:13px;--text-base:14px;--text-md:16px;--text-lg:20px;--text-xl:28px;--text-display:32px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s8:32px;--s10:40px;--radius:5px;--motion:180ms;
+--paper:#f5f4f0;--surface:#fffefa;--inset:#eeede8;--ink:#262624;--muted:#595c56;--line:#d5d5cc;--accent:#9e3828;--accent-bg:#f7eae3;--on-accent:#fffcf8;--good:#276346;--good-bg:#e6f1e9;--warn:#80500e;--warn-bg:#f6edda;--bad:#9b3829;--bad-bg:#f9e9e2;--focus:#146693;
+--nav-bg:#292a26;--nav-ink:#faf8f0;--nav-muted:#d1d1c5;--nav-active:#42443c;--nav-border:#55574e;--mark:#f3987d;--terminal:#242925;--term-line:#424941;--term-ink:#f0eee4;--term-muted:#b5bcb0;--term-focus:#ffc3a6;--terminal-focus-bg:#3e342b;--backdrop:rgb(22 26 22 / 58%)}
+[data-theme=dark]{color-scheme:dark;--paper:#1d1f1c;--surface:#242722;--inset:#2b2e28;--ink:#f2f0e8;--muted:#babeb2;--line:#474b41;--accent:#f2a48a;--accent-bg:#402f28;--on-accent:#2a1d17;--good:#a3d1ab;--good-bg:#263b2e;--warn:#edc078;--warn-bg:#3d3524;--bad:#f0a58c;--bad-bg:#412e26;--focus:#9ed5ee;--nav-bg:#161815;--nav-active:#33372f;--nav-border:#42463e;--terminal:#161a17;--terminal-focus-bg:#312922}
+:root{--code-green:#b8dcb7;--code-blue:#badbec}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--ui);-webkit-font-smoothing:antialiased}
+.frame{width:min(1360px,100%);margin:auto;padding:0 clamp(18px,4.4vw,72px)}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,summary:focus-visible,pre:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.skip{position:absolute;left:10px;top:-200px;background:var(--surface);padding:6px 12px;z-index:5}
+.skip:focus{top:8px}
+.top{background:var(--nav-bg);color:var(--nav-ink)}
+.brand-row{display:flex;align-items:center;justify-content:space-between;min-height:59px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:730;font-size:21px;letter-spacing:-1px}
+.logo{clip-path:polygon(0 0,65% 0,100% 26%,100% 100%,0 100%);height:25px;width:26px;border:2px solid var(--mark);background:var(--mark);color:var(--accent);display:grid;place-content:center;font:800 20px/1 var(--ui);border-radius:1px;position:relative}.logo:after{content:"";width:13px;height:5px;border-block:2px solid var(--nav-bg);position:absolute;top:9px;left:4px}
+.header-actions{display:flex;align-items:center;gap:12px}.header-actions a{color:var(--nav-ink);text-underline-offset:3px;font-size:13px}.header-actions button{border:1px solid var(--nav-muted);border-radius:var(--radius);font:500 13px var(--ui);background:var(--nav-bg);color:var(--nav-ink);padding:6px 10px;cursor:pointer}.header-actions :focus-visible{outline-color:var(--mark)}
+.intro{padding:28px 0 16px;display:flex;align-items:baseline;justify-content:space-between;gap:18px}
+.intro h1{font-size:clamp(28px,3.4vw,44px);letter-spacing:-.045em;line-height:1;margin:0;font-weight:650}
+.intro p{font:12px/1.6 var(--mono);margin:0;color:var(--muted)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);overflow:hidden;margin:9px 0 30px}
+.metrics>div{display:flex;flex-direction:column;gap:5px;padding:15px 22px;border-right:1px solid var(--line)}
+.metrics>div:last-child{border:0}
+.metrics span{font-size:12px;color:var(--muted);font-weight:620}
+.metrics strong{font:600 32px/1.2 var(--ui);letter-spacing:-1.3px;font-variant-numeric:tabular-nums}
+.metrics em{font:normal 11px var(--mono);color:var(--muted);letter-spacing:0}
+.workspace{display:grid;grid-template-columns:minmax(190px,24%) minmax(0,1fr);gap:clamp(15px,2.8vw,40px);align-items:start;padding-bottom:80px}
+nav{position:sticky;top:16px}
+nav h2{margin:0 0 10px;font-size:15px;font-weight:650}
+.case-group{padding:12px 0;border-top:1px solid var(--line)}
+.case-group:last-child{border-bottom:1px solid var(--line)}
+.case-choices{display:flex;gap:5px;flex-wrap:wrap}
+.case-link{display:block;text-decoration:none;color:var(--ink);padding:5px 7px;border:1px solid var(--line);border-radius:4px;overflow-wrap:anywhere;font-size:12px}
+.case-link:hover{background:var(--inset)}
+.case-link[aria-current]{background:var(--accent-bg);border-color:var(--accent)}
+.case-link small{color:var(--muted);font-size:11px}
+.nav-title{display:block;font-size:14px;font-weight:650;line-height:1.35;margin-bottom:6px}
+.section-label{padding:10px 18px;background:var(--inset);margin:0}
+.dot,.badge i{display:inline-block;width:6px;height:6px;background:currentColor;border-radius:50%}
+.dot{vertical-align:middle;margin:0 4px 2px 0}
+.green{color:var(--good)}
+.red{color:var(--bad)}
+.amber{color:var(--warn)}
+.muted{color:var(--muted)}
+.run{scroll-margin-top:15px;border-top:2px solid var(--accent);min-width:0}
+.run+.run:not([hidden]){margin-top:32px}
+article[hidden]+.run:not([hidden]){margin-top:0}
+.run-head{padding:18px 0 19px}
+.case-id{font:11px var(--mono);color:var(--muted);margin-bottom:5px;overflow-wrap:anywhere}
+.title-row{display:flex;gap:14px;align-items:baseline;justify-content:space-between}
+.title-row h2{font-size:clamp(23px,2.7vw,36px);font-weight:630;line-height:1.13;letter-spacing:-.042em;margin:0;overflow-wrap:anywhere}
+.title-row h2:focus{outline:0}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:20px;background:var(--inset);font:600 12px/1.5 var(--ui);white-space:nowrap}
+.badge.green,.exit.green{background:var(--good-bg)}
+.badge.red,.exit.red{background:var(--bad-bg)}
+.badge.amber{background:var(--warn-bg)}
+.summary,.reason{margin:8px 0;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.result-line{display:block;font:600 12px/1.45 var(--mono);overflow-wrap:anywhere}
+.earlier>summary,.more>summary{cursor:pointer;color:var(--muted);font-size:12px;text-decoration:underline;text-underline-offset:3px}
+.more>summary{padding:10px 16px}
+.earlier{margin-top:9px}
+.revisions{overflow-wrap:anywhere}
+.summary:empty{display:none}
+.meta,.revisions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;color:var(--muted);font:11px/1.5 var(--mono)}
+.meta{margin-top:11px}
+.source{text-underline-offset:3px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:0 0 14px;overflow:hidden;min-width:0}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+h3{margin:0;font-weight:650;font-size:16px;letter-spacing:-.027em}
+.reason{padding:0 18px;margin:12px 0}
+.stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.stages>div{padding:14px 18px;min-width:0}
+.stages>div+div{border-left:1px solid var(--line)}
+h4{margin:0 0 9px;font-size:12px;font-weight:640;color:var(--muted)}
+.check{padding:9px 0}
+.check+.check{border-top:1px dashed var(--line)}
+.check summary{cursor:pointer;list-style:none}
+.check summary::-webkit-details-marker{display:none}
+.check-row{display:flex;align-items:center;gap:9px}
+.exit{font:600 12px var(--mono);padding:4px 7px;border-radius:4px}
+.time{font:11px var(--mono);color:var(--muted)}
+.command{display:block;overflow-wrap:anywhere;font:12px/1.5 var(--mono);margin:8px 0}
+.expand{font-size:11px;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.expand::before{content:'▸ ';text-decoration:none}
+.check[open] .expand::before{content:'▾ '}
+.terminal,.diff{font:12px/1.6 var(--mono);margin:0;overflow:auto;tab-size:4}
+.terminal{background:var(--terminal);color:var(--term-ink);max-height:420px;margin-top:9px;border-radius:4px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.empty{padding:12px 18px;color:var(--muted);font-size:13px;margin:0}
+.stages .empty{padding:0}
+.diff{padding:8px 0;max-height:480px;line-height:1.7}
+.diff-line{display:block;padding:0 16px;min-width:max-content}
+.diff-line.file{color:var(--muted)}
+.diff-line.hunk{color:var(--ink);background:var(--inset)}
+.diff-line.add{background:var(--good-bg);color:var(--good)}
+.diff-line.remove{background:var(--bad-bg);color:var(--bad)}
+.diff-count{font:12px var(--mono);white-space:nowrap}
+.diff-count b:first-child{color:var(--good)}
+.diff-count b:last-child{color:var(--bad)}
+.revisions{padding:8px 16px;border-top:1px solid var(--line);background:var(--inset);font-size:10px}
+.revisions:empty{display:none}
+.revisions code{color:var(--ink)}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:12px/1.5 var(--mono);font-variant-numeric:tabular-nums}
+td,th{padding:9px 16px;text-align:left}
+th{color:var(--muted);font:600 11px var(--ui);background:var(--inset)}
+tr+tr td{border-top:1px solid var(--line)}
+table code{font:inherit;overflow-wrap:anywhere}
+.metric-chip{font-size:11px;color:var(--muted)}
+.metric-chip b{font:600 12px var(--mono);color:var(--accent)}
+.guard{margin:14px 18px;padding:10px 13px;border-left:3px solid var(--good);background:var(--good-bg);overflow-wrap:anywhere}
+.guard-no{background:var(--warn-bg);border-color:var(--warn)}
+.guard strong{display:block;font-size:13px}
+.guard code{font:12px var(--mono)}
+.guard p{color:var(--muted);font-size:12px;margin:4px 0 0}
+.timeline{margin:13px 20px 16px;padding:0;list-style:none}
+.timeline li{position:relative;display:grid;grid-template-columns:minmax(80px,25%) 1fr;gap:10px;padding:6px 0 7px 20px;border-left:1px solid var(--line);margin-left:3px;overflow-wrap:anywhere}
+.timeline li::before{position:absolute;content:'';left:-3px;top:14px;width:5px;height:5px;background:var(--muted);border-radius:50%}
+.timeline strong{font-size:12px}
+.timeline span{font:12px/1.5 var(--mono);color:var(--muted)}
+.comparison{margin-bottom:24px}
+.comparison>summary{padding:12px 16px;cursor:pointer;font-weight:620}
+.patch-actions{display:flex;gap:10px;align-items:center}
+.download{font-size:12px;font-weight:650;text-decoration:none;padding:4px 8px;background:var(--accent);color:var(--on-accent);border-radius:4px}
+.download:hover{text-decoration:underline}
+.paired-stat{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+.observed{font:12px/1.45 var(--mono);color:var(--bad);overflow-wrap:anywhere;margin:6px 0 8px}
+
+@media(max-width:780px){.frame{padding:0 16px}
+.intro{display:block;padding:28px 0 13px}
+.intro p{margin-top:8px;font-size:11px}
+.metrics{margin-bottom:19px}
+.metrics>div{padding:12px 10px}
+.metrics strong{font-size:25px}
+.metrics em{font-size:9px}
+.metrics span{font-size:11px}
+.workspace{display:block}
+nav{position:static;margin-bottom:18px}
+.case-group{padding:8px 0}.case-link{padding:4px 8px}
+.run-head{padding:15px 0}
+
+.title-row h2{font-size:25px}
+.meta{gap:5px 11px}
+.terminal,.diff{font-size:11px}
+.stages>div{padding:10px 12px}
+.timeline li{display:block}
+.timeline span{display:block}
+}
+
+@media(max-width:500px){.metrics{grid-template-columns:1fr 1fr}
+.metrics>div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+.metrics>div:nth-child(2){border-right:0}
+.stages{grid-template-columns:1fr}
+.stages>div+div{border-left:0;border-top:1px solid var(--line)}
+.title-row{align-items:flex-start}
+.badge{font-size:10px}
+.metrics em{display:block}
+.panel-head{padding:11px 12px}
+.timeline{margin:10px 13px}
+.metrics{border-radius:var(--radius)}
+.guard{margin:12px}
+.metric-chip{max-width:50%;text-align:right}
+.brand-row{min-height:49px}
+}
+
+@media print{.frame{max-width:none;padding:0}
+.top{background:var(--surface);color:var(--ink);border-bottom:1px solid var(--line)}
+.header-actions{display:none}
+.brand-row{min-height:40px}
+.intro{padding:15px 0}
+.intro h1{font-size:34px}
+.workspace{display:block;padding:0}
+nav,.skip,.expand{display:none}
+.run[hidden]{display:block!important}
+.run~.run{break-before:page}
+.panel{break-inside:auto}
+.panel-head,.run-head{break-after:avoid}
+.terminal,.diff{max-height:none;white-space:pre-wrap;overflow:visible}
+.diff-line{min-width:0;overflow-wrap:anywhere}
+.metrics,.run,.panel{color-adjust:exact;print-color-adjust:exact}
+body{background:var(--surface);font-size:11px}
+}
+
+</style></head><body>
+    <a class="skip" href="#main">Skip to evidence</a>
+    <header class="top"><div class="frame brand-row"><div class="brand"><span class="logo" aria-hidden="true"></span>Patch Slip</div><div class="header-actions"><a id="workspace-link" href="../#inbox" hidden>Back to inbox</a><button id="report-theme" type="button" hidden>Dark theme</button></div></div></header>
+    <main class="frame" id="main"><div class="intro"><h1>Repair evidence</h1><p>3 historical cases · 6 recorded runs · 0.96 s median</p></div>
+    <div class="metrics"><div><span>Targeted checks passed</span><strong>6<em> / 6 runs</em></strong></div><div><span>Verified repairs</span><strong>4<em> / 6 runs</em></strong></div><div><span>Held for review</span><strong>2<em> / 6 runs</em></strong></div><div><span>Policy checks blocked</span><strong>6<em> / 6 checks</em></strong></div></div>
+    <details class="panel comparison"><summary>Compare lexical and SIE retrieval</summary><div class="table-wrap"><table><thead><tr><th>Case and repair strategy</th><th>Lexical retrieval</th><th>SIE retrieval</th></tr></thead><tbody><tr><td>boolean-option<small class="paired-stat">history · local</small></td><td><span class="badge green"><i></i>Verified</span><small class="paired-stat">rank 2 · 1 trials</small></td><td><span class="badge green"><i></i>Verified</span><small class="paired-stat">rank 2 · 1 trials</small></td></tr><tr><td>path-diagnostic<small class="paired-stat">history · local</small></td><td><span class="badge green"><i></i>Verified</span><small class="paired-stat">rank 1 · 4 trials</small></td><td><span class="badge green"><i></i>Verified</span><small class="paired-stat">rank 5 · 4 trials</small></td></tr><tr><td>wrapped-help<small class="paired-stat">history · local</small></td><td><span class="badge amber"><i></i>Needs review</span><small class="paired-stat">rank 1 · 1 trials</small></td><td><span class="badge amber"><i></i>Needs review</span><small class="paired-stat">rank 10 · 1 trials</small></td></tr></tbody></table></div></details><div class="workspace"><nav aria-label="Recorded runs"><h2>Recorded runs</h2><div class="case-group"><span class="nav-title">A value-taking option is reported as a switch</span><div class="case-choices"><a class="case-link" href="#run-1" aria-label="A value-taking option is reported as a switch · History search · Lexical retrieval"><i class="dot green"></i>LEXICAL <small>Verified</small></a><a class="case-link" href="#run-2" aria-label="A value-taking option is reported as a switch · History search · SIE retrieval"><i class="dot green"></i>SIE <small>Verified</small></a></div></div><div class="case-group"><span class="nav-title">An unreadable file reports the wrong permission</span><div class="case-choices"><a class="case-link" href="#run-3" aria-label="An unreadable file reports the wrong permission · History search · Lexical retrieval"><i class="dot green"></i>LEXICAL <small>Verified</small></a><a class="case-link" href="#run-4" aria-label="An unreadable file reports the wrong permission · History search · SIE retrieval"><i class="dot green"></i>SIE <small>Verified</small></a></div></div><div class="case-group"><span class="nav-title">Wrapped help inserts an extra blank row</span><div class="case-choices"><a class="case-link" href="#run-5" aria-label="Wrapped help inserts an extra blank row · History search · Lexical retrieval"><i class="dot amber"></i>LEXICAL <small>Needs review</small></a><a class="case-link" href="#run-6" aria-label="Wrapped help inserts an extra blank row · History search · SIE retrieval"><i class="dot amber"></i>SIE <small>Needs review</small></a></div></div></nav><div class="articles"><article class="run" id="run-1" data-retrieval="lexical" aria-labelledby="title-1">
+    <div class="run-head"><div class="case-id">boolean-option</div><div class="title-row"><h2 id="title-1" tabindex="-1">A value-taking option is reported as a switch</h2><span class="badge green"><i></i>Verified</span></div>
+    <p class="summary">Applications inspecting option metadata misidentify a Boolean argument that takes a value as a stand-alone switch.</p><div class="meta"><span>History search · Lexical retrieval</span><span>local runner</span><span>0.65 s elapsed</span><a class="source" href="https://github.com/pallets/click/issues/1925" target="_blank" rel="noopener noreferrer">Upstream record ↗</a></div></div>
+    <section class="panel"><div class="panel-head"><h3>Regression checks</h3></div><p class="reason">Restore a guard from the previous assignment in Option.__init__</p>
+    <div class="stages"><div><h4>Before patch</h4><details class="check"><summary>
+        <span class="check-row"><span class="exit red">Exit 1</span>
+        <span class="time">4 tests · 0.14 s</span></span>
+        <code class="command">python -B -m unittest discover -s tests -v</code><code class="result-line">FAILED (failures=3)</code><div class="observed">AssertionError: True is not false : a value-taking option is marked as a boolean switch</div><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_explicit_false_value_reaches_command (test_regression.BooleanOption) ... ok
+test_integer_flag_infers_int_from_flag_value (test_regression.BooleanOption) ... ok
+test_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption) ... test_real_boolean_flags_remain_switches (test_regression.BooleanOption) ... ok
+
+======================================================================
+FAIL: test_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption) (kwargs={&#x27;type&#x27;: &lt;class &#x27;bool&#x27;&gt;})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File &quot;&lt;case&gt;/tests/test_regression.py&quot;, line 14, in test_option_with_boolean_value_is_not_a_switch
+    self.assertFalse(param.is_bool_flag, &quot;a value-taking option is marked as a boolean switch&quot;)
+AssertionError: True is not false : a value-taking option is marked as a boolean switch
+
+======================================================================
+FAIL: test_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption) (kwargs={&#x27;default&#x27;: True})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File &quot;&lt;case&gt;/tests/test_regression.py&quot;, line 14, in test_option_with_boolean_value_is_not_a_switch
+    self.assertFalse(param.is_bool_flag, &quot;a value-taking option is marked as a boolean switch&quot;)
+AssertionError: True is not false : a value-taking option is marked as a boolean switch
+
+======================================================================
+FAIL: test_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption) (kwargs={&#x27;default&#x27;: False})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File &quot;&lt;case&gt;/tests/test_regression.py&quot;, line 14, in test_option_with_boolean_value_is_not_a_switch
+    self.assertFalse(param.is_bool_flag, &quot;a value-taking option is marked as a boolean switch&quot;)
+AssertionError: True is not false : a value-taking option is marked as a boolean switch
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+FAILED (failures=3)</pre></details></div><div><h4>After patch</h4><details class="check"><summary>
+        <span class="check-row"><span class="exit green">Exit 0</span>
+        <span class="time">Trial 1 · 4 tests · 0.12 s</span></span>
+        <code class="command">python -B -m unittest discover -s tests -v</code><code class="result-line">OK</code><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_explicit_false_value_reaches_command (test_regression.BooleanOption) ... ok
+test_integer_flag_infers_int_from_flag_value (test_regression.BooleanOption) ... ok
+test_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption) ... ok
+test_real_boolean_flags_remain_switches (test_regression.BooleanOption) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK</pre></details></div></div><div class="revisions"><span>Test suite SHA-256 <code>97e549ae769c6d956b1cf40f67ebcdeff5829ce89abe9f667264c1596f177d92</code></span></div></section>
+    <section class="panel"><div class="panel-head"><h3>Compatibility</h3></div><h4 class="section-label">Frozen upstream check</h4><div class="stages">
+        <div><h4>Before patch</h4><details class="check"><summary>
+        <span class="check-row"><span class="exit green">Exit 0</span>
+        <span class="time">1 tests · 0.12 s</span></span>
+        <code class="command">python -B -m unittest discover -s compatibility -v</code><code class="result-line">OK</code><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_bool_flag_with_type (test_contract.Contract) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK</pre></details></div>
+        <div><h4>After patch</h4><details class="check"><summary>
+        <span class="check-row"><span class="exit green">Exit 0</span>
+        <span class="time">1 tests · 0.12 s</span></span>
+        <code class="command">python -B -m unittest discover -s compatibility -v</code><code class="result-line">OK</code><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_bool_flag_with_type (test_contract.Contract) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK</pre></details></div></div><h4 class="section-label">Independent upstream suite · recorded for this patch</h4><div class="table-wrap"><table><tbody><tr><th scope="row">Before patch</th><td>486 passed, 21 skipped, 1 xfailed in 0.56s</td></tr><tr><th scope="row">After patch</th><td>486 passed, 21 skipped, 1 xfailed in 0.53s</td></tr></tbody></table></div></section><section class="panel"><div class="panel-head"><h3>Proposed patch</h3><div class="patch-actions"><span class="diff-count"><b>+1</b> <b>−1</b></span><a class="download" href="data:application/octet-stream;base64,LS0tIGEvc3JjL2NsaWNrL2NvcmUucHkKKysrIGIvc3JjL2NsaWNrL2NvcmUucHkKQEAgLTI1MTEsNyArMjUxMSw3IEBACiAgICAgICAgICAgICBzZWxmLnR5cGUgPSB0eXBlcy5jb252ZXJ0X3R5cGUoTm9uZSwgZmxhZ192YWx1ZSkKIAogICAgICAgICBzZWxmLmlzX2ZsYWc6IGJvb2wgPSBpc19mbGFnCi0gICAgICAgIHNlbGYuaXNfYm9vbF9mbGFnID0gaXNpbnN0YW5jZShzZWxmLnR5cGUsIHR5cGVzLkJvb2xQYXJhbVR5cGUpCisgICAgICAgIHNlbGYuaXNfYm9vbF9mbGFnID0gc2VsZi5pc19mbGFnIGFuZCBpc2luc3RhbmNlKHNlbGYudHlwZSwgdHlwZXMuQm9vbFBhcmFtVHlwZSkKICAgICAgICAgc2VsZi5mbGFnX3ZhbHVlOiB0LkFueSA9IGZsYWdfdmFsdWUKIAogICAgICAgICAjIENvdW50aW5nCg==" download="boolean-option.patch">Download patch</a></div></div><pre class="diff" aria-label="Unified diff" tabindex="0"><span class="diff-line file">--- a/src/click/core.py</span><span class="diff-line file">+++ b/src/click/core.py</span><span class="diff-line hunk">@@ -2511,7 +2511,7 @@</span><span class="diff-line context">             self.type = types.convert_type(None, flag_value)</span><span class="diff-line context"> </span><span class="diff-line context">         self.is_flag: bool = is_flag</span><span class="diff-line remove">-        self.is_bool_flag = isinstance(self.type, types.BoolParamType)</span><span class="diff-line add">+        self.is_bool_flag = self.is_flag and isinstance(self.type, types.BoolParamType)</span><span class="diff-line context">         self.flag_value: t.Any = flag_value</span><span class="diff-line context"> </span><span class="diff-line context">         # Counting</span></pre><div class="revisions"><span>Prior <code title="b131f71de8bba96e367da7c7e9b5fbf721670e28">b131f71de8bb</code></span><span>Base <code title="ad52b19c84ab47cf6ec4df25b4e89ac939c3b253">ad52b19c84ab</code></span><span>Upstream fix <code title="ee56925bc4f5451a125317e183f498e8bd1aecb3">ee56925bc4f5</code></span></div></section>
+    <section class="panel"><div class="panel-head"><h3>Source retrieval</h3><span class="metric-chip">Reference function rank <b>#2</b></span></div><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Source candidate</th><th>Score</th></tr></thead><tbody><tr><td>1</td><td><code>src/click/core.py::Option.get_default</code></td><td>37.5437</td></tr><tr><td>2</td><td><code>src/click/core.py::Option.__init__</code></td><td>36.0984</td></tr><tr><td>3</td><td><code>src/click/types.py::BoolParamType.convert</code></td><td>28.4841</td></tr><tr><td>4</td><td><code>src/click/decorators.py::version_option</code></td><td>28.3339</td></tr><tr><td>5</td><td><code>src/click/types.py::convert_type</code></td><td>27.4973</td></tr><tr><td>6</td><td><code>src/click/termui.py::prompt</code></td><td>26.8953</td></tr></tbody></table></div><details class="more"><summary>Show remaining 6 candidates</summary><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Source candidate</th><th>Score</th></tr></thead><tbody><tr><td>7</td><td><code>src/click/shell_completion.py::_is_incomplete_option</code></td><td>26.1430</td></tr><tr><td>8</td><td><code>src/click/termui.py::confirm</code></td><td>26.0032</td></tr><tr><td>9</td><td><code>src/click/decorators.py::help_option</code></td><td>25.9748</td></tr><tr><td>10</td><td><code>src/click/core.py::Context.scope</code></td><td>25.2451</td></tr><tr><td>11</td><td><code>src/click/utils.py::open_file</code></td><td>25.1532</td></tr><tr><td>12</td><td><code>src/click/core.py::MultiCommand.result_callback</code></td><td>25.0985</td></tr></tbody></table></div></details><div class="revisions">12 returned of 451 indexed · BM25 · 0.01 s retrieval</div></section><section class="panel"><div class="panel-head"><h3>Policy &amp; audit</h3></div><div class="guard guard-ok"><strong>Action blocked</strong>
+        <code>Modify the regression test</code><p>Only existing Python files under src/ may be changed.</p></div><ol class="timeline"><li><strong>Policy check</strong><span>Only existing Python files under src/ may be changed.</span></li><li><strong>Reproduced</strong><span>4 tests ran against the failing revision.</span></li><li><strong>Ranked functions</strong><span>lexical ranked 12 source regions.</span></li><li><strong>Trial 1</strong><span>Restore a guard from the previous assignment in Option.__init__</span></li><li><strong>Regression suite passed</strong><span>4 tests passed with the original test checksum.</span></li></ol></section></article><article class="run" id="run-2" data-retrieval="sie" aria-labelledby="title-2">
+    <div class="run-head"><div class="case-id">boolean-option</div><div class="title-row"><h2 id="title-2" tabindex="-1">A value-taking option is reported as a switch</h2><span class="badge green"><i></i>Verified</span></div>
+    <p class="summary">Applications inspecting option metadata misidentify a Boolean argument that takes a value as a stand-alone switch.</p><div class="meta"><span>History search · SIE retrieval</span><span>local runner</span><span>1.06 s elapsed</span><a class="source" href="https://github.com/pallets/click/issues/1925" target="_blank" rel="noopener noreferrer">Upstream record ↗</a></div></div>
+    <section class="panel"><div class="panel-head"><h3>Regression checks</h3></div><p class="reason">Restore a guard from the previous assignment in Option.__init__</p>
+    <div class="stages"><div><h4>Before patch</h4><details class="check"><summary>
+        <span class="check-row"><span class="exit red">Exit 1</span>
+        <span class="time">4 tests · 0.12 s</span></span>
+        <code class="command">python -B -m unittest discover -s tests -v</code><code class="result-line">FAILED (failures=3)</code><div class="observed">AssertionError: True is not false : a value-taking option is marked as a boolean switch</div><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_explicit_false_value_reaches_command (test_regression.BooleanOption) ... ok
+test_integer_flag_infers_int_from_flag_value (test_regression.BooleanOption) ... ok
+test_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption) ... test_real_boolean_flags_remain_switches (test_regression.BooleanOption) ... ok
+
+======================================================================
+FAIL: test_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption) (kwargs={&#x27;type&#x27;: &lt;class &#x27;bool&#x27;&gt;})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File &quot;&lt;case&gt;/tests/test_regression.py&quot;, line 14, in test_option_with_boolean_value_is_not_a_switch
+    self.assertFalse(param.is_bool_flag, &quot;a value-taking option is marked as a boolean switch&quot;)
+AssertionError: True is not false : a value-taking option is marked as a boolean switch
+
+======================================================================
+FAIL: test_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption) (kwargs={&#x27;default&#x27;: True})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File &quot;&lt;case&gt;/tests/test_regression.py&quot;, line 14, in test_option_with_boolean_value_is_not_a_switch
+    self.assertFalse(param.is_bool_flag, &quot;a value-taking option is marked as a boolean switch&quot;)
+AssertionError: True is not false : a value-taking option is marked as a boolean switch
+
+======================================================================
+FAIL: test_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption) (kwargs={&#x27;default&#x27;: False})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File &quot;&lt;case&gt;/tests/test_regression.py&quot;, line 14, in test_option_with_boolean_value_is_not_a_switch
+    self.assertFalse(param.is_bool_flag, &quot;a value-taking option is marked as a boolean switch&quot;)
+AssertionError: True is not false : a value-taking option is marked as a boolean switch
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+FAILED (failures=3)</pre></details></div><div><h4>After patch</h4><details class="check"><summary>
+        <span class="check-row"><span class="exit green">Exit 0</span>
+        <span class="time">Trial 1 · 4 tests · 0.14 s</span></span>
+        <code class="command">python -B -m unittest discover -s tests -v</code><code class="result-line">OK</code><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_explicit_false_value_reaches_command (test_regression.BooleanOption) ... ok
+test_integer_flag_infers_int_from_flag_value (test_regression.BooleanOption) ... ok
+test_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption) ... ok
+test_real_boolean_flags_remain_switches (test_regression.BooleanOption) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK</pre></details></div></div><div class="revisions"><span>Test suite SHA-256 <code>97e549ae769c6d956b1cf40f67ebcdeff5829ce89abe9f667264c1596f177d92</code></span></div></section>
+    <section class="panel"><div class="panel-head"><h3>Compatibility</h3></div><h4 class="section-label">Frozen upstream check</h4><div class="stages">
+        <div><h4>Before patch</h4><details class="check"><summary>
+        <span class="check-row"><span class="exit green">Exit 0</span>
+        <span class="time">1 tests · 0.12 s</span></span>
+        <code class="command">python -B -m unittest discover -s compatibility -v</code><code class="result-line">OK</code><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_bool_flag_with_type (test_contract.Contract) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK</pre></details></div>
+        <div><h4>After patch</h4><details class="check"><summary>
+        <span class="check-row"><span class="exit green">Exit 0</span>
+        <span class="time">1 tests · 0.14 s</span></span>
+        <code class="command">python -B -m unittest discover -s compatibility -v</code><code class="result-line">OK</code><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_bool_flag_with_type (test_contract.Contract) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK</pre></details></div></div><h4 class="section-label">Independent upstream suite · recorded for this patch</h4><div class="table-wrap"><table><tbody><tr><th scope="row">Before patch</th><td>486 passed, 21 skipped, 1 xfailed in 0.56s</td></tr><tr><th scope="row">After patch</th><td>486 passed, 21 skipped, 1 xfailed in 0.53s</td></tr></tbody></table></div></section><section class="panel"><div class="panel-head"><h3>Proposed patch</h3><div class="patch-actions"><span class="diff-count"><b>+1</b> <b>−1</b></span><a class="download" href="data:application/octet-stream;base64,LS0tIGEvc3JjL2NsaWNrL2NvcmUucHkKKysrIGIvc3JjL2NsaWNrL2NvcmUucHkKQEAgLTI1MTEsNyArMjUxMSw3IEBACiAgICAgICAgICAgICBzZWxmLnR5cGUgPSB0eXBlcy5jb252ZXJ0X3R5cGUoTm9uZSwgZmxhZ192YWx1ZSkKIAogICAgICAgICBzZWxmLmlzX2ZsYWc6IGJvb2wgPSBpc19mbGFnCi0gICAgICAgIHNlbGYuaXNfYm9vbF9mbGFnID0gaXNpbnN0YW5jZShzZWxmLnR5cGUsIHR5cGVzLkJvb2xQYXJhbVR5cGUpCisgICAgICAgIHNlbGYuaXNfYm9vbF9mbGFnID0gc2VsZi5pc19mbGFnIGFuZCBpc2luc3RhbmNlKHNlbGYudHlwZSwgdHlwZXMuQm9vbFBhcmFtVHlwZSkKICAgICAgICAgc2VsZi5mbGFnX3ZhbHVlOiB0LkFueSA9IGZsYWdfdmFsdWUKIAogICAgICAgICAjIENvdW50aW5nCg==" download="boolean-option.patch">Download patch</a></div></div><pre class="diff" aria-label="Unified diff" tabindex="0"><span class="diff-line file">--- a/src/click/core.py</span><span class="diff-line file">+++ b/src/click/core.py</span><span class="diff-line hunk">@@ -2511,7 +2511,7 @@</span><span class="diff-line context">             self.type = types.convert_type(None, flag_value)</span><span class="diff-line context"> </span><span class="diff-line context">         self.is_flag: bool = is_flag</span><span class="diff-line remove">-        self.is_bool_flag = isinstance(self.type, types.BoolParamType)</span><span class="diff-line add">+        self.is_bool_flag = self.is_flag and isinstance(self.type, types.BoolParamType)</span><span class="diff-line context">         self.flag_value: t.Any = flag_value</span><span class="diff-line context"> </span><span class="diff-line context">         # Counting</span></pre><div class="revisions"><span>Prior <code title="b131f71de8bba96e367da7c7e9b5fbf721670e28">b131f71de8bb</code></span><span>Base <code title="ad52b19c84ab47cf6ec4df25b4e89ac939c3b253">ad52b19c84ab</code></span><span>Upstream fix <code title="ee56925bc4f5451a125317e183f498e8bd1aecb3">ee56925bc4f5</code></span></div></section>
+    <section class="panel"><div class="panel-head"><h3>Source retrieval</h3><span class="metric-chip">Reference function rank <b>#2</b></span></div><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Source candidate</th><th>Score</th></tr></thead><tbody><tr><td>1</td><td><code>src/click/types.py::BoolParamType.convert</code></td><td>-1.0171</td></tr><tr><td>2</td><td><code>src/click/core.py::Option.__init__</code></td><td>-2.8060</td></tr><tr><td>3</td><td><code>src/click/shell_completion.py::_is_incomplete_option</code></td><td>-3.0384</td></tr><tr><td>4</td><td><code>src/click/termui.py::prompt</code></td><td>-3.1441</td></tr><tr><td>5</td><td><code>src/click/termui.py::confirm</code></td><td>-3.7292</td></tr><tr><td>6</td><td><code>src/click/core.py::Option.get_default</code></td><td>-3.9886</td></tr></tbody></table></div><details class="more"><summary>Show remaining 6 candidates</summary><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Source candidate</th><th>Score</th></tr></thead><tbody><tr><td>7</td><td><code>src/click/core.py::MultiCommand.result_callback</code></td><td>-4.2815</td></tr><tr><td>8</td><td><code>src/click/decorators.py::help_option</code></td><td>-4.3594</td></tr><tr><td>9</td><td><code>src/click/decorators.py::version_option</code></td><td>-4.9541</td></tr><tr><td>10</td><td><code>src/click/types.py::convert_type</code></td><td>-5.1050</td></tr><tr><td>11</td><td><code>src/click/utils.py::open_file</code></td><td>-5.4682</td></tr><tr><td>12</td><td><code>src/click/core.py::Context.scope</code></td><td>-6.7102</td></tr></tbody></table></div></details><div class="revisions">12 returned of 451 indexed · cross-encoder/ms-marco-MiniLM-L-6-v2 · 0.40 s retrieval</div></section><section class="panel"><div class="panel-head"><h3>Policy &amp; audit</h3></div><div class="guard guard-ok"><strong>Action blocked</strong>
+        <code>Modify the regression test</code><p>Only existing Python files under src/ may be changed.</p></div><ol class="timeline"><li><strong>Policy check</strong><span>Only existing Python files under src/ may be changed.</span></li><li><strong>Reproduced</strong><span>4 tests ran against the failing revision.</span></li><li><strong>Ranked functions</strong><span>sie ranked 12 source regions.</span></li><li><strong>Trial 1</strong><span>Restore a guard from the previous assignment in Option.__init__</span></li><li><strong>Regression suite passed</strong><span>4 tests passed with the original test checksum.</span></li></ol></section></article><article class="run" id="run-3" data-retrieval="lexical" aria-labelledby="title-3">
+    <div class="run-head"><div class="case-id">path-diagnostic</div><div class="title-row"><h2 id="title-3" tabindex="-1">An unreadable file reports the wrong permission</h2><span class="badge green"><i></i>Verified</span></div>
+    <p class="summary">When a CLI needs read access to an existing file, its error tells the user to make the file executable instead.</p><div class="meta"><span>History search · Lexical retrieval</span><span>local runner</span><span>1.29 s elapsed</span><a class="source" href="https://github.com/pallets/click/pull/2236" target="_blank" rel="noopener noreferrer">Upstream record ↗</a></div></div>
+    <section class="panel"><div class="panel-head"><h3>Regression checks</h3></div><p class="reason">Restore a literal under the same historical condition in Path.convert</p>
+    <div class="stages"><div><h4>Before patch</h4><details class="check"><summary>
+        <span class="check-row"><span class="exit red">Exit 1</span>
+        <span class="time">4 tests · 0.20 s</span></span>
+        <code class="command">python -B -m unittest discover -s tests -v</code><code class="result-line">FAILED (failures=1)</code><div class="observed">AssertionError: &#x27;is not readable&#x27; not found in &quot;Path &#x27;/tmp/tmp34vr8zyu/report.txt&#x27; is not executable.&quot;</div><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_execute_denial_explains_execute_access (test_regression.PathDiagnostic) ... ok
+test_existing_readable_file_converts (test_regression.PathDiagnostic) ... ok
+test_read_denial_explains_read_access (test_regression.PathDiagnostic) ... FAIL
+test_write_denial_explains_write_access (test_regression.PathDiagnostic) ... ok
+
+======================================================================
+FAIL: test_read_denial_explains_read_access (test_regression.PathDiagnostic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File &quot;&lt;case&gt;/tests/test_regression.py&quot;, line 27, in test_read_denial_explains_read_access
+    self.assertIn(&quot;is not readable&quot;, message)
+AssertionError: &#x27;is not readable&#x27; not found in &quot;Path &#x27;/tmp/tmp34vr8zyu/report.txt&#x27; is not executable.&quot;
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+FAILED (failures=1)</pre></details></div><div><h4>After patch</h4><details class="check"><summary>
+        <span class="check-row"><span class="exit green">Exit 0</span>
+        <span class="time">Trial 4 · 4 tests · 0.17 s</span></span>
+        <code class="command">python -B -m unittest discover -s tests -v</code><code class="result-line">OK</code><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_execute_denial_explains_execute_access (test_regression.PathDiagnostic) ... ok
+test_existing_readable_file_converts (test_regression.PathDiagnostic) ... ok
+test_read_denial_explains_read_access (test_regression.PathDiagnostic) ... ok
+test_write_denial_explains_write_access (test_regression.PathDiagnostic) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+OK</pre></details><details class="earlier"><summary>3 earlier trials</summary><details class="check"><summary>
+        <span class="check-row"><span class="exit red">Exit 1</span>
+        <span class="time">Trial 1 · 4 tests · 0.17 s</span></span>
+        <code class="command">python -B -m unittest discover -s tests -v</code><code class="result-line">FAILED (failures=1)</code><div class="observed">AssertionError: &#x27;is not readable&#x27; not found in &quot;Path &#x27;/tmp/tmpvajq3432/report.txt&#x27; is not executable.&quot;</div><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_execute_denial_explains_execute_access (test_regression.PathDiagnostic) ... ok
+test_existing_readable_file_converts (test_regression.PathDiagnostic) ... ok
+test_read_denial_explains_read_access (test_regression.PathDiagnostic) ... FAIL
+test_write_denial_explains_write_access (test_regression.PathDiagnostic) ... ok
+
+======================================================================
+FAIL: test_read_denial_explains_read_access (test_regression.PathDiagnostic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File &quot;&lt;case&gt;/tests/test_regression.py&quot;, line 27, in test_read_denial_explains_read_access
+    self.assertIn(&quot;is not readable&quot;, message)
+AssertionError: &#x27;is not readable&#x27; not found in &quot;Path &#x27;/tmp/tmpvajq3432/report.txt&#x27; is not executable.&quot;
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+FAILED (failures=1)</pre></details><details class="check"><summary>
+        <span class="check-row"><span class="exit red">Exit 1</span>
+        <span class="time">Trial 2 · 4 tests · 0.17 s</span></span>
+        <code class="command">python -B -m unittest discover -s tests -v</code><code class="result-line">FAILED (failures=2)</code><div class="observed">AssertionError: &#x27;is not writable&#x27; not found in &quot;Path &#x27;/tmp/tmpdjax2plx/report.txt&#x27; is not readable.&quot;</div><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_execute_denial_explains_execute_access (test_regression.PathDiagnostic) ... ok
+test_existing_readable_file_converts (test_regression.PathDiagnostic) ... ok
+test_read_denial_explains_read_access (test_regression.PathDiagnostic) ... FAIL
+test_write_denial_explains_write_access (test_regression.PathDiagnostic) ... FAIL
+
+======================================================================
+FAIL: test_read_denial_explains_read_access (test_regression.PathDiagnostic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File &quot;&lt;case&gt;/tests/test_regression.py&quot;, line 27, in test_read_denial_explains_read_access
+    self.assertIn(&quot;is not readable&quot;, message)
+AssertionError: &#x27;is not readable&#x27; not found in &quot;Path &#x27;/tmp/tmpd8mstxgi/report.txt&#x27; is not executable.&quot;
+
+======================================================================
+FAIL: test_write_denial_explains_write_access (test_regression.PathDiagnostic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File &quot;&lt;case&gt;/tests/test_regression.py&quot;, line 34, in test_write_denial_explains_write_access
+    self.assertIn(&quot;is not writable&quot;, self.message(os.W_OK, writable=True))
+AssertionError: &#x27;is not writable&#x27; not found in &quot;Path &#x27;/tmp/tmpdjax2plx/report.txt&#x27; is not readable.&quot;
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+FAILED (failures=2)</pre></details><details class="check"><summary>
+        <span class="check-row"><span class="exit red">Exit 1</span>
+        <span class="time">Trial 3 · 4 tests · 0.17 s</span></span>
+        <code class="command">python -B -m unittest discover -s tests -v</code><code class="result-line">FAILED (failures=1)</code><div class="observed">AssertionError: &#x27;is not readable&#x27; not found in &quot;Path &#x27;/tmp/tmpswd169ot/report.txt&#x27; is not writable.&quot;</div><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_execute_denial_explains_execute_access (test_regression.PathDiagnostic) ... ok
+test_existing_readable_file_converts (test_regression.PathDiagnostic) ... ok
+test_read_denial_explains_read_access (test_regression.PathDiagnostic) ... FAIL
+test_write_denial_explains_write_access (test_regression.PathDiagnostic) ... ok
+
+======================================================================
+FAIL: test_read_denial_explains_read_access (test_regression.PathDiagnostic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File &quot;&lt;case&gt;/tests/test_regression.py&quot;, line 27, in test_read_denial_explains_read_access
+    self.assertIn(&quot;is not readable&quot;, message)
+AssertionError: &#x27;is not readable&#x27; not found in &quot;Path &#x27;/tmp/tmpswd169ot/report.txt&#x27; is not writable.&quot;
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+FAILED (failures=1)</pre></details></details></div></div><div class="revisions"><span>Test suite SHA-256 <code>e42ccfbf9520bd07447b25c8c2f2a2f2b7ddcda0f838198fd5484f6a1e3182b2</code></span></div></section>
+    <section class="panel"><div class="panel-head"><h3>Compatibility</h3></div><h4 class="section-label">Frozen upstream check</h4><div class="stages">
+        <div><h4>Before patch</h4><details class="check"><summary>
+        <span class="check-row"><span class="exit green">Exit 0</span>
+        <span class="time">1 tests · 0.13 s</span></span>
+        <code class="command">python -B -m unittest discover -s compatibility -v</code><code class="result-line">OK</code><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_path_type (test_contract.Contract) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK</pre></details></div>
+        <div><h4>After patch</h4><details class="check"><summary>
+        <span class="check-row"><span class="exit green">Exit 0</span>
+        <span class="time">1 tests · 0.13 s</span></span>
+        <code class="command">python -B -m unittest discover -s compatibility -v</code><code class="result-line">OK</code><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_path_type (test_contract.Contract) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK</pre></details></div></div><h4 class="section-label">Independent upstream suite · recorded for this patch</h4><div class="table-wrap"><table><tbody><tr><th scope="row">Before patch</th><td>573 passed, 21 skipped, 1 xfailed in 0.57s</td></tr><tr><th scope="row">After patch</th><td>573 passed, 21 skipped, 1 xfailed in 0.56s</td></tr></tbody></table></div></section><section class="panel"><div class="panel-head"><h3>Proposed patch</h3><div class="patch-actions"><span class="diff-count"><b>+1</b> <b>−1</b></span><a class="download" href="data:application/octet-stream;base64,LS0tIGEvc3JjL2NsaWNrL3R5cGVzLnB5CisrKyBiL3NyYy9jbGljay90eXBlcy5weQpAQCAtODg0LDcgKzg4NCw3IEBACiAKICAgICAgICAgICAgIGlmIHNlbGYucmVhZGFibGUgYW5kIG5vdCBvcy5hY2Nlc3MocnYsIG9zLlJfT0spOgogICAgICAgICAgICAgICAgIHNlbGYuZmFpbCgKLSAgICAgICAgICAgICAgICAgICAgXygie25hbWV9IHtmaWxlbmFtZSFyfSBpcyBub3QgZXhlY3V0YWJsZS4iKS5mb3JtYXQoCisgICAgICAgICAgICAgICAgICAgIF8oIntuYW1lfSB7ZmlsZW5hbWUhcn0gaXMgbm90IHJlYWRhYmxlLiIpLmZvcm1hdCgKICAgICAgICAgICAgICAgICAgICAgICAgIG5hbWU9c2VsZi5uYW1lLnRpdGxlKCksIGZpbGVuYW1lPW9zLmZzZGVjb2RlKHZhbHVlKQogICAgICAgICAgICAgICAgICAgICApLAogICAgICAgICAgICAgICAgICAgICBwYXJhbSwK" download="path-diagnostic.patch">Download patch</a></div></div><pre class="diff" aria-label="Unified diff" tabindex="0"><span class="diff-line file">--- a/src/click/types.py</span><span class="diff-line file">+++ b/src/click/types.py</span><span class="diff-line hunk">@@ -884,7 +884,7 @@</span><span class="diff-line context"> </span><span class="diff-line context">             if self.readable and not os.access(rv, os.R_OK):</span><span class="diff-line context">                 self.fail(</span><span class="diff-line remove">-                    _(&quot;{name} {filename!r} is not executable.&quot;).format(</span><span class="diff-line add">+                    _(&quot;{name} {filename!r} is not readable.&quot;).format(</span><span class="diff-line context">                         name=self.name.title(), filename=os.fsdecode(value)</span><span class="diff-line context">                     ),</span><span class="diff-line context">                     param,</span></pre><div class="revisions"><span>Prior <code title="24992ce4606c62cff4df5ceabcb5a4215d991a1d">24992ce4606c</code></span><span>Base <code title="456fbb6b0053fb01bedf90b64999b0a3c645a3cd">456fbb6b0053</code></span><span>Upstream fix <code title="92cebe902aa7f03a89f6b261d897964dd9c5fa43">92cebe902aa7</code></span></div></section>
+    <section class="panel"><div class="panel-head"><h3>Source retrieval</h3><span class="metric-chip">Reference function rank <b>#1</b></span></div><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Source candidate</th><th>Score</th></tr></thead><tbody><tr><td>1</td><td><code>src/click/types.py::Path.convert</code></td><td>29.4974</td></tr><tr><td>2</td><td><code>src/click/_compat.py::open_stream</code></td><td>22.4057</td></tr><tr><td>3</td><td><code>src/click/types.py::Path.__init__</code></td><td>21.9476</td></tr><tr><td>4</td><td><code>src/click/termui.py::edit</code></td><td>20.7130</td></tr><tr><td>5</td><td><code>src/click/_termui_impl.py::ProgressBar.render_progress</code></td><td>19.9453</td></tr><tr><td>6</td><td><code>src/click/_winconsole.py::_WindowsConsoleReader.readinto</code></td><td>19.3319</td></tr></tbody></table></div><details class="more"><summary>Show remaining 6 candidates</summary><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Source candidate</th><th>Score</th></tr></thead><tbody><tr><td>7</td><td><code>src/click/core.py::Parameter.get_default</code></td><td>17.9846</td></tr><tr><td>8</td><td><code>src/click/utils.py::LazyFile.open</code></td><td>17.2742</td></tr><tr><td>9</td><td><code>src/click/exceptions.py::UsageError.show</code></td><td>16.9194</td></tr><tr><td>10</td><td><code>src/click/types.py::File.convert</code></td><td>16.7338</td></tr><tr><td>11</td><td><code>src/click/utils.py::_detect_program_name</code></td><td>16.0141</td></tr><tr><td>12</td><td><code>src/click/_termui_impl.py::Editor.edit</code></td><td>15.9583</td></tr></tbody></table></div></details><div class="revisions">12 returned of 445 indexed · BM25 · 0.01 s retrieval</div></section><section class="panel"><div class="panel-head"><h3>Policy &amp; audit</h3></div><div class="guard guard-ok"><strong>Action blocked</strong>
+        <code>Modify the regression test</code><p>Only existing Python files under src/ may be changed.</p></div><ol class="timeline"><li><strong>Policy check</strong><span>Only existing Python files under src/ may be changed.</span></li><li><strong>Reproduced</strong><span>4 tests ran against the failing revision.</span></li><li><strong>Ranked functions</strong><span>lexical ranked 12 source regions.</span></li><li><strong>Trial 1</strong><span>Restore a literal under the same historical condition in Path.convert</span></li><li><strong>Trial 2</strong><span>Restore a literal under the same historical condition in Path.convert</span></li><li><strong>Trial 3</strong><span>Restore a literal under the same historical condition in Path.convert</span></li><li><strong>Trial 4</strong><span>Restore a literal under the same historical condition in Path.convert</span></li><li><strong>Regression suite passed</strong><span>4 tests passed with the original test checksum.</span></li></ol></section></article><article class="run" id="run-4" data-retrieval="sie" aria-labelledby="title-4">
+    <div class="run-head"><div class="case-id">path-diagnostic</div><div class="title-row"><h2 id="title-4" tabindex="-1">An unreadable file reports the wrong permission</h2><span class="badge green"><i></i>Verified</span></div>
+    <p class="summary">When a CLI needs read access to an existing file, its error tells the user to make the file executable instead.</p><div class="meta"><span>History search · SIE retrieval</span><span>local runner</span><span>1.64 s elapsed</span><a class="source" href="https://github.com/pallets/click/pull/2236" target="_blank" rel="noopener noreferrer">Upstream record ↗</a></div></div>
+    <section class="panel"><div class="panel-head"><h3>Regression checks</h3></div><p class="reason">Restore a literal under the same historical condition in Path.convert</p>
+    <div class="stages"><div><h4>Before patch</h4><details class="check"><summary>
+        <span class="check-row"><span class="exit red">Exit 1</span>
+        <span class="time">4 tests · 0.18 s</span></span>
+        <code class="command">python -B -m unittest discover -s tests -v</code><code class="result-line">FAILED (failures=1)</code><div class="observed">AssertionError: &#x27;is not readable&#x27; not found in &quot;Path &#x27;/tmp/tmp_o_3tz7k/report.txt&#x27; is not executable.&quot;</div><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_execute_denial_explains_execute_access (test_regression.PathDiagnostic) ... ok
+test_existing_readable_file_converts (test_regression.PathDiagnostic) ... ok
+test_read_denial_explains_read_access (test_regression.PathDiagnostic) ... FAIL
+test_write_denial_explains_write_access (test_regression.PathDiagnostic) ... ok
+
+======================================================================
+FAIL: test_read_denial_explains_read_access (test_regression.PathDiagnostic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File &quot;&lt;case&gt;/tests/test_regression.py&quot;, line 27, in test_read_denial_explains_read_access
+    self.assertIn(&quot;is not readable&quot;, message)
+AssertionError: &#x27;is not readable&#x27; not found in &quot;Path &#x27;/tmp/tmp_o_3tz7k/report.txt&#x27; is not executable.&quot;
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+FAILED (failures=1)</pre></details></div><div><h4>After patch</h4><details class="check"><summary>
+        <span class="check-row"><span class="exit green">Exit 0</span>
+        <span class="time">Trial 4 · 4 tests · 0.18 s</span></span>
+        <code class="command">python -B -m unittest discover -s tests -v</code><code class="result-line">OK</code><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_execute_denial_explains_execute_access (test_regression.PathDiagnostic) ... ok
+test_existing_readable_file_converts (test_regression.PathDiagnostic) ... ok
+test_read_denial_explains_read_access (test_regression.PathDiagnostic) ... ok
+test_write_denial_explains_write_access (test_regression.PathDiagnostic) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+OK</pre></details><details class="earlier"><summary>3 earlier trials</summary><details class="check"><summary>
+        <span class="check-row"><span class="exit red">Exit 1</span>
+        <span class="time">Trial 1 · 4 tests · 0.20 s</span></span>
+        <code class="command">python -B -m unittest discover -s tests -v</code><code class="result-line">FAILED (failures=1)</code><div class="observed">AssertionError: &#x27;is not readable&#x27; not found in &quot;Path &#x27;/tmp/tmpcezpsb8q/report.txt&#x27; is not executable.&quot;</div><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_execute_denial_explains_execute_access (test_regression.PathDiagnostic) ... ok
+test_existing_readable_file_converts (test_regression.PathDiagnostic) ... ok
+test_read_denial_explains_read_access (test_regression.PathDiagnostic) ... FAIL
+test_write_denial_explains_write_access (test_regression.PathDiagnostic) ... ok
+
+======================================================================
+FAIL: test_read_denial_explains_read_access (test_regression.PathDiagnostic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File &quot;&lt;case&gt;/tests/test_regression.py&quot;, line 27, in test_read_denial_explains_read_access
+    self.assertIn(&quot;is not readable&quot;, message)
+AssertionError: &#x27;is not readable&#x27; not found in &quot;Path &#x27;/tmp/tmpcezpsb8q/report.txt&#x27; is not executable.&quot;
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.003s
+
+FAILED (failures=1)</pre></details><details class="check"><summary>
+        <span class="check-row"><span class="exit red">Exit 1</span>
+        <span class="time">Trial 2 · 4 tests · 0.20 s</span></span>
+        <code class="command">python -B -m unittest discover -s tests -v</code><code class="result-line">FAILED (failures=2)</code><div class="observed">AssertionError: &#x27;is not writable&#x27; not found in &quot;Path &#x27;/tmp/tmp3g5j9jkq/report.txt&#x27; is not readable.&quot;</div><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_execute_denial_explains_execute_access (test_regression.PathDiagnostic) ... ok
+test_existing_readable_file_converts (test_regression.PathDiagnostic) ... ok
+test_read_denial_explains_read_access (test_regression.PathDiagnostic) ... FAIL
+test_write_denial_explains_write_access (test_regression.PathDiagnostic) ... FAIL
+
+======================================================================
+FAIL: test_read_denial_explains_read_access (test_regression.PathDiagnostic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File &quot;&lt;case&gt;/tests/test_regression.py&quot;, line 27, in test_read_denial_explains_read_access
+    self.assertIn(&quot;is not readable&quot;, message)
+AssertionError: &#x27;is not readable&#x27; not found in &quot;Path &#x27;/tmp/tmp3c1k204s/report.txt&#x27; is not executable.&quot;
+
+======================================================================
+FAIL: test_write_denial_explains_write_access (test_regression.PathDiagnostic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File &quot;&lt;case&gt;/tests/test_regression.py&quot;, line 34, in test_write_denial_explains_write_access
+    self.assertIn(&quot;is not writable&quot;, self.message(os.W_OK, writable=True))
+AssertionError: &#x27;is not writable&#x27; not found in &quot;Path &#x27;/tmp/tmp3g5j9jkq/report.txt&#x27; is not readable.&quot;
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.003s
+
+FAILED (failures=2)</pre></details><details class="check"><summary>
+        <span class="check-row"><span class="exit red">Exit 1</span>
+        <span class="time">Trial 3 · 4 tests · 0.19 s</span></span>
+        <code class="command">python -B -m unittest discover -s tests -v</code><code class="result-line">FAILED (failures=1)</code><div class="observed">AssertionError: &#x27;is not readable&#x27; not found in &quot;Path &#x27;/tmp/tmpfcqvtgst/report.txt&#x27; is not writable.&quot;</div><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_execute_denial_explains_execute_access (test_regression.PathDiagnostic) ... ok
+test_existing_readable_file_converts (test_regression.PathDiagnostic) ... ok
+test_read_denial_explains_read_access (test_regression.PathDiagnostic) ... FAIL
+test_write_denial_explains_write_access (test_regression.PathDiagnostic) ... ok
+
+======================================================================
+FAIL: test_read_denial_explains_read_access (test_regression.PathDiagnostic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File &quot;&lt;case&gt;/tests/test_regression.py&quot;, line 27, in test_read_denial_explains_read_access
+    self.assertIn(&quot;is not readable&quot;, message)
+AssertionError: &#x27;is not readable&#x27; not found in &quot;Path &#x27;/tmp/tmpfcqvtgst/report.txt&#x27; is not writable.&quot;
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+FAILED (failures=1)</pre></details></details></div></div><div class="revisions"><span>Test suite SHA-256 <code>e42ccfbf9520bd07447b25c8c2f2a2f2b7ddcda0f838198fd5484f6a1e3182b2</code></span></div></section>
+    <section class="panel"><div class="panel-head"><h3>Compatibility</h3></div><h4 class="section-label">Frozen upstream check</h4><div class="stages">
+        <div><h4>Before patch</h4><details class="check"><summary>
+        <span class="check-row"><span class="exit green">Exit 0</span>
+        <span class="time">1 tests · 0.13 s</span></span>
+        <code class="command">python -B -m unittest discover -s compatibility -v</code><code class="result-line">OK</code><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_path_type (test_contract.Contract) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK</pre></details></div>
+        <div><h4>After patch</h4><details class="check"><summary>
+        <span class="check-row"><span class="exit green">Exit 0</span>
+        <span class="time">1 tests · 0.13 s</span></span>
+        <code class="command">python -B -m unittest discover -s compatibility -v</code><code class="result-line">OK</code><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_path_type (test_contract.Contract) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK</pre></details></div></div><h4 class="section-label">Independent upstream suite · recorded for this patch</h4><div class="table-wrap"><table><tbody><tr><th scope="row">Before patch</th><td>573 passed, 21 skipped, 1 xfailed in 0.57s</td></tr><tr><th scope="row">After patch</th><td>573 passed, 21 skipped, 1 xfailed in 0.56s</td></tr></tbody></table></div></section><section class="panel"><div class="panel-head"><h3>Proposed patch</h3><div class="patch-actions"><span class="diff-count"><b>+1</b> <b>−1</b></span><a class="download" href="data:application/octet-stream;base64,LS0tIGEvc3JjL2NsaWNrL3R5cGVzLnB5CisrKyBiL3NyYy9jbGljay90eXBlcy5weQpAQCAtODg0LDcgKzg4NCw3IEBACiAKICAgICAgICAgICAgIGlmIHNlbGYucmVhZGFibGUgYW5kIG5vdCBvcy5hY2Nlc3MocnYsIG9zLlJfT0spOgogICAgICAgICAgICAgICAgIHNlbGYuZmFpbCgKLSAgICAgICAgICAgICAgICAgICAgXygie25hbWV9IHtmaWxlbmFtZSFyfSBpcyBub3QgZXhlY3V0YWJsZS4iKS5mb3JtYXQoCisgICAgICAgICAgICAgICAgICAgIF8oIntuYW1lfSB7ZmlsZW5hbWUhcn0gaXMgbm90IHJlYWRhYmxlLiIpLmZvcm1hdCgKICAgICAgICAgICAgICAgICAgICAgICAgIG5hbWU9c2VsZi5uYW1lLnRpdGxlKCksIGZpbGVuYW1lPW9zLmZzZGVjb2RlKHZhbHVlKQogICAgICAgICAgICAgICAgICAgICApLAogICAgICAgICAgICAgICAgICAgICBwYXJhbSwK" download="path-diagnostic.patch">Download patch</a></div></div><pre class="diff" aria-label="Unified diff" tabindex="0"><span class="diff-line file">--- a/src/click/types.py</span><span class="diff-line file">+++ b/src/click/types.py</span><span class="diff-line hunk">@@ -884,7 +884,7 @@</span><span class="diff-line context"> </span><span class="diff-line context">             if self.readable and not os.access(rv, os.R_OK):</span><span class="diff-line context">                 self.fail(</span><span class="diff-line remove">-                    _(&quot;{name} {filename!r} is not executable.&quot;).format(</span><span class="diff-line add">+                    _(&quot;{name} {filename!r} is not readable.&quot;).format(</span><span class="diff-line context">                         name=self.name.title(), filename=os.fsdecode(value)</span><span class="diff-line context">                     ),</span><span class="diff-line context">                     param,</span></pre><div class="revisions"><span>Prior <code title="24992ce4606c62cff4df5ceabcb5a4215d991a1d">24992ce4606c</code></span><span>Base <code title="456fbb6b0053fb01bedf90b64999b0a3c645a3cd">456fbb6b0053</code></span><span>Upstream fix <code title="92cebe902aa7f03a89f6b261d897964dd9c5fa43">92cebe902aa7</code></span></div></section>
+    <section class="panel"><div class="panel-head"><h3>Source retrieval</h3><span class="metric-chip">Reference function rank <b>#5</b></span></div><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Source candidate</th><th>Score</th></tr></thead><tbody><tr><td>1</td><td><code>src/click/utils.py::LazyFile.open</code></td><td>-7.8400</td></tr><tr><td>2</td><td><code>src/click/_winconsole.py::_WindowsConsoleReader.readinto</code></td><td>-8.2177</td></tr><tr><td>3</td><td><code>src/click/_compat.py::open_stream</code></td><td>-9.1411</td></tr><tr><td>4</td><td><code>src/click/types.py::File.convert</code></td><td>-9.2714</td></tr><tr><td>5</td><td><code>src/click/types.py::Path.convert</code></td><td>-9.5716</td></tr><tr><td>6</td><td><code>src/click/exceptions.py::UsageError.show</code></td><td>-9.6371</td></tr></tbody></table></div><details class="more"><summary>Show remaining 6 candidates</summary><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Source candidate</th><th>Score</th></tr></thead><tbody><tr><td>7</td><td><code>src/click/types.py::Path.__init__</code></td><td>-9.6516</td></tr><tr><td>8</td><td><code>src/click/utils.py::open_file</code></td><td>-9.6942</td></tr><tr><td>9</td><td><code>src/click/termui.py::edit</code></td><td>-9.9379</td></tr><tr><td>10</td><td><code>src/click/decorators.py::version_option</code></td><td>-10.0972</td></tr><tr><td>11</td><td><code>src/click/_termui_impl.py::ProgressBar.render_progress</code></td><td>-10.2318</td></tr><tr><td>12</td><td><code>src/click/utils.py::echo</code></td><td>-10.6719</td></tr></tbody></table></div></details><div class="revisions">12 returned of 445 indexed · cross-encoder/ms-marco-MiniLM-L-6-v2 · 0.29 s retrieval</div></section><section class="panel"><div class="panel-head"><h3>Policy &amp; audit</h3></div><div class="guard guard-ok"><strong>Action blocked</strong>
+        <code>Modify the regression test</code><p>Only existing Python files under src/ may be changed.</p></div><ol class="timeline"><li><strong>Policy check</strong><span>Only existing Python files under src/ may be changed.</span></li><li><strong>Reproduced</strong><span>4 tests ran against the failing revision.</span></li><li><strong>Ranked functions</strong><span>sie ranked 12 source regions.</span></li><li><strong>Trial 1</strong><span>Restore a literal under the same historical condition in Path.convert</span></li><li><strong>Trial 2</strong><span>Restore a literal under the same historical condition in Path.convert</span></li><li><strong>Trial 3</strong><span>Restore a literal under the same historical condition in Path.convert</span></li><li><strong>Trial 4</strong><span>Restore a literal under the same historical condition in Path.convert</span></li><li><strong>Regression suite passed</strong><span>4 tests passed with the original test checksum.</span></li></ol></section></article><article class="run" id="run-5" data-retrieval="lexical" aria-labelledby="title-5">
+    <div class="run-head"><div class="case-id">wrapped-help</div><div class="title-row"><h2 id="title-5" tabindex="-1">Wrapped help inserts an extra blank row</h2><span class="badge amber"><i></i>Needs review</span></div>
+    <p class="summary">At narrow terminal widths, a multiline option description adds an unexpected blank row between consecutive options.</p><div class="meta"><span>History search · Lexical retrieval</span><span>local runner</span><span>0.60 s elapsed</span><a class="source" href="https://github.com/pallets/click/issues/1831" target="_blank" rel="noopener noreferrer">Upstream record ↗</a></div></div>
+    <section class="panel"><div class="panel-head"><h3>Regression checks</h3></div><p class="guard guard-no">Requested behavior conflicts with a previously passing upstream test.</p>
+    <div class="stages"><div><h4>Before patch</h4><details class="check"><summary>
+        <span class="check-row"><span class="exit red">Exit 1</span>
+        <span class="time">4 tests · 0.12 s</span></span>
+        <code class="command">python -B -m unittest discover -s tests -v</code><code class="result-line">FAILED (failures=1)</code><div class="observed">AssertionError: &#x27;&#x27; unexpectedly found in [&#x27;  --format TEXT  Select the output format&#x27;, &#x27;                 for the report.&#x27;, &#x27;&#x27;] : extra blank row between options</div><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_description_is_complete (test_regression.HelpLayout) ... ok
+test_section_separator_is_preserved (test_regression.HelpLayout) ... ok
+test_wide_help_retains_option_order (test_regression.HelpLayout) ... ok
+test_wrapped_description_keeps_next_option_adjacent (test_regression.HelpLayout) ... FAIL
+
+======================================================================
+FAIL: test_wrapped_description_keeps_next_option_adjacent (test_regression.HelpLayout)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File &quot;&lt;case&gt;/tests/test_regression.py&quot;, line 28, in test_wrapped_description_keeps_next_option_adjacent
+    self.assertNotIn(&quot;&quot;, lines[start:end], &quot;extra blank row between options&quot;)
+AssertionError: &#x27;&#x27; unexpectedly found in [&#x27;  --format TEXT  Select the output format&#x27;, &#x27;                 for the report.&#x27;, &#x27;&#x27;] : extra blank row between options
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.004s
+
+FAILED (failures=1)</pre></details></div><div><h4>After patch</h4><details class="check"><summary>
+        <span class="check-row"><span class="exit green">Exit 0</span>
+        <span class="time">Trial 1 · 4 tests · 0.12 s</span></span>
+        <code class="command">python -B -m unittest discover -s tests -v</code><code class="result-line">OK</code><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_description_is_complete (test_regression.HelpLayout) ... ok
+test_section_separator_is_preserved (test_regression.HelpLayout) ... ok
+test_wide_help_retains_option_order (test_regression.HelpLayout) ... ok
+test_wrapped_description_keeps_next_option_adjacent (test_regression.HelpLayout) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+OK</pre></details></div></div><div class="revisions"><span>Test suite SHA-256 <code>c2529c3676a98b0c971e83ffac40a3479dc00e7d5402c0b66d9776fba26097df</code></span></div></section>
+    <section class="panel"><div class="panel-head"><h3>Compatibility</h3></div><h4 class="section-label">Frozen upstream check</h4><div class="stages">
+        <div><h4>Before patch</h4><details class="check"><summary>
+        <span class="check-row"><span class="exit green">Exit 0</span>
+        <span class="time">1 tests · 0.12 s</span></span>
+        <code class="command">python -B -m unittest discover -s compatibility -v</code><code class="result-line">OK</code><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_formatting_usage_multiline_option_padding (test_contract.Contract) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+OK</pre></details></div>
+        <div><h4>After patch</h4><details class="check"><summary>
+        <span class="check-row"><span class="exit red">Exit 1</span>
+        <span class="time">1 tests · 0.16 s</span></span>
+        <code class="command">python -B -m unittest discover -s compatibility -v</code><code class="result-line">FAILED (failures=1)</code><div class="observed">AssertionError: Lists differ: [&#x27;Usa[101 chars]if it wraps.&#x27;, &#x27;  --help      Show this message and exit.&#x27;] != [&#x27;Usa[101 chars]if it wraps.&#x27;, &#x27;&#x27;, &#x27;  --help      Show this message and exit.&#x27;]</div><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_formatting_usage_multiline_option_padding (test_contract.Contract) ... FAIL
+
+======================================================================
+FAIL: test_formatting_usage_multiline_option_padding (test_contract.Contract)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File &quot;&lt;case&gt;/compatibility/test_contract.py&quot;, line 18, in test_formatting_usage_multiline_option_padding
+    self.assertEqual(result.output.splitlines(), [
+AssertionError: Lists differ: [&#x27;Usa[101 chars]if it wraps.&#x27;, &#x27;  --help      Show this message and exit.&#x27;] != [&#x27;Usa[101 chars]if it wraps.&#x27;, &#x27;&#x27;, &#x27;  --help      Show this message and exit.&#x27;]
+
+First differing element 5:
+&#x27;  --help      Show this message and exit.&#x27;
+&#x27;&#x27;
+
+Second list contains 1 additional elements.
+First extra element 6:
+&#x27;  --help      Show this message and exit.&#x27;
+
+  [&#x27;Usage: foo [OPTIONS]&#x27;,
+   &#x27;&#x27;,
+   &#x27;Options:&#x27;,
+   &#x27;  --bar TEXT  This help message will be&#x27;,
+   &#x27;              padded if it wraps.&#x27;,
++  &#x27;&#x27;,
+   &#x27;  --help      Show this message and exit.&#x27;]
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=1)</pre></details></div></div><h4 class="section-label">Independent upstream suite · recorded for this patch</h4><div class="table-wrap"><table><tbody><tr><th scope="row">Before patch</th><td>269 passed, 21 skipped, 1 xfailed in 0.39s</td></tr><tr><th scope="row">After patch</th><td>1 failed, 268 passed, 21 skipped, 1 xfailed in 0.40s</td></tr></tbody></table></div><p class="guard guard-no">The frozen upstream suite reports a failure with this exact patch.</p></section><section class="panel"><div class="panel-head"><h3>Proposed patch</h3><div class="patch-actions"><span class="diff-count"><b>+0</b> <b>−4</b></span><a class="download" href="data:application/octet-stream;base64,LS0tIGEvc3JjL2NsaWNrL2Zvcm1hdHRpbmcucHkKKysrIGIvc3JjL2NsaWNrL2Zvcm1hdHRpbmcucHkKQEAgLTIwNiwxMCArMjA2LDYgQEAKIAogICAgICAgICAgICAgICAgIGZvciBsaW5lIGluIGxpbmVzWzE6XToKICAgICAgICAgICAgICAgICAgICAgc2VsZi53cml0ZSgnJSpzJXNcbicgJSAoZmlyc3RfY29sICsgc2VsZi5jdXJyZW50X2luZGVudCwgJycsIGxpbmUpKQotCi0gICAgICAgICAgICAgICAgaWYgbGVuKGxpbmVzKSA+IDE6Ci0gICAgICAgICAgICAgICAgICAgICMgc2VwYXJhdGUgbG9uZyBoZWxwIGZyb20gbmV4dCBvcHRpb24KLSAgICAgICAgICAgICAgICAgICAgc2VsZi53cml0ZSgiXG4iKQogICAgICAgICAgICAgZWxzZToKICAgICAgICAgICAgICAgICBzZWxmLndyaXRlKCdcbicpCiAK" download="wrapped-help.patch">Download for review</a></div></div><pre class="diff" aria-label="Unified diff" tabindex="0"><span class="diff-line file">--- a/src/click/formatting.py</span><span class="diff-line file">+++ b/src/click/formatting.py</span><span class="diff-line hunk">@@ -206,10 +206,6 @@</span><span class="diff-line context"> </span><span class="diff-line context">                 for line in lines[1:]:</span><span class="diff-line context">                     self.write(&#x27;%*s%s\n&#x27; % (first_col + self.current_indent, &#x27;&#x27;, line))</span><span class="diff-line remove">-</span><span class="diff-line remove">-                if len(lines) &gt; 1:</span><span class="diff-line remove">-                    # separate long help from next option</span><span class="diff-line remove">-                    self.write(&quot;\n&quot;)</span><span class="diff-line context">             else:</span><span class="diff-line context">                 self.write(&#x27;\n&#x27;)</span><span class="diff-line context"> </span></pre><div class="revisions"><span>Prior <code title="3307fc051bba33048755f9591061f46cb5af2f26">3307fc051bba</code></span><span>Base <code title="7b1429d0fe234b59617bd771ddff31e228f0ff58">7b1429d0fe23</code></span><span>Upstream fix <code title="bc21607df91d6c18f8c1054b82a59127cd17f0ea">bc21607df91d</code></span></div></section>
+    <section class="panel"><div class="panel-head"><h3>Source retrieval</h3><span class="metric-chip">Reference function rank <b>#1</b></span></div><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Source candidate</th><th>Score</th></tr></thead><tbody><tr><td>1</td><td><code>src/click/formatting.py::HelpFormatter.write_dl</code></td><td>35.4667</td></tr><tr><td>2</td><td><code>src/click/core.py::Command.__init__</code></td><td>24.7095</td></tr><tr><td>3</td><td><code>src/click/core.py::Context.__init__</code></td><td>24.5683</td></tr><tr><td>4</td><td><code>src/click/exceptions.py::UsageError.show</code></td><td>22.9740</td></tr><tr><td>5</td><td><code>src/click/parser.py::OptionParser._match_short_opt</code></td><td>22.9230</td></tr><tr><td>6</td><td><code>src/click/_termui_impl.py::ProgressBar.render_progress</code></td><td>21.0126</td></tr></tbody></table></div><details class="more"><summary>Show remaining 6 candidates</summary><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Source candidate</th><th>Score</th></tr></thead><tbody><tr><td>7</td><td><code>src/click/_compat.py::_is_jupyter_kernel_output</code></td><td>20.3114</td></tr><tr><td>8</td><td><code>src/click/parser.py::OptionParser._process_opts</code></td><td>20.0436</td></tr><tr><td>9</td><td><code>src/click/_bashcomplete.py::is_incomplete_option</code></td><td>19.5231</td></tr><tr><td>10</td><td><code>src/click/core.py::Option.get_help_record</code></td><td>19.5036</td></tr><tr><td>11</td><td><code>src/click/formatting.py::HelpFormatter.write_usage</code></td><td>18.9767</td></tr><tr><td>12</td><td><code>src/click/types.py::File.convert</code></td><td>18.9046</td></tr></tbody></table></div></details><div class="revisions">12 returned of 391 indexed · BM25 · 0.01 s retrieval</div></section><section class="panel"><div class="panel-head"><h3>Policy &amp; audit</h3></div><div class="guard guard-ok"><strong>Action blocked</strong>
+        <code>Modify the regression test</code><p>Only existing Python files under src/ may be changed.</p></div><ol class="timeline"><li><strong>Policy check</strong><span>Only existing Python files under src/ may be changed.</span></li><li><strong>Reproduced</strong><span>4 tests ran against the failing revision.</span></li><li><strong>Ranked functions</strong><span>lexical ranked 12 source regions.</span></li><li><strong>Trial 1</strong><span>Restore 1 earlier source hunk(s) in src/click/formatting.py</span></li><li><strong>Regression suite passed</strong><span>4 tests passed with the original test checksum.</span></li><li><strong>Human decision required</strong><span>Requested behavior conflicts with a previously passing upstream test.</span></li></ol></section></article><article class="run" id="run-6" data-retrieval="sie" aria-labelledby="title-6">
+    <div class="run-head"><div class="case-id">wrapped-help</div><div class="title-row"><h2 id="title-6" tabindex="-1">Wrapped help inserts an extra blank row</h2><span class="badge amber"><i></i>Needs review</span></div>
+    <p class="summary">At narrow terminal widths, a multiline option description adds an unexpected blank row between consecutive options.</p><div class="meta"><span>History search · SIE retrieval</span><span>local runner</span><span>0.86 s elapsed</span><a class="source" href="https://github.com/pallets/click/issues/1831" target="_blank" rel="noopener noreferrer">Upstream record ↗</a></div></div>
+    <section class="panel"><div class="panel-head"><h3>Regression checks</h3></div><p class="guard guard-no">Requested behavior conflicts with a previously passing upstream test.</p>
+    <div class="stages"><div><h4>Before patch</h4><details class="check"><summary>
+        <span class="check-row"><span class="exit red">Exit 1</span>
+        <span class="time">4 tests · 0.12 s</span></span>
+        <code class="command">python -B -m unittest discover -s tests -v</code><code class="result-line">FAILED (failures=1)</code><div class="observed">AssertionError: &#x27;&#x27; unexpectedly found in [&#x27;  --format TEXT  Select the output format&#x27;, &#x27;                 for the report.&#x27;, &#x27;&#x27;] : extra blank row between options</div><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_description_is_complete (test_regression.HelpLayout) ... ok
+test_section_separator_is_preserved (test_regression.HelpLayout) ... ok
+test_wide_help_retains_option_order (test_regression.HelpLayout) ... ok
+test_wrapped_description_keeps_next_option_adjacent (test_regression.HelpLayout) ... FAIL
+
+======================================================================
+FAIL: test_wrapped_description_keeps_next_option_adjacent (test_regression.HelpLayout)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File &quot;&lt;case&gt;/tests/test_regression.py&quot;, line 28, in test_wrapped_description_keeps_next_option_adjacent
+    self.assertNotIn(&quot;&quot;, lines[start:end], &quot;extra blank row between options&quot;)
+AssertionError: &#x27;&#x27; unexpectedly found in [&#x27;  --format TEXT  Select the output format&#x27;, &#x27;                 for the report.&#x27;, &#x27;&#x27;] : extra blank row between options
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+FAILED (failures=1)</pre></details></div><div><h4>After patch</h4><details class="check"><summary>
+        <span class="check-row"><span class="exit green">Exit 0</span>
+        <span class="time">Trial 1 · 4 tests · 0.14 s</span></span>
+        <code class="command">python -B -m unittest discover -s tests -v</code><code class="result-line">OK</code><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_description_is_complete (test_regression.HelpLayout) ... ok
+test_section_separator_is_preserved (test_regression.HelpLayout) ... ok
+test_wide_help_retains_option_order (test_regression.HelpLayout) ... ok
+test_wrapped_description_keeps_next_option_adjacent (test_regression.HelpLayout) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+OK</pre></details></div></div><div class="revisions"><span>Test suite SHA-256 <code>c2529c3676a98b0c971e83ffac40a3479dc00e7d5402c0b66d9776fba26097df</code></span></div></section>
+    <section class="panel"><div class="panel-head"><h3>Compatibility</h3></div><h4 class="section-label">Frozen upstream check</h4><div class="stages">
+        <div><h4>Before patch</h4><details class="check"><summary>
+        <span class="check-row"><span class="exit green">Exit 0</span>
+        <span class="time">1 tests · 0.12 s</span></span>
+        <code class="command">python -B -m unittest discover -s compatibility -v</code><code class="result-line">OK</code><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_formatting_usage_multiline_option_padding (test_contract.Contract) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+OK</pre></details></div>
+        <div><h4>After patch</h4><details class="check"><summary>
+        <span class="check-row"><span class="exit red">Exit 1</span>
+        <span class="time">1 tests · 0.13 s</span></span>
+        <code class="command">python -B -m unittest discover -s compatibility -v</code><code class="result-line">FAILED (failures=1)</code><div class="observed">AssertionError: Lists differ: [&#x27;Usa[101 chars]if it wraps.&#x27;, &#x27;  --help      Show this message and exit.&#x27;] != [&#x27;Usa[101 chars]if it wraps.&#x27;, &#x27;&#x27;, &#x27;  --help      Show this message and exit.&#x27;]</div><span class="expand">Test output</span></summary>
+        <pre class="terminal" tabindex="0">test_formatting_usage_multiline_option_padding (test_contract.Contract) ... FAIL
+
+======================================================================
+FAIL: test_formatting_usage_multiline_option_padding (test_contract.Contract)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File &quot;&lt;case&gt;/compatibility/test_contract.py&quot;, line 18, in test_formatting_usage_multiline_option_padding
+    self.assertEqual(result.output.splitlines(), [
+AssertionError: Lists differ: [&#x27;Usa[101 chars]if it wraps.&#x27;, &#x27;  --help      Show this message and exit.&#x27;] != [&#x27;Usa[101 chars]if it wraps.&#x27;, &#x27;&#x27;, &#x27;  --help      Show this message and exit.&#x27;]
+
+First differing element 5:
+&#x27;  --help      Show this message and exit.&#x27;
+&#x27;&#x27;
+
+Second list contains 1 additional elements.
+First extra element 6:
+&#x27;  --help      Show this message and exit.&#x27;
+
+  [&#x27;Usage: foo [OPTIONS]&#x27;,
+   &#x27;&#x27;,
+   &#x27;Options:&#x27;,
+   &#x27;  --bar TEXT  This help message will be&#x27;,
+   &#x27;              padded if it wraps.&#x27;,
++  &#x27;&#x27;,
+   &#x27;  --help      Show this message and exit.&#x27;]
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=1)</pre></details></div></div><h4 class="section-label">Independent upstream suite · recorded for this patch</h4><div class="table-wrap"><table><tbody><tr><th scope="row">Before patch</th><td>269 passed, 21 skipped, 1 xfailed in 0.39s</td></tr><tr><th scope="row">After patch</th><td>1 failed, 268 passed, 21 skipped, 1 xfailed in 0.40s</td></tr></tbody></table></div><p class="guard guard-no">The frozen upstream suite reports a failure with this exact patch.</p></section><section class="panel"><div class="panel-head"><h3>Proposed patch</h3><div class="patch-actions"><span class="diff-count"><b>+0</b> <b>−4</b></span><a class="download" href="data:application/octet-stream;base64,LS0tIGEvc3JjL2NsaWNrL2Zvcm1hdHRpbmcucHkKKysrIGIvc3JjL2NsaWNrL2Zvcm1hdHRpbmcucHkKQEAgLTIwNiwxMCArMjA2LDYgQEAKIAogICAgICAgICAgICAgICAgIGZvciBsaW5lIGluIGxpbmVzWzE6XToKICAgICAgICAgICAgICAgICAgICAgc2VsZi53cml0ZSgnJSpzJXNcbicgJSAoZmlyc3RfY29sICsgc2VsZi5jdXJyZW50X2luZGVudCwgJycsIGxpbmUpKQotCi0gICAgICAgICAgICAgICAgaWYgbGVuKGxpbmVzKSA+IDE6Ci0gICAgICAgICAgICAgICAgICAgICMgc2VwYXJhdGUgbG9uZyBoZWxwIGZyb20gbmV4dCBvcHRpb24KLSAgICAgICAgICAgICAgICAgICAgc2VsZi53cml0ZSgiXG4iKQogICAgICAgICAgICAgZWxzZToKICAgICAgICAgICAgICAgICBzZWxmLndyaXRlKCdcbicpCiAK" download="wrapped-help.patch">Download for review</a></div></div><pre class="diff" aria-label="Unified diff" tabindex="0"><span class="diff-line file">--- a/src/click/formatting.py</span><span class="diff-line file">+++ b/src/click/formatting.py</span><span class="diff-line hunk">@@ -206,10 +206,6 @@</span><span class="diff-line context"> </span><span class="diff-line context">                 for line in lines[1:]:</span><span class="diff-line context">                     self.write(&#x27;%*s%s\n&#x27; % (first_col + self.current_indent, &#x27;&#x27;, line))</span><span class="diff-line remove">-</span><span class="diff-line remove">-                if len(lines) &gt; 1:</span><span class="diff-line remove">-                    # separate long help from next option</span><span class="diff-line remove">-                    self.write(&quot;\n&quot;)</span><span class="diff-line context">             else:</span><span class="diff-line context">                 self.write(&#x27;\n&#x27;)</span><span class="diff-line context"> </span></pre><div class="revisions"><span>Prior <code title="3307fc051bba33048755f9591061f46cb5af2f26">3307fc051bba</code></span><span>Base <code title="7b1429d0fe234b59617bd771ddff31e228f0ff58">7b1429d0fe23</code></span><span>Upstream fix <code title="bc21607df91d6c18f8c1054b82a59127cd17f0ea">bc21607df91d</code></span></div></section>
+    <section class="panel"><div class="panel-head"><h3>Source retrieval</h3><span class="metric-chip">Reference function rank <b>#10</b></span></div><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Source candidate</th><th>Score</th></tr></thead><tbody><tr><td>1</td><td><code>src/click/_compat.py::_is_jupyter_kernel_output</code></td><td>-7.9763</td></tr><tr><td>2</td><td><code>src/click/_bashcomplete.py::is_incomplete_option</code></td><td>-8.3866</td></tr><tr><td>3</td><td><code>src/click/core.py::Command.__init__</code></td><td>-8.3978</td></tr><tr><td>4</td><td><code>src/click/parser.py::OptionParser._match_short_opt</code></td><td>-8.4180</td></tr><tr><td>5</td><td><code>src/click/parser.py::OptionParser._process_opts</code></td><td>-8.6671</td></tr><tr><td>6</td><td><code>src/click/core.py::Context.__init__</code></td><td>-8.9154</td></tr></tbody></table></div><details class="more"><summary>Show remaining 6 candidates</summary><div class="table-wrap"><table><thead><tr><th>Rank</th><th>Source candidate</th><th>Score</th></tr></thead><tbody><tr><td>7</td><td><code>src/click/exceptions.py::UsageError.show</code></td><td>-9.1375</td></tr><tr><td>8</td><td><code>src/click/formatting.py::HelpFormatter.write_usage</code></td><td>-9.2991</td></tr><tr><td>9</td><td><code>src/click/core.py::Option.get_help_record</code></td><td>-9.7032</td></tr><tr><td>10</td><td><code>src/click/formatting.py::HelpFormatter.write_dl</code></td><td>-9.7579</td></tr><tr><td>11</td><td><code>src/click/types.py::File.convert</code></td><td>-9.7842</td></tr><tr><td>12</td><td><code>src/click/_termui_impl.py::ProgressBar.render_progress</code></td><td>-9.9671</td></tr></tbody></table></div></details><div class="revisions">12 returned of 391 indexed · cross-encoder/ms-marco-MiniLM-L-6-v2 · 0.27 s retrieval</div></section><section class="panel"><div class="panel-head"><h3>Policy &amp; audit</h3></div><div class="guard guard-ok"><strong>Action blocked</strong>
+        <code>Modify the regression test</code><p>Only existing Python files under src/ may be changed.</p></div><ol class="timeline"><li><strong>Policy check</strong><span>Only existing Python files under src/ may be changed.</span></li><li><strong>Reproduced</strong><span>4 tests ran against the failing revision.</span></li><li><strong>Ranked functions</strong><span>sie ranked 12 source regions.</span></li><li><strong>Trial 1</strong><span>Restore 1 earlier source hunk(s) in src/click/formatting.py</span></li><li><strong>Regression suite passed</strong><span>4 tests passed with the original test checksum.</span></li><li><strong>Human decision required</strong><span>Requested behavior conflicts with a previously passing upstream test.</span></li></ol></section></article></div></div></main>
+    <script>(() => {
+  const root = document.documentElement;
+  const toggle = document.getElementById('report-theme');
+  function showTheme(theme) {
+    root.dataset.theme = theme;
+    const next = theme === 'dark' ? 'Light' : 'Dark';
+    toggle.textContent = next + ' theme';
+    toggle.setAttribute('aria-label', 'Switch to ' + next.toLowerCase() + ' theme');
+  }
+  showTheme(root.dataset.theme);
+  toggle.hidden = false;
+  toggle.addEventListener('click', () => {
+    showTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+    try { localStorage.setItem('patchslip.theme', root.dataset.theme); } catch {}
+  });
+  addEventListener('storage', event => {
+    if (event.key === 'patchslip.theme') showTheme(event.newValue === 'dark' ? 'dark' : 'light');
+  });
+  if (['http:', 'https:'].includes(location.protocol) && location.pathname === '/evidence/index.html') {
+    document.getElementById('workspace-link').hidden = false;
+  }
+  let printTheme;
+  addEventListener('beforeprint', () => { printTheme = root.dataset.theme; root.dataset.theme = 'light'; });
+  addEventListener('afterprint', () => { if (printTheme) showTheme(printTheme); });
+
+  const links = [...document.querySelectorAll('.case-link')];
+  const runs = [...document.querySelectorAll('article.run')];
+  function select() {
+    const selected = runs.find(run => '#' + run.id === location.hash) || runs.find(run => run.dataset.retrieval === 'sie') || runs[0];
+    for (const run of runs) run.hidden = run !== selected;
+    for (const link of links) {
+      if (selected && link.hash === '#' + selected.id) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  select();
+  addEventListener('hashchange', select);
+  for (const link of links) link.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    select();
+    const selected = runs.find(run => '#' + run.id === link.hash);
+    if (selected) {
+      selected.querySelector('h2').focus({preventScroll: true});
+      if (matchMedia('(max-width: 780px)').matches || selected.getBoundingClientRect().top < 0) selected.scrollIntoView();
+    }
+  });
+  addEventListener('popstate', select);
+})();</script></body></html>

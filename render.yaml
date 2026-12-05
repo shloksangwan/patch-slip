@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: proofpatch-review
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    numInstances: 1
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: PROOFPATCH_STATE
+        value: /var/lib/proofpatch
+    disk:
+      name: proofpatch-state
+      mountPath: /var/lib/proofpatch
+      sizeGB: 1

@@ -1,0 +1,125 @@
+[
+  {
+    "id": "custom",
+    "title": "click at ad52b19c8",
+    "summary": "Local Git history evaluated against the supplied regression suite.",
+    "issue_url": "",
+    "base_sha": "ad52b19c84ab47cf6ec4df25b4e89ac939c3b253",
+    "fix_sha": "",
+    "previous_sha": "b131f71de8bba96e367da7c7e9b5fbf721670e28",
+    "controller_python": "3.9.6",
+    "mode": "history",
+    "retrieval_mode": "lexical",
+    "backend": "docker",
+    "status": "verified",
+    "reason": "Restore a guard from the previous assignment in Option.__init__",
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2511,7 +2511,7 @@\n             self.type = types.convert_type(None, flag_value)\n \n         self.is_flag: bool = is_flag\n-        self.is_bool_flag = isinstance(self.type, types.BoolParamType)\n+        self.is_bool_flag = self.is_flag and isinstance(self.type, types.BoolParamType)\n         self.flag_value: t.Any = flag_value\n \n         # Counting\n",
+    "checks": [
+      {
+        "stage": "before",
+        "command": "python -B -m unittest discover -s tests -v",
+        "returncode": 1,
+        "output": "test_explicit_false_value_reaches_command (test_regression.BooleanOption.test_explicit_false_value_reaches_command) ... ok\ntest_integer_flag_infers_int_from_flag_value (test_regression.BooleanOption.test_integer_flag_infers_int_from_flag_value) ... ok\ntest_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption.test_option_with_boolean_value_is_not_a_switch) ... \n  test_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption.test_option_with_boolean_value_is_not_a_switch) (kwargs={'type': <class 'bool'>}) ... FAIL\n  test_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption.test_option_with_boolean_value_is_not_a_switch) (kwargs={'default': True}) ... FAIL\n  test_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption.test_option_with_boolean_value_is_not_a_switch) (kwargs={'default': False}) ... FAIL\ntest_real_boolean_flags_remain_switches (test_regression.BooleanOption.test_real_boolean_flags_remain_switches) ... ok\n\n======================================================================\nFAIL: test_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption.test_option_with_boolean_value_is_not_a_switch) (kwargs={'type': <class 'bool'>})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/case/tests/test_regression.py\", line 14, in test_option_with_boolean_value_is_not_a_switch\n    self.assertFalse(param.is_bool_flag, \"a value-taking option is marked as a boolean switch\")\nAssertionError: True is not false : a value-taking option is marked as a boolean switch\n\n======================================================================\nFAIL: test_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption.test_option_with_boolean_value_is_not_a_switch) (kwargs={'default': True})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/case/tests/test_regression.py\", line 14, in test_option_with_boolean_value_is_not_a_switch\n    self.assertFalse(param.is_bool_flag, \"a value-taking option is marked as a boolean switch\")\nAssertionError: True is not false : a value-taking option is marked as a boolean switch\n\n======================================================================\nFAIL: test_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption.test_option_with_boolean_value_is_not_a_switch) (kwargs={'default': False})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/case/tests/test_regression.py\", line 14, in test_option_with_boolean_value_is_not_a_switch\n    self.assertFalse(param.is_bool_flag, \"a value-taking option is marked as a boolean switch\")\nAssertionError: True is not false : a value-taking option is marked as a boolean switch\n\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nFAILED (failures=3)\n",
+        "seconds": 0.4525,
+        "tests": 4,
+        "passed": false
+      },
+      {
+        "stage": "after",
+        "command": "python -B -m unittest discover -s tests -v",
+        "returncode": 0,
+        "output": "test_explicit_false_value_reaches_command (test_regression.BooleanOption.test_explicit_false_value_reaches_command) ... ok\ntest_integer_flag_infers_int_from_flag_value (test_regression.BooleanOption.test_integer_flag_infers_int_from_flag_value) ... ok\ntest_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption.test_option_with_boolean_value_is_not_a_switch) ... ok\ntest_real_boolean_flags_remain_switches (test_regression.BooleanOption.test_real_boolean_flags_remain_switches) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nOK\n",
+        "seconds": 0.2601,
+        "tests": 4,
+        "passed": true,
+        "attempt": 1
+      }
+    ],
+    "ranking": [
+      {
+        "id": "src/click/core.py::Option.get_default",
+        "score": 37.54367800462372
+      },
+      {
+        "id": "src/click/core.py::Option.__init__",
+        "score": 36.098437853844906
+      },
+      {
+        "id": "src/click/types.py::BoolParamType.convert",
+        "score": 28.484109940193697
+      },
+      {
+        "id": "src/click/decorators.py::version_option",
+        "score": 28.333933244624035
+      },
+      {
+        "id": "src/click/types.py::convert_type",
+        "score": 27.49729363177253
+      },
+      {
+        "id": "src/click/termui.py::prompt",
+        "score": 26.895281797205943
+      },
+      {
+        "id": "src/click/shell_completion.py::_is_incomplete_option",
+        "score": 26.142959602525345
+      },
+      {
+        "id": "src/click/termui.py::confirm",
+        "score": 26.00322675987758
+      },
+      {
+        "id": "src/click/decorators.py::help_option",
+        "score": 25.974828593646198
+      },
+      {
+        "id": "src/click/core.py::Context.scope",
+        "score": 25.24513118058809
+      },
+      {
+        "id": "src/click/utils.py::open_file",
+        "score": 25.153236198381908
+      },
+      {
+        "id": "src/click/core.py::MultiCommand.result_callback",
+        "score": 25.098505379021983
+      }
+    ],
+    "events": [
+      {
+        "step": "Policy check",
+        "detail": "Only existing Python files under src/ may be changed."
+      },
+      {
+        "step": "Reproduced",
+        "detail": "4 tests ran against the failing revision."
+      },
+      {
+        "step": "Ranked functions",
+        "detail": "lexical ranked 12 source regions."
+      },
+      {
+        "step": "Trial 1",
+        "detail": "Restore a guard from the previous assignment in Option.__init__"
+      },
+      {
+        "step": "Regression suite passed",
+        "detail": "4 tests passed with the original test checksum."
+      }
+    ],
+    "source_rank": null,
+    "attempts": 1,
+    "blocked_action": {
+      "action": "Modify the regression test",
+      "blocked": true,
+      "reason": "Only existing Python files under src/ may be changed."
+    },
+    "test_sha256": "8752877c5d02ee5a60859d3490dfb5630e79058614007f43a0bf3d74a5f7f866",
+    "retrieval_seconds": 0.013,
+    "candidate_count": 451,
+    "model": "BM25",
+    "repaired_file": "src/click/core.py",
+    "rank_unit": "file",
+    "elapsed_seconds": 0.8596
+  }
+]

@@ -1,0 +1,56 @@
+[
+  {
+    "id": "boolean-option",
+    "phase": "original",
+    "base_sha": "ad52b19c84ab47cf6ec4df25b4e89ac939c3b253",
+    "patch_sha256": null,
+    "summary": "486 passed, 21 skipped, 1 xfailed in 0.56s",
+    "exit_code": 0,
+    "log": "boolean-option-original.log"
+  },
+  {
+    "id": "boolean-option",
+    "phase": "patched",
+    "base_sha": "ad52b19c84ab47cf6ec4df25b4e89ac939c3b253",
+    "patch_sha256": "62dc5e4b0439eeff619fc3beb49ae147622c97fff5772f7ca2d8dc822bc78665",
+    "summary": "486 passed, 21 skipped, 1 xfailed in 0.53s",
+    "exit_code": 0,
+    "log": "boolean-option-patched.log"
+  },
+  {
+    "id": "path-diagnostic",
+    "phase": "original",
+    "base_sha": "456fbb6b0053fb01bedf90b64999b0a3c645a3cd",
+    "patch_sha256": null,
+    "summary": "573 passed, 21 skipped, 1 xfailed in 0.57s",
+    "exit_code": 0,
+    "log": "path-diagnostic-original.log"
+  },
+  {
+    "id": "path-diagnostic",
+    "phase": "patched",
+    "base_sha": "456fbb6b0053fb01bedf90b64999b0a3c645a3cd",
+    "patch_sha256": "9bdbd1e041cd19aa55e777294a4fcc1c5ca2e9eff1012f462234fe013cdfc64f",
+    "summary": "573 passed, 21 skipped, 1 xfailed in 0.56s",
+    "exit_code": 0,
+    "log": "path-diagnostic-patched.log"
+  },
+  {
+    "id": "wrapped-help",
+    "phase": "original",
+    "base_sha": "7b1429d0fe234b59617bd771ddff31e228f0ff58",
+    "patch_sha256": null,
+    "summary": "269 passed, 21 skipped, 1 xfailed in 0.39s",
+    "exit_code": 0,
+    "log": "wrapped-help-original.log"
+  },
+  {
+    "id": "wrapped-help",
+    "phase": "patched",
+    "base_sha": "7b1429d0fe234b59617bd771ddff31e228f0ff58",
+    "patch_sha256": "88056021382d4194815b974d0ffa5a7a83c3bc69bf5c2dce4f876c80af8eca42",
+    "summary": "1 failed, 268 passed, 21 skipped, 1 xfailed in 0.40s",
+    "exit_code": 1,
+    "log": "wrapped-help-patched.log"
+  }
+]

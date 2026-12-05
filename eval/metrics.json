@@ -1,0 +1,1294 @@
+{
+  "dataset": {
+    "cases": 24,
+    "groups": 12,
+    "distinct_units": 890,
+    "raw_units": 1287,
+    "distinct_symbols": 487,
+    "revisions": [
+      "ad52b19c84ab47cf6ec4df25b4e89ac939c3b253",
+      "456fbb6b0053fb01bedf90b64999b0a3c645a3cd",
+      "7b1429d0fe234b59617bd771ddff31e228f0ff58"
+    ],
+    "split_counts": {
+      "dev": 8,
+      "test": 16
+    },
+    "labels_sha256": "d82cd1ab6309e2865988a6c97101e7f32d063210ae39e97dad63156f9288e76a"
+  },
+  "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "splits": {
+    "test": {
+      "lexical": {
+        "n": 16,
+        "hit_at_1": 0.3125,
+        "hit_at_3": 0.4375,
+        "mrr_at_12": 0.4037202380952381,
+        "median_ms": 24.13
+      },
+      "sie": {
+        "n": 16,
+        "hit_at_1": 0.4375,
+        "hit_at_3": 0.5625,
+        "mrr_at_12": 0.5090277777777777,
+        "median_ms": 281.68
+      }
+    },
+    "dev": {
+      "lexical": {
+        "n": 8,
+        "hit_at_1": 0.375,
+        "hit_at_3": 0.375,
+        "mrr_at_12": 0.375,
+        "median_ms": 24.33
+      },
+      "sie": {
+        "n": 8,
+        "hit_at_1": 0.375,
+        "hit_at_3": 0.375,
+        "mrr_at_12": 0.375,
+        "median_ms": 286.7
+      }
+    }
+  },
+  "limitations": [
+    "Authored diagnostic vignettes, not observed failures or verified repairs.",
+    "Case authors knew the Click APIs. Groups use disjoint functionality but one project.",
+    "Multiple source versions can retrieve the same symbol. Exact symbol and identical source pairs are deduplicated.",
+    "A hit is any revision of the labeled symbol. MRR uses the top 12 results."
+  ],
+  "operations": {
+    "corpus_build_ms": 64.031,
+    "rerank_requests": 24,
+    "median_shortlist_ms": 23.25,
+    "median_rerank_http_ms": 260.6,
+    "inference_cost_usd": null,
+    "cost_note": "No billing data collected; local CPU run."
+  },
+  "results": [
+    {
+      "id": "Q01",
+      "split": "dev",
+      "group": "choices",
+      "query": "A command accepts the uppercase spelling of a configured choice but returns the uppercase input. The caller expected the canonical choice as it appeared in the allowed list.",
+      "gold": "src/click/types.py::Choice.convert",
+      "lexical": {
+        "rank": null,
+        "elapsed_ms": 20.39,
+        "timing": {
+          "bm25_ms": 20.382,
+          "rerank_http_ms": null
+        },
+        "top_ids": [
+          "ad52b19c84ab:src/click/core.py::Command.collect_usage_pieces",
+          "7b1429d0fe23:src/click/core.py::Command.collect_usage_pieces",
+          "ad52b19c84ab:src/click/core.py::BaseCommand.main",
+          "7b1429d0fe23:src/click/utils.py::get_text_stream",
+          "7b1429d0fe23:src/click/core.py::MultiCommand.resultcallback",
+          "ad52b19c84ab:src/click/utils.py::get_text_stream",
+          "7b1429d0fe23:src/click/core.py::MultiCommand.list_commands",
+          "ad52b19c84ab:src/click/core.py::MultiCommand.result_callback",
+          "ad52b19c84ab:src/click/core.py::MultiCommand.list_commands",
+          "7b1429d0fe23:src/click/core.py::BaseCommand.main",
+          "456fbb6b0053:src/click/core.py::BaseCommand.main",
+          "7b1429d0fe23:src/click/testing.py::CliRunner.invoke"
+        ]
+      },
+      "sie": {
+        "rank": null,
+        "elapsed_ms": 343.55,
+        "timing": {
+          "bm25_ms": 19.479,
+          "rerank_http_ms": 324.01
+        },
+        "top_ids": [
+          "ad52b19c84ab:src/click/core.py::BaseCommand.main",
+          "7b1429d0fe23:src/click/core.py::BaseCommand.main",
+          "456fbb6b0053:src/click/core.py::BaseCommand.main",
+          "7b1429d0fe23:src/click/core.py::MultiCommand.list_commands",
+          "ad52b19c84ab:src/click/core.py::MultiCommand.list_commands",
+          "7b1429d0fe23:src/click/testing.py::CliRunner.invoke",
+          "7b1429d0fe23:src/click/core.py::Command.collect_usage_pieces",
+          "ad52b19c84ab:src/click/core.py::MultiCommand.result_callback",
+          "ad52b19c84ab:src/click/core.py::Command.collect_usage_pieces",
+          "7b1429d0fe23:src/click/core.py::MultiCommand.resultcallback",
+          "7b1429d0fe23:src/click/utils.py::get_text_stream",
+          "ad52b19c84ab:src/click/utils.py::get_text_stream"
+        ]
+      }
+    },
+    {
+      "id": "Q02",
+      "split": "dev",
+      "group": "choices",
+      "query": "Usage text for a choice parameter should show the allowed members between delimiters. The rendered argument hint has lost them.",
+      "gold": "src/click/types.py::Choice.get_metavar",
+      "lexical": {
+        "rank": null,
+        "elapsed_ms": 24.04,
+        "timing": {
+          "bm25_ms": 24.039,
+          "rerank_http_ms": null
+        },
+        "top_ids": [
+          "7b1429d0fe23:src/click/termui.py::prompt",
+          "7b1429d0fe23:src/click/__init__.py",
+          "ad52b19c84ab:src/click/termui.py::prompt",
+          "456fbb6b0053:src/click/termui.py::prompt",
+          "7b1429d0fe23:src/click/termui.py::progressbar",
+          "ad52b19c84ab:src/click/exceptions.py::UsageError.show",
+          "7b1429d0fe23:src/click/exceptions.py::UsageError.show",
+          "ad52b19c84ab:src/click/termui.py::progressbar",
+          "456fbb6b0053:src/click/__init__.py",
+          "ad52b19c84ab:src/click/__init__.py",
+          "ad52b19c84ab:src/click/exceptions.py::MissingParameter.format_message",
+          "7b1429d0fe23:src/click/termui.py::confirm"
+        ]
+      },
+      "sie": {
+        "rank": null,
+        "elapsed_ms": 304.48,
+        "timing": {
+          "bm25_ms": 23.017,
+          "rerank_http_ms": 281.43
+        },
+        "top_ids": [
+          "7b1429d0fe23:src/click/termui.py::prompt",
+          "ad52b19c84ab:src/click/termui.py::prompt",
+          "456fbb6b0053:src/click/termui.py::prompt",
+          "7b1429d0fe23:src/click/exceptions.py::UsageError.show",
+          "ad52b19c84ab:src/click/exceptions.py::UsageError.show",
+          "ad52b19c84ab:src/click/exceptions.py::MissingParameter.format_message",
+          "456fbb6b0053:src/click/__init__.py",
+          "ad52b19c84ab:src/click/__init__.py",
+          "7b1429d0fe23:src/click/__init__.py",
+          "7b1429d0fe23:src/click/termui.py::confirm",
+          "ad52b19c84ab:src/click/termui.py::progressbar",
+          "7b1429d0fe23:src/click/termui.py::progressbar"
+        ]
+      }
+    },
+    {
+      "id": "Q03",
+      "split": "dev",
+      "group": "dates",
+      "query": "A parameter with two accepted timestamp formats rejects a value matching the second format. The caller expects a datetime, and a useful error for unmatched values.",
+      "gold": "src/click/types.py::DateTime.convert",
+      "lexical": {
+        "rank": 1,
+        "elapsed_ms": 24.06,
+        "timing": {
+          "bm25_ms": 24.061,
+          "rerank_http_ms": null
+        },
+        "top_ids": [
+          "ad52b19c84ab:src/click/types.py::DateTime.convert",
+          "7b1429d0fe23:src/click/parser.py::OptionParser._process_opts",
+          "7b1429d0fe23:src/click/types.py::DateTime.convert",
+          "ad52b19c84ab:src/click/parser.py::OptionParser._process_opts",
+          "ad52b19c84ab:src/click/formatting.py::HelpFormatter.write_dl",
+          "7b1429d0fe23:src/click/formatting.py::HelpFormatter.write_dl",
+          "ad52b19c84ab:src/click/types.py::DateTime._try_to_convert_date",
+          "7b1429d0fe23:src/click/types.py::DateTime._try_to_convert_date",
+          "456fbb6b0053:src/click/termui.py::prompt",
+          "ad52b19c84ab:src/click/termui.py::prompt",
+          "7b1429d0fe23:src/click/core.py::Context.invoke",
+          "7b1429d0fe23:src/click/termui.py::prompt"
+        ]
+      },
+      "sie": {
+        "rank": 1,
+        "elapsed_ms": 288.53,
+        "timing": {
+          "bm25_ms": 23.132,
+          "rerank_http_ms": 265.359
+        },
+        "top_ids": [
+          "ad52b19c84ab:src/click/types.py::DateTime.convert",
+          "7b1429d0fe23:src/click/types.py::DateTime.convert",
+          "7b1429d0fe23:src/click/types.py::DateTime._try_to_convert_date",
+          "ad52b19c84ab:src/click/types.py::DateTime._try_to_convert_date",
+          "456fbb6b0053:src/click/termui.py::prompt",
+          "ad52b19c84ab:src/click/termui.py::prompt",
+          "ad52b19c84ab:src/click/parser.py::OptionParser._process_opts",
+          "7b1429d0fe23:src/click/parser.py::OptionParser._process_opts",
+          "7b1429d0fe23:src/click/core.py::Context.invoke",
+          "7b1429d0fe23:src/click/termui.py::prompt",
+          "ad52b19c84ab:src/click/formatting.py::HelpFormatter.write_dl",
+          "7b1429d0fe23:src/click/formatting.py::HelpFormatter.write_dl"
+        ]
+      }
+    },
+    {
+      "id": "Q04",
+      "split": "dev",
+      "group": "dates",
+      "query": "The command's usage hint for a datetime argument omits a user-supplied timestamp format. Both date patterns should appear in the hint.",
+      "gold": "src/click/types.py::DateTime.get_metavar",
+      "lexical": {
+        "rank": null,
+        "elapsed_ms": 23.94,
+        "timing": {
+          "bm25_ms": 23.934,
+          "rerank_http_ms": null
+        },
+        "top_ids": [
+          "7b1429d0fe23:src/click/_bashcomplete.py::get_choices",
+          "7b1429d0fe23:src/click/types.py::DateTime.convert",
+          "ad52b19c84ab:src/click/types.py::DateTime._try_to_convert_date",
+          "7b1429d0fe23:src/click/__init__.py",
+          "ad52b19c84ab:src/click/types.py::DateTime.convert",
+          "7b1429d0fe23:src/click/types.py::DateTime._try_to_convert_date",
+          "7b1429d0fe23:src/click/exceptions.py::UsageError.show",
+          "7b1429d0fe23:src/click/core.py::MultiCommand.list_commands",
+          "ad52b19c84ab:src/click/exceptions.py::UsageError.show",
+          "ad52b19c84ab:src/click/core.py::MultiCommand.list_commands",
+          "7b1429d0fe23:src/click/core.py::_check_multicommand",
+          "7b1429d0fe23:src/click/core.py::Parameter.get_error_hint"
+        ]
+      },
+      "sie": {
+        "rank": null,
+        "elapsed_ms": 291.56,
+        "timing": {
+          "bm25_ms": 23.096,
+          "rerank_http_ms": 268.425
+        },
+        "top_ids": [
+          "ad52b19c84ab:src/click/types.py::DateTime._try_to_convert_date",
+          "ad52b19c84ab:src/click/types.py::DateTime.convert",
+          "7b1429d0fe23:src/click/types.py::DateTime._try_to_convert_date",
+          "7b1429d0fe23:src/click/types.py::DateTime.convert",
+          "ad52b19c84ab:src/click/exceptions.py::UsageError.show",
+          "7b1429d0fe23:src/click/exceptions.py::UsageError.show",
+          "7b1429d0fe23:src/click/__init__.py",
+          "7b1429d0fe23:src/click/_bashcomplete.py::get_choices",
+          "7b1429d0fe23:src/click/core.py::Parameter.get_error_hint",
+          "7b1429d0fe23:src/click/core.py::_check_multicommand",
+          "7b1429d0fe23:src/click/core.py::MultiCommand.list_commands",
+          "ad52b19c84ab:src/click/core.py::MultiCommand.list_commands"
+        ]
+      }
+    },
+    {
+      "id": "Q05",
+      "split": "dev",
+      "group": "command collections",
+      "query": "A combined command group lists the same child name twice when two command sources provide it. The help listing should be unique and sorted.",
+      "gold": "src/click/core.py::CommandCollection.list_commands",
+      "lexical": {
+        "rank": null,
+        "elapsed_ms": 25.44,
+        "timing": {
+          "bm25_ms": 25.429,
+          "rerank_http_ms": null
+        },
+        "top_ids": [
+          "ad52b19c84ab:src/click/shell_completion.py::_resolve_incomplete",
+          "456fbb6b0053:src/click/shell_completion.py::_resolve_incomplete",
+          "456fbb6b0053:src/click/core.py::Group.group",
+          "456fbb6b0053:src/click/core.py::Group.command",
+          "456fbb6b0053:src/click/decorators.py::command",
+          "456fbb6b0053:src/click/decorators.py::group",
+          "7b1429d0fe23:src/click/core.py::Command.__init__",
+          "7b1429d0fe23:src/click/decorators.py::group",
+          "7b1429d0fe23:src/click/core.py::BaseCommand.__init__",
+          "ad52b19c84ab:src/click/decorators.py::group",
+          "7b1429d0fe23:src/click/core.py::Context.__init__",
+          "ad52b19c84ab:src/click/core.py::Context.get_parameter_source"
+        ]
+      },
+      "sie": {
+        "rank": null,
+        "elapsed_ms": 269.27,
+        "timing": {
+          "bm25_ms": 23.529,
+          "rerank_http_ms": 245.708
+        },
+        "top_ids": [
+          "7b1429d0fe23:src/click/core.py::BaseCommand.__init__",
+          "7b1429d0fe23:src/click/decorators.py::group",
+          "ad52b19c84ab:src/click/decorators.py::group",
+          "ad52b19c84ab:src/click/shell_completion.py::_resolve_incomplete",
+          "456fbb6b0053:src/click/decorators.py::group",
+          "456fbb6b0053:src/click/core.py::Group.command",
+          "7b1429d0fe23:src/click/core.py::Command.__init__",
+          "ad52b19c84ab:src/click/core.py::Context.get_parameter_source",
+          "456fbb6b0053:src/click/decorators.py::command",
+          "456fbb6b0053:src/click/shell_completion.py::_resolve_incomplete",
+          "7b1429d0fe23:src/click/core.py::Context.__init__",
+          "456fbb6b0053:src/click/core.py::Group.group"
+        ]
+      }
+    },
+    {
+      "id": "Q06",
+      "split": "dev",
+      "group": "command collections",
+      "query": "Two command sources define the same subcommand. Invoking it on the combined group dispatches to the second source instead of the first matching one.",
+      "gold": "src/click/core.py::CommandCollection.get_command",
+      "lexical": {
+        "rank": null,
+        "elapsed_ms": 24.85,
+        "timing": {
+          "bm25_ms": 24.842,
+          "rerank_http_ms": null
+        },
+        "top_ids": [
+          "ad52b19c84ab:src/click/core.py::Context.get_parameter_source",
+          "7b1429d0fe23:src/click/parser.py::OptionParser._process_opts",
+          "456fbb6b0053:src/click/core.py::Option._parse_decls",
+          "ad52b19c84ab:src/click/core.py::Option._parse_decls",
+          "ad52b19c84ab:src/click/parser.py::OptionParser._process_opts",
+          "ad52b19c84ab:src/click/formatting.py::HelpFormatter.write_dl",
+          "7b1429d0fe23:src/click/core.py::CommandCollection.add_source",
+          "ad52b19c84ab:src/click/core.py::CommandCollection.add_source",
+          "7b1429d0fe23:src/click/formatting.py::HelpFormatter.write_dl",
+          "7b1429d0fe23:src/click/core.py::Option._parse_decls",
+          "7b1429d0fe23:src/click/core.py::BaseCommand.__init__",
+          "7b1429d0fe23:src/click/termui.py::secho"
+        ]
+      },
+      "sie": {
+        "rank": null,
+        "elapsed_ms": 284.26,
+        "timing": {
+          "bm25_ms": 23.188,
+          "rerank_http_ms": 261.039
+        },
+        "top_ids": [
+          "ad52b19c84ab:src/click/core.py::CommandCollection.add_source",
+          "7b1429d0fe23:src/click/core.py::CommandCollection.add_source",
+          "7b1429d0fe23:src/click/core.py::BaseCommand.__init__",
+          "ad52b19c84ab:src/click/core.py::Context.get_parameter_source",
+          "7b1429d0fe23:src/click/parser.py::OptionParser._process_opts",
+          "ad52b19c84ab:src/click/parser.py::OptionParser._process_opts",
+          "456fbb6b0053:src/click/core.py::Option._parse_decls",
+          "ad52b19c84ab:src/click/core.py::Option._parse_decls",
+          "7b1429d0fe23:src/click/formatting.py::HelpFormatter.write_dl",
+          "7b1429d0fe23:src/click/core.py::Option._parse_decls",
+          "ad52b19c84ab:src/click/formatting.py::HelpFormatter.write_dl",
+          "7b1429d0fe23:src/click/termui.py::secho"
+        ]
+      }
+    },
+    {
+      "id": "Q07",
+      "split": "dev",
+      "group": "formatting",
+      "query": "A very long program name leaves too little room for command arguments on the first usage line. The continuation appears under the wrong column.",
+      "gold": "src/click/formatting.py::HelpFormatter.write_usage",
+      "lexical": {
+        "rank": 1,
+        "elapsed_ms": 25.75,
+        "timing": {
+          "bm25_ms": 25.745,
+          "rerank_http_ms": null
+        },
+        "top_ids": [
+          "7b1429d0fe23:src/click/formatting.py::HelpFormatter.write_usage",
+          "ad52b19c84ab:src/click/formatting.py::HelpFormatter.write_usage",
+          "7b1429d0fe23:src/click/formatting.py::HelpFormatter.write_dl",
+          "ad52b19c84ab:src/click/formatting.py::HelpFormatter.write_dl",
+          "7b1429d0fe23:src/click/parser.py::OptionParser.parse_args",
+          "7b1429d0fe23:src/click/core.py::Context.invoke",
+          "ad52b19c84ab:src/click/core.py::Context.invoke",
+          "456fbb6b0053:src/click/core.py::Context.invoke",
+          "ad52b19c84ab:src/click/parser.py::OptionParser.parse_args",
+          "ad52b19c84ab:src/click/utils.py::_detect_program_name",
+          "456fbb6b0053:src/click/utils.py::_detect_program_name",
+          "7b1429d0fe23:src/click/decorators.py::command"
+        ]
+      },
+      "sie": {
+        "rank": 1,
+        "elapsed_ms": 284.87,
+        "timing": {
+          "bm25_ms": 24.662,
+          "rerank_http_ms": 260.161
+        },
+        "top_ids": [
+          "ad52b19c84ab:src/click/formatting.py::HelpFormatter.write_usage",
+          "7b1429d0fe23:src/click/formatting.py::HelpFormatter.write_usage",
+          "7b1429d0fe23:src/click/core.py::Context.invoke",
+          "7b1429d0fe23:src/click/parser.py::OptionParser.parse_args",
+          "ad52b19c84ab:src/click/core.py::Context.invoke",
+          "456fbb6b0053:src/click/core.py::Context.invoke",
+          "ad52b19c84ab:src/click/parser.py::OptionParser.parse_args",
+          "7b1429d0fe23:src/click/decorators.py::command",
+          "ad52b19c84ab:src/click/utils.py::_detect_program_name",
+          "456fbb6b0053:src/click/utils.py::_detect_program_name",
+          "7b1429d0fe23:src/click/formatting.py::HelpFormatter.write_dl",
+          "ad52b19c84ab:src/click/formatting.py::HelpFormatter.write_dl"
+        ]
+      }
+    },
+    {
+      "id": "Q08",
+      "split": "dev",
+      "group": "formatting",
+      "query": "A help paragraph starts with a backspace marker to disable reflow. The formatter merged its literal lines when asked to preserve paragraphs.",
+      "gold": "src/click/formatting.py::wrap_text",
+      "lexical": {
+        "rank": 1,
+        "elapsed_ms": 24.6,
+        "timing": {
+          "bm25_ms": 24.597,
+          "rerank_http_ms": null
+        },
+        "top_ids": [
+          "7b1429d0fe23:src/click/formatting.py::wrap_text",
+          "ad52b19c84ab:src/click/formatting.py::wrap_text",
+          "7b1429d0fe23:src/click/core.py::Command.format_help_text",
+          "ad52b19c84ab:src/click/formatting.py::HelpFormatter.write_text",
+          "7b1429d0fe23:src/click/formatting.py::HelpFormatter.write_dl",
+          "7b1429d0fe23:src/click/formatting.py::HelpFormatter.write_text",
+          "ad52b19c84ab:src/click/core.py::Command.format_help_text",
+          "ad52b19c84ab:src/click/formatting.py::HelpFormatter.write_dl",
+          "456fbb6b0053:src/click/core.py::Command.format_help_text",
+          "ad52b19c84ab:src/click/utils.py::make_default_short_help",
+          "7b1429d0fe23:src/click/formatting.py::HelpFormatter.write_paragraph",
+          "ad52b19c84ab:src/click/formatting.py::HelpFormatter.write_paragraph"
+        ]
+      },
+      "sie": {
+        "rank": 1,
+        "elapsed_ms": 264.61,
+        "timing": {
+          "bm25_ms": 22.793,
+          "rerank_http_ms": 241.791
+        },
+        "top_ids": [
+          "7b1429d0fe23:src/click/formatting.py::wrap_text",
+          "ad52b19c84ab:src/click/formatting.py::wrap_text",
+          "ad52b19c84ab:src/click/utils.py::make_default_short_help",
+          "ad52b19c84ab:src/click/formatting.py::HelpFormatter.write_text",
+          "7b1429d0fe23:src/click/formatting.py::HelpFormatter.write_text",
+          "7b1429d0fe23:src/click/core.py::Command.format_help_text",
+          "456fbb6b0053:src/click/core.py::Command.format_help_text",
+          "7b1429d0fe23:src/click/formatting.py::HelpFormatter.write_dl",
+          "ad52b19c84ab:src/click/formatting.py::HelpFormatter.write_paragraph",
+          "ad52b19c84ab:src/click/core.py::Command.format_help_text",
+          "7b1429d0fe23:src/click/formatting.py::HelpFormatter.write_paragraph",
+          "ad52b19c84ab:src/click/formatting.py::HelpFormatter.write_dl"
+        ]
+      }
+    },
+    {
+      "id": "Q09",
+      "split": "test",
+      "group": "files",
+      "query": "When lazy mode is unspecified, a write-mode file should open lazily. Standard input or output denoted by a dash must not be opened lazily.",
+      "gold": "src/click/types.py::File.resolve_lazy_flag",
+      "lexical": {
+        "rank": null,
+        "elapsed_ms": 24.53,
+        "timing": {
+          "bm25_ms": 24.531,
+          "rerank_http_ms": null
+        },
+        "top_ids": [
+          "7b1429d0fe23:src/click/utils.py::open_file",
+          "456fbb6b0053:src/click/utils.py::open_file",
+          "ad52b19c84ab:src/click/utils.py::open_file",
+          "7b1429d0fe23:src/click/types.py::File.convert",
+          "456fbb6b0053:src/click/types.py::File.convert",
+          "ad52b19c84ab:src/click/types.py::File.convert",
+          "456fbb6b0053:src/click/utils.py::echo",
+          "ad52b19c84ab:src/click/utils.py::echo",
+          "ad52b19c84ab:src/click/testing.py::CliRunner.isolation",
+          "7b1429d0fe23:src/click/_compat.py::_wrap_io_open",
+          "7b1429d0fe23:src/click/utils.py::LazyFile.close_intelligently",
+          "ad52b19c84ab:src/click/utils.py::LazyFile.close_intelligently"
+        ]
+      },
+      "sie": {
+        "rank": null,
+        "elapsed_ms": 262.77,
+        "timing": {
+          "bm25_ms": 23.538,
+          "rerank_http_ms": 239.197
+        },
+        "top_ids": [
+          "7b1429d0fe23:src/click/utils.py::open_file",
+          "ad52b19c84ab:src/click/utils.py::open_file",
+          "456fbb6b0053:src/click/utils.py::open_file",
+          "7b1429d0fe23:src/click/types.py::File.convert",
+          "ad52b19c84ab:src/click/utils.py::LazyFile.close_intelligently",
+          "7b1429d0fe23:src/click/utils.py::LazyFile.close_intelligently",
+          "456fbb6b0053:src/click/types.py::File.convert",
+          "ad52b19c84ab:src/click/types.py::File.convert",
+          "7b1429d0fe23:src/click/_compat.py::_wrap_io_open",
+          "ad52b19c84ab:src/click/utils.py::echo",
+          "456fbb6b0053:src/click/utils.py::echo",
+          "ad52b19c84ab:src/click/testing.py::CliRunner.isolation"
+        ]
+      }
+    },
+    {
+      "id": "Q10",
+      "split": "test",
+      "group": "files",
+      "query": "A library politely closing a lazily opened file also closed a stream it did not own. The close operation should respect stream ownership.",
+      "gold": "src/click/utils.py::LazyFile.close_intelligently",
+      "lexical": {
+        "rank": 4,
+        "elapsed_ms": 24.86,
+        "timing": {
+          "bm25_ms": 24.851,
+          "rerank_http_ms": null
+        },
+        "top_ids": [
+          "456fbb6b0053:src/click/utils.py::open_file",
+          "7b1429d0fe23:src/click/utils.py::open_file",
+          "ad52b19c84ab:src/click/utils.py::open_file",
+          "7b1429d0fe23:src/click/utils.py::LazyFile.close_intelligently",
+          "ad52b19c84ab:src/click/utils.py::LazyFile.close_intelligently",
+          "7b1429d0fe23:src/click/core.py::Context.call_on_close",
+          "7b1429d0fe23:src/click/types.py::File.convert",
+          "456fbb6b0053:src/click/types.py::File.convert",
+          "ad52b19c84ab:src/click/types.py::File.convert",
+          "7b1429d0fe23:src/click/_termui_impl.py::_pipepager",
+          "7b1429d0fe23:src/click/_compat.py::_AtomicFile.close",
+          "7b1429d0fe23:src/click/utils.py::LazyFile.__init__"
+        ]
+      },
+      "sie": {
+        "rank": 3,
+        "elapsed_ms": 241.41,
+        "timing": {
+          "bm25_ms": 23.448,
+          "rerank_http_ms": 217.933
+        },
+        "top_ids": [
+          "7b1429d0fe23:src/click/utils.py::open_file",
+          "ad52b19c84ab:src/click/utils.py::open_file",
+          "7b1429d0fe23:src/click/utils.py::LazyFile.close_intelligently",
+          "ad52b19c84ab:src/click/utils.py::LazyFile.close_intelligently",
+          "456fbb6b0053:src/click/utils.py::open_file",
+          "7b1429d0fe23:src/click/utils.py::LazyFile.__init__",
+          "7b1429d0fe23:src/click/types.py::File.convert",
+          "456fbb6b0053:src/click/types.py::File.convert",
+          "ad52b19c84ab:src/click/types.py::File.convert",
+          "7b1429d0fe23:src/click/_compat.py::_AtomicFile.close",
+          "7b1429d0fe23:src/click/core.py::Context.call_on_close",
+          "7b1429d0fe23:src/click/_termui_impl.py::_pipepager"
+        ]
+      }
+    },
+    {
+      "id": "Q11",
+      "split": "test",
+      "group": "progress",
+      "query": "Progress at one half is displayed with a decimal fraction. In percentage display mode the terminal should show a whole number followed by a percent sign.",
+      "gold": "src/click/_termui_impl.py::ProgressBar.format_pct",
+      "lexical": {
+        "rank": null,
+        "elapsed_ms": 24.74,
+        "timing": {
+          "bm25_ms": 24.734,
+          "rerank_http_ms": null
+        },
+        "top_ids": [
+          "7b1429d0fe23:src/click/termui.py::progressbar",
+          "ad52b19c84ab:src/click/termui.py::progressbar",
+          "7b1429d0fe23:src/click/termui.py::getchar",
+          "ad52b19c84ab:src/click/termui.py::getchar",
+          "7b1429d0fe23:src/click/utils.py::format_filename",
+          "ad52b19c84ab:src/click/_termui_impl.py::ProgressBar.format_progress_line",
+          "7b1429d0fe23:src/click/_termui_impl.py::ProgressBar.format_progress_line",
+          "ad52b19c84ab:src/click/utils.py::format_filename",
+          "ad52b19c84ab:src/click/_termui_impl.py::ProgressBar.generator",
+          "456fbb6b0053:src/click/termui.py::confirm",
+          "7b1429d0fe23:src/click/core.py::BaseCommand.main",
+          "7b1429d0fe23:src/click/_termui_impl.py::ProgressBar.__init__"
+        ]
+      },
+      "sie": {
+        "rank": null,
+        "elapsed_ms": 232.91,
+        "timing": {
+          "bm25_ms": 22.932,
+          "rerank_http_ms": 209.945
+        },
+        "top_ids": [
+          "7b1429d0fe23:src/click/termui.py::progressbar",
+          "ad52b19c84ab:src/click/_termui_impl.py::ProgressBar.format_progress_line",
+          "7b1429d0fe23:src/click/_termui_impl.py::ProgressBar.format_progress_line",
+          "ad52b19c84ab:src/click/termui.py::progressbar",
+          "7b1429d0fe23:src/click/_termui_impl.py::ProgressBar.__init__",
+          "7b1429d0fe23:src/click/termui.py::getchar",
+          "ad52b19c84ab:src/click/_termui_impl.py::ProgressBar.generator",
+          "ad52b19c84ab:src/click/termui.py::getchar",
+          "456fbb6b0053:src/click/termui.py::confirm",
+          "7b1429d0fe23:src/click/core.py::BaseCommand.main",
+          "ad52b19c84ab:src/click/utils.py::format_filename",
+          "7b1429d0fe23:src/click/utils.py::format_filename"
+        ]
+      }
+    },
+    {
+      "id": "Q12",
+      "split": "test",
+      "group": "progress",
+      "query": "With a known total the progress position should show current/total. When length is unknown, it should print only the current count.",
+      "gold": "src/click/_termui_impl.py::ProgressBar.format_pos",
+      "lexical": {
+        "rank": null,
+        "elapsed_ms": 24.05,
+        "timing": {
+          "bm25_ms": 24.046,
+          "rerank_http_ms": null
+        },
+        "top_ids": [
+          "ad52b19c84ab:src/click/termui.py::progressbar",
+          "7b1429d0fe23:src/click/termui.py::progressbar",
+          "7b1429d0fe23:src/click/_termui_impl.py::ProgressBar.make_step",
+          "ad52b19c84ab:src/click/_termui_impl.py::ProgressBar.update",
+          "ad52b19c84ab:src/click/utils.py::make_default_short_help",
+          "7b1429d0fe23:src/click/_termui_impl.py::ProgressBar.format_progress_line",
+          "ad52b19c84ab:src/click/_termui_impl.py::ProgressBar.make_step",
+          "7b1429d0fe23:src/click/_termui_impl.py::ProgressBar.__init__",
+          "ad52b19c84ab:src/click/_termui_impl.py::ProgressBar.format_progress_line",
+          "ad52b19c84ab:src/click/_termui_impl.py::ProgressBar.generator",
+          "ad52b19c84ab:src/click/_termui_impl.py::ProgressBar.__init__",
+          "7b1429d0fe23:src/click/_termui_impl.py::ProgressBar.generator"
+        ]
+      },
+      "sie": {
+        "rank": null,
+        "elapsed_ms": 263.74,
+        "timing": {
+          "bm25_ms": 23.283,
+          "rerank_http_ms": 240.425
+        },
+        "top_ids": [
+          "7b1429d0fe23:src/click/termui.py::progressbar",
+          "ad52b19c84ab:src/click/termui.py::progressbar",
+          "7b1429d0fe23:src/click/_termui_impl.py::ProgressBar.format_progress_line",
+          "7b1429d0fe23:src/click/_termui_impl.py::ProgressBar.make_step",
+          "ad52b19c84ab:src/click/_termui_impl.py::ProgressBar.update",
+          "7b1429d0fe23:src/click/_termui_impl.py::ProgressBar.__init__",
+          "ad52b19c84ab:src/click/_termui_impl.py::ProgressBar.format_progress_line",
+          "ad52b19c84ab:src/click/_termui_impl.py::ProgressBar.make_step",
+          "ad52b19c84ab:src/click/_termui_impl.py::ProgressBar.__init__",
+          "ad52b19c84ab:src/click/_termui_impl.py::ProgressBar.generator",
+          "7b1429d0fe23:src/click/_termui_impl.py::ProgressBar.generator",
+          "ad52b19c84ab:src/click/utils.py::make_default_short_help"
+        ]
+      }
+    },
+    {
+      "id": "Q13",
+      "split": "test",
+      "group": "styling",
+      "query": "After colors are stripped from a styled string, captured output still contains ANSI escape sequences.",
+      "gold": "src/click/termui.py::unstyle",
+      "lexical": {
+        "rank": 5,
+        "elapsed_ms": 23.9,
+        "timing": {
+          "bm25_ms": 23.895,
+          "rerank_http_ms": null
+        },
+        "top_ids": [
+          "456fbb6b0053:src/click/utils.py::echo",
+          "ad52b19c84ab:src/click/utils.py::echo",
+          "7b1429d0fe23:src/click/utils.py::echo",
+          "7b1429d0fe23:src/click/testing.py::CliRunner.isolation",
+          "7b1429d0fe23:src/click/termui.py::unstyle",
+          "ad52b19c84ab:src/click/parser.py::split_arg_string",
+          "ad52b19c84ab:src/click/termui.py::unstyle",
+          "7b1429d0fe23:src/click/termui.py::echo_via_pager",
+          "7b1429d0fe23:src/click/termui.py::style",
+          "7b1429d0fe23:src/click/_termui_impl.py::_pipepager",
+          "ad52b19c84ab:src/click/_termui_impl.py::_pipepager",
+          "7b1429d0fe23:src/click/parser.py::split_arg_string"
+        ]
+      },
+      "sie": {
+        "rank": 2,
+        "elapsed_ms": 293.69,
+        "timing": {
+          "bm25_ms": 23.218,
+          "rerank_http_ms": 270.44
+        },
+        "top_ids": [
+          "7b1429d0fe23:src/click/termui.py::style",
+          "ad52b19c84ab:src/click/termui.py::unstyle",
+          "7b1429d0fe23:src/click/termui.py::unstyle",
+          "7b1429d0fe23:src/click/termui.py::echo_via_pager",
+          "456fbb6b0053:src/click/utils.py::echo",
+          "ad52b19c84ab:src/click/utils.py::echo",
+          "ad52b19c84ab:src/click/_termui_impl.py::_pipepager",
+          "7b1429d0fe23:src/click/_termui_impl.py::_pipepager",
+          "7b1429d0fe23:src/click/testing.py::CliRunner.isolation",
+          "ad52b19c84ab:src/click/parser.py::split_arg_string",
+          "7b1429d0fe23:src/click/utils.py::echo",
+          "7b1429d0fe23:src/click/parser.py::split_arg_string"
+        ]
+      }
+    },
+    {
+      "id": "Q14",
+      "split": "test",
+      "group": "styling",
+      "query": "The CLI requests a red foreground, a blue background and bold text, but the result lacks the final ANSI reset. Following output accidentally inherits the style.",
+      "gold": "src/click/termui.py::style",
+      "lexical": {
+        "rank": 1,
+        "elapsed_ms": 23.77,
+        "timing": {
+          "bm25_ms": 23.766,
+          "rerank_http_ms": null
+        },
+        "top_ids": [
+          "7b1429d0fe23:src/click/termui.py::style",
+          "ad52b19c84ab:src/click/termui.py::style",
+          "456fbb6b0053:src/click/termui.py::style",
+          "456fbb6b0053:src/click/utils.py::echo",
+          "ad52b19c84ab:src/click/utils.py::echo",
+          "7b1429d0fe23:src/click/utils.py::echo",
+          "7b1429d0fe23:src/click/termui.py::unstyle",
+          "ad52b19c84ab:src/click/termui.py::unstyle",
+          "ad52b19c84ab:src/click/termui.py::secho",
+          "456fbb6b0053:src/click/termui.py::secho",
+          "7b1429d0fe23:src/click/testing.py::CliRunner.isolation",
+          "7b1429d0fe23:src/click/core.py::MultiCommand.resultcallback"
+        ]
+      },
+      "sie": {
+        "rank": 1,
+        "elapsed_ms": 301.45,
+        "timing": {
+          "bm25_ms": 23.456,
+          "rerank_http_ms": 277.963
+        },
+        "top_ids": [
+          "7b1429d0fe23:src/click/termui.py::style",
+          "456fbb6b0053:src/click/termui.py::style",
+          "ad52b19c84ab:src/click/termui.py::style",
+          "7b1429d0fe23:src/click/termui.py::unstyle",
+          "ad52b19c84ab:src/click/termui.py::unstyle",
+          "7b1429d0fe23:src/click/core.py::MultiCommand.resultcallback",
+          "456fbb6b0053:src/click/utils.py::echo",
+          "ad52b19c84ab:src/click/utils.py::echo",
+          "7b1429d0fe23:src/click/utils.py::echo",
+          "7b1429d0fe23:src/click/testing.py::CliRunner.isolation",
+          "456fbb6b0053:src/click/termui.py::secho",
+          "ad52b19c84ab:src/click/termui.py::secho"
+        ]
+      }
+    },
+    {
+      "id": "Q15",
+      "split": "test",
+      "group": "environment",
+      "query": "A multi-value option populated by an environment variable treats the whole string as one item despite a configured custom separator.",
+      "gold": "src/click/types.py::ParamType.split_envvar_value",
+      "lexical": {
+        "rank": 5,
+        "elapsed_ms": 24.08,
+        "timing": {
+          "bm25_ms": 24.079,
+          "rerank_http_ms": null
+        },
+        "top_ids": [
+          "ad52b19c84ab:src/click/types.py::ParamType.shell_complete",
+          "ad52b19c84ab:src/click/shell_completion.py::_resolve_incomplete",
+          "456fbb6b0053:src/click/shell_completion.py::_resolve_incomplete",
+          "ad52b19c84ab:src/click/termui.py::progressbar",
+          "7b1429d0fe23:src/click/types.py::ParamType.split_envvar_value",
+          "7b1429d0fe23:src/click/termui.py::progressbar",
+          "ad52b19c84ab:src/click/types.py::ParamType.split_envvar_value",
+          "ad52b19c84ab:src/click/shell_completion.py::get_completion_class",
+          "ad52b19c84ab:src/click/core.py::Parameter.shell_complete",
+          "456fbb6b0053:src/click/termui.py::prompt",
+          "7b1429d0fe23:src/click/core.py::MultiCommand.resultcallback",
+          "7b1429d0fe23:src/click/core.py::iter_params_for_processing"
+        ]
+      },
+      "sie": {
+        "rank": 1,
+        "elapsed_ms": 301.85,
+        "timing": {
+          "bm25_ms": 25.035,
+          "rerank_http_ms": 276.784
+        },
+        "top_ids": [
+          "7b1429d0fe23:src/click/types.py::ParamType.split_envvar_value",
+          "ad52b19c84ab:src/click/types.py::ParamType.split_envvar_value",
+          "ad52b19c84ab:src/click/shell_completion.py::get_completion_class",
+          "ad52b19c84ab:src/click/shell_completion.py::_resolve_incomplete",
+          "456fbb6b0053:src/click/termui.py::prompt",
+          "456fbb6b0053:src/click/shell_completion.py::_resolve_incomplete",
+          "ad52b19c84ab:src/click/types.py::ParamType.shell_complete",
+          "7b1429d0fe23:src/click/core.py::MultiCommand.resultcallback",
+          "7b1429d0fe23:src/click/core.py::iter_params_for_processing",
+          "ad52b19c84ab:src/click/core.py::Parameter.shell_complete",
+          "7b1429d0fe23:src/click/termui.py::progressbar",
+          "ad52b19c84ab:src/click/termui.py::progressbar"
+        ]
+      }
+    },
+    {
+      "id": "Q16",
+      "split": "test",
+      "group": "environment",
+      "query": "An application on Linux using the XDG configuration directory gets a path under an unexpected parent; the directory helper must honor XDG_CONFIG_HOME.",
+      "gold": "src/click/utils.py::get_app_dir",
+      "lexical": {
+        "rank": 1,
+        "elapsed_ms": 23.65,
+        "timing": {
+          "bm25_ms": 23.642,
+          "rerank_http_ms": null
+        },
+        "top_ids": [
+          "ad52b19c84ab:src/click/utils.py::get_app_dir",
+          "7b1429d0fe23:src/click/utils.py::get_app_dir",
+          "ad52b19c84ab:src/click/termui.py::launch",
+          "456fbb6b0053:src/click/utils.py::_expand_args",
+          "ad52b19c84ab:src/click/testing.py::CliRunner.isolated_filesystem",
+          "456fbb6b0053:src/click/testing.py::CliRunner.isolated_filesystem",
+          "ad52b19c84ab:src/click/core.py::Context.command_path",
+          "ad52b19c84ab:src/click/utils.py::_expand_args",
+          "7b1429d0fe23:src/click/core.py::Context.command_path",
+          "7b1429d0fe23:src/click/types.py::Path.__init__",
+          "7b1429d0fe23:src/click/core.py::Context.__init__",
+          "ad52b19c84ab:src/click/utils.py::_detect_program_name"
+        ]
+      },
+      "sie": {
+        "rank": 1,
+        "elapsed_ms": 247.73,
+        "timing": {
+          "bm25_ms": 23.048,
+          "rerank_http_ms": 224.644
+        },
+        "top_ids": [
+          "ad52b19c84ab:src/click/utils.py::get_app_dir",
+          "7b1429d0fe23:src/click/utils.py::get_app_dir",
+          "ad52b19c84ab:src/click/core.py::Context.command_path",
+          "456fbb6b0053:src/click/testing.py::CliRunner.isolated_filesystem",
+          "ad52b19c84ab:src/click/testing.py::CliRunner.isolated_filesystem",
+          "ad52b19c84ab:src/click/utils.py::_detect_program_name",
+          "7b1429d0fe23:src/click/core.py::Context.command_path",
+          "7b1429d0fe23:src/click/core.py::Context.__init__",
+          "456fbb6b0053:src/click/utils.py::_expand_args",
+          "ad52b19c84ab:src/click/utils.py::_expand_args",
+          "7b1429d0fe23:src/click/types.py::Path.__init__",
+          "ad52b19c84ab:src/click/termui.py::launch"
+        ]
+      }
+    },
+    {
+      "id": "Q17",
+      "split": "test",
+      "group": "interactive input",
+      "query": "An interactive yes/no dialog keeps asking after a user presses return even though a default answer was configured. A negative reply should optionally abort.",
+      "gold": "src/click/termui.py::confirm",
+      "lexical": {
+        "rank": 1,
+        "elapsed_ms": 24.35,
+        "timing": {
+          "bm25_ms": 24.346,
+          "rerank_http_ms": null
+        },
+        "top_ids": [
+          "7b1429d0fe23:src/click/termui.py::confirm",
+          "456fbb6b0053:src/click/termui.py::confirm",
+          "ad52b19c84ab:src/click/termui.py::confirm",
+          "456fbb6b0053:src/click/termui.py::prompt",
+          "456fbb6b0053:src/click/utils.py::echo",
+          "ad52b19c84ab:src/click/utils.py::echo",
+          "ad52b19c84ab:src/click/termui.py::prompt",
+          "7b1429d0fe23:src/click/decorators.py::confirmation_option",
+          "ad52b19c84ab:src/click/core.py::BaseCommand.main",
+          "7b1429d0fe23:src/click/termui.py::prompt",
+          "7b1429d0fe23:src/click/core.py::MultiCommand.resolve_command",
+          "ad52b19c84ab:src/click/core.py::Context.get_parameter_source"
+        ]
+      },
+      "sie": {
+        "rank": 1,
+        "elapsed_ms": 295.08,
+        "timing": {
+          "bm25_ms": 23.032,
+          "rerank_http_ms": 272.015
+        },
+        "top_ids": [
+          "7b1429d0fe23:src/click/termui.py::confirm",
+          "ad52b19c84ab:src/click/termui.py::confirm",
+          "456fbb6b0053:src/click/termui.py::confirm",
+          "ad52b19c84ab:src/click/core.py::BaseCommand.main",
+          "7b1429d0fe23:src/click/termui.py::prompt",
+          "456fbb6b0053:src/click/utils.py::echo",
+          "ad52b19c84ab:src/click/termui.py::prompt",
+          "7b1429d0fe23:src/click/decorators.py::confirmation_option",
+          "456fbb6b0053:src/click/termui.py::prompt",
+          "ad52b19c84ab:src/click/utils.py::echo",
+          "ad52b19c84ab:src/click/core.py::Context.get_parameter_source",
+          "7b1429d0fe23:src/click/core.py::MultiCommand.resolve_command"
+        ]
+      }
+    },
+    {
+      "id": "Q18",
+      "split": "test",
+      "group": "interactive input",
+      "query": "A password prompt using confirmation accepts two different input values. It should ask the user to retry the interactive prompt.",
+      "gold": "src/click/termui.py::prompt",
+      "lexical": {
+        "rank": 1,
+        "elapsed_ms": 24.18,
+        "timing": {
+          "bm25_ms": 24.177,
+          "rerank_http_ms": null
+        },
+        "top_ids": [
+          "ad52b19c84ab:src/click/termui.py::prompt",
+          "456fbb6b0053:src/click/termui.py::prompt",
+          "7b1429d0fe23:src/click/decorators.py::password_option",
+          "7b1429d0fe23:src/click/termui.py::prompt",
+          "ad52b19c84ab:src/click/decorators.py::password_option",
+          "7b1429d0fe23:src/click/termui.py::confirm",
+          "ad52b19c84ab:src/click/termui.py::confirm",
+          "456fbb6b0053:src/click/termui.py::confirm",
+          "7b1429d0fe23:src/click/core.py::Option.prompt_for_value",
+          "ad52b19c84ab:src/click/core.py::Option.prompt_for_value",
+          "ad52b19c84ab:src/click/types.py::ParamType.convert",
+          "ad52b19c84ab:src/click/core.py::Option.__init__"
+        ]
+      },
+      "sie": {
+        "rank": 5,
+        "elapsed_ms": 289.15,
+        "timing": {
+          "bm25_ms": 23.351,
+          "rerank_http_ms": 265.769
+        },
+        "top_ids": [
+          "ad52b19c84ab:src/click/decorators.py::password_option",
+          "ad52b19c84ab:src/click/termui.py::confirm",
+          "456fbb6b0053:src/click/termui.py::confirm",
+          "7b1429d0fe23:src/click/termui.py::confirm",
+          "7b1429d0fe23:src/click/termui.py::prompt",
+          "ad52b19c84ab:src/click/termui.py::prompt",
+          "456fbb6b0053:src/click/termui.py::prompt",
+          "ad52b19c84ab:src/click/core.py::Option.prompt_for_value",
+          "7b1429d0fe23:src/click/decorators.py::password_option",
+          "7b1429d0fe23:src/click/core.py::Option.prompt_for_value",
+          "ad52b19c84ab:src/click/core.py::Option.__init__",
+          "ad52b19c84ab:src/click/types.py::ParamType.convert"
+        ]
+      }
+    },
+    {
+      "id": "Q19",
+      "split": "test",
+      "group": "terminalstreams",
+      "query": "A request for the binary stdout stream produced a text stream, which raises when the caller writes bytes.",
+      "gold": "src/click/utils.py::get_binary_stream",
+      "lexical": {
+        "rank": 7,
+        "elapsed_ms": 23.73,
+        "timing": {
+          "bm25_ms": 23.73,
+          "rerank_http_ms": null
+        },
+        "top_ids": [
+          "456fbb6b0053:src/click/utils.py::echo",
+          "ad52b19c84ab:src/click/utils.py::echo",
+          "ad52b19c84ab:src/click/utils.py::get_text_stream",
+          "7b1429d0fe23:src/click/utils.py::echo",
+          "7b1429d0fe23:src/click/utils.py::get_text_stream",
+          "ad52b19c84ab:src/click/testing.py::CliRunner.isolation",
+          "ad52b19c84ab:src/click/utils.py::get_binary_stream",
+          "7b1429d0fe23:src/click/_compat.py::open_stream",
+          "ad52b19c84ab:src/click/_compat.py::open_stream",
+          "456fbb6b0053:src/click/_compat.py::open_stream",
+          "ad52b19c84ab:src/click/_winconsole.py::_get_text_stdout",
+          "ad52b19c84ab:src/click/_compat.py::_force_correct_text_stream"
+        ]
+      },
+      "sie": {
+        "rank": 1,
+        "elapsed_ms": 293.07,
+        "timing": {
+          "bm25_ms": 23.567,
+          "rerank_http_ms": 269.472
+        },
+        "top_ids": [
+          "ad52b19c84ab:src/click/utils.py::get_binary_stream",
+          "7b1429d0fe23:src/click/utils.py::get_text_stream",
+          "ad52b19c84ab:src/click/utils.py::get_text_stream",
+          "7b1429d0fe23:src/click/_compat.py::open_stream",
+          "ad52b19c84ab:src/click/_winconsole.py::_get_text_stdout",
+          "ad52b19c84ab:src/click/_compat.py::open_stream",
+          "456fbb6b0053:src/click/_compat.py::open_stream",
+          "ad52b19c84ab:src/click/testing.py::CliRunner.isolation",
+          "ad52b19c84ab:src/click/_compat.py::_force_correct_text_stream",
+          "ad52b19c84ab:src/click/utils.py::echo",
+          "7b1429d0fe23:src/click/utils.py::echo",
+          "456fbb6b0053:src/click/utils.py::echo"
+        ]
+      }
+    },
+    {
+      "id": "Q20",
+      "split": "test",
+      "group": "terminalstreams",
+      "query": "A caller asks for stderr as text, supplying encoding and errors. The resulting standard stream ignores those arguments.",
+      "gold": "src/click/utils.py::get_text_stream",
+      "lexical": {
+        "rank": 1,
+        "elapsed_ms": 23.67,
+        "timing": {
+          "bm25_ms": 23.662,
+          "rerank_http_ms": null
+        },
+        "top_ids": [
+          "ad52b19c84ab:src/click/utils.py::get_text_stream",
+          "7b1429d0fe23:src/click/utils.py::get_text_stream",
+          "456fbb6b0053:src/click/utils.py::open_file",
+          "ad52b19c84ab:src/click/_compat.py::_force_correct_text_stream",
+          "ad52b19c84ab:src/click/_compat.py::_is_compatible_text_stream",
+          "ad52b19c84ab:src/click/_compat.py::get_text_stderr",
+          "7b1429d0fe23:src/click/utils.py::open_file",
+          "ad52b19c84ab:src/click/utils.py::open_file",
+          "7b1429d0fe23:src/click/_compat.py::open_stream",
+          "ad52b19c84ab:src/click/_compat.py::open_stream",
+          "456fbb6b0053:src/click/_compat.py::open_stream",
+          "7b1429d0fe23:src/click/_compat.py::_make_text_stream"
+        ]
+      },
+      "sie": {
+        "rank": 1,
+        "elapsed_ms": 254.66,
+        "timing": {
+          "bm25_ms": 23.041,
+          "rerank_http_ms": 231.589
+        },
+        "top_ids": [
+          "ad52b19c84ab:src/click/utils.py::get_text_stream",
+          "ad52b19c84ab:src/click/_compat.py::get_text_stderr",
+          "7b1429d0fe23:src/click/utils.py::get_text_stream",
+          "7b1429d0fe23:src/click/_compat.py::open_stream",
+          "ad52b19c84ab:src/click/_compat.py::_is_compatible_text_stream",
+          "ad52b19c84ab:src/click/_compat.py::open_stream",
+          "ad52b19c84ab:src/click/_compat.py::_force_correct_text_stream",
+          "456fbb6b0053:src/click/_compat.py::open_stream",
+          "456fbb6b0053:src/click/utils.py::open_file",
+          "7b1429d0fe23:src/click/_compat.py::_make_text_stream",
+          "ad52b19c84ab:src/click/utils.py::open_file",
+          "7b1429d0fe23:src/click/utils.py::open_file"
+        ]
+      }
+    },
+    {
+      "id": "Q21",
+      "split": "test",
+      "group": "tuple arguments",
+      "query": "A heterogeneous argument with three element types reports the wrong number of required values.",
+      "gold": "src/click/types.py::Tuple.arity",
+      "lexical": {
+        "rank": null,
+        "elapsed_ms": 24.48,
+        "timing": {
+          "bm25_ms": 24.481,
+          "rerank_http_ms": null
+        },
+        "top_ids": [
+          "ad52b19c84ab:src/click/types.py::Choice.get_metavar",
+          "7b1429d0fe23:src/click/core.py::Argument.__init__",
+          "ad52b19c84ab:src/click/types.py::Tuple.convert",
+          "7b1429d0fe23:src/click/_bashcomplete.py::get_choices",
+          "7b1429d0fe23:src/click/_bashcomplete.py::is_incomplete_argument",
+          "7b1429d0fe23:src/click/termui.py::echo_via_pager",
+          "ad52b19c84ab:src/click/shell_completion.py::_resolve_incomplete",
+          "456fbb6b0053:src/click/shell_completion.py::_resolve_incomplete",
+          "ad52b19c84ab:src/click/parser.py::Argument.process",
+          "ad52b19c84ab:src/click/core.py::Argument.__init__",
+          "ad52b19c84ab:src/click/types.py::_NumberParamTypeBase.convert",
+          "ad52b19c84ab:src/click/types.py::ParamType.convert"
+        ]
+      },
+      "sie": {
+        "rank": null,
+        "elapsed_ms": 192.62,
+        "timing": {
+          "bm25_ms": 23.1,
+          "rerank_http_ms": 169.487
+        },
+        "top_ids": [
+          "7b1429d0fe23:src/click/core.py::Argument.__init__",
+          "ad52b19c84ab:src/click/types.py::Choice.get_metavar",
+          "ad52b19c84ab:src/click/types.py::ParamType.convert",
+          "ad52b19c84ab:src/click/core.py::Argument.__init__",
+          "ad52b19c84ab:src/click/types.py::Tuple.convert",
+          "7b1429d0fe23:src/click/_bashcomplete.py::is_incomplete_argument",
+          "456fbb6b0053:src/click/shell_completion.py::_resolve_incomplete",
+          "ad52b19c84ab:src/click/shell_completion.py::_resolve_incomplete",
+          "ad52b19c84ab:src/click/parser.py::Argument.process",
+          "ad52b19c84ab:src/click/types.py::_NumberParamTypeBase.convert",
+          "7b1429d0fe23:src/click/_bashcomplete.py::get_choices",
+          "7b1429d0fe23:src/click/termui.py::echo_via_pager"
+        ]
+      }
+    },
+    {
+      "id": "Q22",
+      "split": "test",
+      "group": "tuple arguments",
+      "query": "A heterogeneous argument of two elements receives a string and an integer token. Both came back as strings instead of being converted with their respective types.",
+      "gold": "src/click/types.py::Tuple.convert",
+      "lexical": {
+        "rank": null,
+        "elapsed_ms": 25.05,
+        "timing": {
+          "bm25_ms": 25.047,
+          "rerank_http_ms": null
+        },
+        "top_ids": [
+          "ad52b19c84ab:src/click/parser.py::split_arg_string",
+          "ad52b19c84ab:src/click/termui.py::secho",
+          "456fbb6b0053:src/click/termui.py::secho",
+          "ad52b19c84ab:src/click/shell_completion.py::_resolve_incomplete",
+          "456fbb6b0053:src/click/shell_completion.py::_resolve_incomplete",
+          "456fbb6b0053:src/click/utils.py::echo",
+          "ad52b19c84ab:src/click/utils.py::echo",
+          "ad52b19c84ab:src/click/types.py::ParamType.convert",
+          "456fbb6b0053:src/click/__init__.py",
+          "ad52b19c84ab:src/click/__init__.py",
+          "7b1429d0fe23:src/click/utils.py::echo",
+          "7b1429d0fe23:src/click/utils.py::get_os_args"
+        ]
+      },
+      "sie": {
+        "rank": null,
+        "elapsed_ms": 298.66,
+        "timing": {
+          "bm25_ms": 23.76,
+          "rerank_http_ms": 274.872
+        },
+        "top_ids": [
+          "ad52b19c84ab:src/click/parser.py::split_arg_string",
+          "ad52b19c84ab:src/click/types.py::ParamType.convert",
+          "ad52b19c84ab:src/click/termui.py::secho",
+          "7b1429d0fe23:src/click/utils.py::get_os_args",
+          "456fbb6b0053:src/click/termui.py::secho",
+          "ad52b19c84ab:src/click/utils.py::echo",
+          "456fbb6b0053:src/click/utils.py::echo",
+          "ad52b19c84ab:src/click/shell_completion.py::_resolve_incomplete",
+          "456fbb6b0053:src/click/shell_completion.py::_resolve_incomplete",
+          "ad52b19c84ab:src/click/__init__.py",
+          "456fbb6b0053:src/click/__init__.py",
+          "7b1429d0fe23:src/click/utils.py::echo"
+        ]
+      }
+    },
+    {
+      "id": "Q23",
+      "split": "test",
+      "group": "context state",
+      "query": "A nested command context needs a new instance only when the requested object type is absent from all parent contexts. Its parent state is being overwritten.",
+      "gold": "src/click/core.py::Context.ensure_object",
+      "lexical": {
+        "rank": 3,
+        "elapsed_ms": 23.87,
+        "timing": {
+          "bm25_ms": 23.868,
+          "rerank_http_ms": null
+        },
+        "top_ids": [
+          "ad52b19c84ab:src/click/decorators.py::pass_obj",
+          "7b1429d0fe23:src/click/decorators.py::pass_obj",
+          "7b1429d0fe23:src/click/core.py::Context.ensure_object",
+          "7b1429d0fe23:src/click/core.py::Context.meta",
+          "ad52b19c84ab:src/click/core.py::Context.ensure_object",
+          "ad52b19c84ab:src/click/core.py::Context.meta",
+          "7b1429d0fe23:src/click/decorators.py::make_pass_decorator",
+          "ad52b19c84ab:src/click/core.py::Context._make_sub_context",
+          "ad52b19c84ab:src/click/decorators.py::make_pass_decorator",
+          "7b1429d0fe23:src/click/core.py::Context.__init__",
+          "456fbb6b0053:src/click/core.py::Context.__init__",
+          "ad52b19c84ab:src/click/core.py::Context.__init__"
+        ]
+      },
+      "sie": {
+        "rank": 9,
+        "elapsed_ms": 280.06,
+        "timing": {
+          "bm25_ms": 23.536,
+          "rerank_http_ms": 256.483
+        },
+        "top_ids": [
+          "ad52b19c84ab:src/click/core.py::Context._make_sub_context",
+          "ad52b19c84ab:src/click/core.py::Context.__init__",
+          "456fbb6b0053:src/click/core.py::Context.__init__",
+          "7b1429d0fe23:src/click/core.py::Context.__init__",
+          "ad52b19c84ab:src/click/decorators.py::pass_obj",
+          "7b1429d0fe23:src/click/decorators.py::pass_obj",
+          "7b1429d0fe23:src/click/core.py::Context.meta",
+          "ad52b19c84ab:src/click/core.py::Context.meta",
+          "ad52b19c84ab:src/click/core.py::Context.ensure_object",
+          "7b1429d0fe23:src/click/core.py::Context.ensure_object",
+          "ad52b19c84ab:src/click/decorators.py::make_pass_decorator",
+          "7b1429d0fe23:src/click/decorators.py::make_pass_decorator"
+        ]
+      }
+    },
+    {
+      "id": "Q24",
+      "split": "test",
+      "group": "context state",
+      "query": "An extension must return the outermost context from a chain of nested callbacks. It currently returns its immediate parent instead.",
+      "gold": "src/click/core.py::Context.find_root",
+      "lexical": {
+        "rank": 3,
+        "elapsed_ms": 24.3,
+        "timing": {
+          "bm25_ms": 24.295,
+          "rerank_http_ms": null
+        },
+        "top_ids": [
+          "7b1429d0fe23:src/click/termui.py::edit",
+          "7b1429d0fe23:src/click/core.py::Context.__init__",
+          "ad52b19c84ab:src/click/core.py::Context.find_root",
+          "ad52b19c84ab:src/click/termui.py::edit",
+          "7b1429d0fe23:src/click/core.py::Context.find_root",
+          "7b1429d0fe23:src/click/core.py::BaseCommand.make_context",
+          "ad52b19c84ab:src/click/core.py::Context.command_path",
+          "456fbb6b0053:src/click/core.py::Context.__init__",
+          "7b1429d0fe23:src/click/core.py::Context.command_path",
+          "ad52b19c84ab:src/click/core.py::Context.__init__",
+          "ad52b19c84ab:src/click/core.py::BaseCommand.make_context",
+          "ad52b19c84ab:src/click/shell_completion.py::_resolve_context"
+        ]
+      },
+      "sie": {
+        "rank": 1,
+        "elapsed_ms": 283.3,
+        "timing": {
+          "bm25_ms": 23.616,
+          "rerank_http_ms": 259.65
+        },
+        "top_ids": [
+          "7b1429d0fe23:src/click/core.py::Context.find_root",
+          "ad52b19c84ab:src/click/core.py::Context.find_root",
+          "7b1429d0fe23:src/click/core.py::Context.__init__",
+          "ad52b19c84ab:src/click/shell_completion.py::_resolve_context",
+          "7b1429d0fe23:src/click/core.py::BaseCommand.make_context",
+          "ad52b19c84ab:src/click/core.py::BaseCommand.make_context",
+          "ad52b19c84ab:src/click/core.py::Context.__init__",
+          "456fbb6b0053:src/click/core.py::Context.__init__",
+          "7b1429d0fe23:src/click/core.py::Context.command_path",
+          "ad52b19c84ab:src/click/core.py::Context.command_path",
+          "7b1429d0fe23:src/click/termui.py::edit",
+          "ad52b19c84ab:src/click/termui.py::edit"
+        ]
+      }
+    }
+  ]
+}

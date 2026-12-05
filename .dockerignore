@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+.venv*
+runs
+state
+upstream-results
+__pycache__
+**/__pycache__
+*.pyc
+.gitignore

@@ -1,0 +1,133 @@
+from __future__ import annotations
+
+import json
+import itertools
+import os
+import hashlib
+import platform
+import tempfile
+import time
+from pathlib import Path
+
+from . import engine
+from .retrieval import rank, DEFAULT_RERANK_MODEL
+from .history import expressions
+from .model import Abstained
+
+
+def run(case: Path, ranker="lexical", strategy="history", backend="local", budget=24, history_root=None, observer=None):
+    metadata = json.loads((case / "case.json").read_text())
+    start = time.perf_counter()
+    result = {key:metadata.get(key, "") for key in ("id","title","summary","issue_url","base_sha","fix_sha","previous_sha")}
+    result.update(controller_python=platform.python_version(), mode=strategy, retrieval_mode=ranker, backend=backend, status="failed", reason="", diff="",
+                  checks=[], ranking=[], events=[], source_rank=None, attempts=0)
+    def event(step, detail, **data):
+        if observer is not None:
+            observer(step, detail, data)
+        result["events"].append({"step":step, "detail":detail})
+    try:
+        with tempfile.TemporaryDirectory(prefix="proofpatch-") as tmp:
+            tree = Path(tmp) / "checkout"
+            event("Ingest", "Preparing a disposable copy of the pinned source and tests.", revision=result["base_sha"], previous=result["previous_sha"])
+            engine.copy_case(case, tree)
+            result["blocked_action"] = engine.policy_probe(tree)
+            event("Policy check", result["blocked_action"]["reason"], policy=result["blocked_action"])
+            test_digest = engine.digest(tree)
+            result["test_sha256"] = test_digest
+            if strategy == "model" and backend != "docker":
+                raise engine.Refused("Generated Python must run in the isolated Docker backend.")
+            before = engine.execute_tests(tree, backend, "before")
+            result["checks"].append(before)
+            event("Baseline test", "Ran the frozen regression tests on the broken revision.", check=before)
+            if before["returncode"] != 1 or before["tests"] < 1 or "FAIL:" not in before["output"] and "ERROR:" not in before["output"]:
+                raise ValueError("The baseline did not reproduce a test failure. Inspect its output.")
+            event("Reproduced",f'{before["tests"]} tests ran against the failing revision.')
+            compatibility = (tree / "compatibility").is_dir()
+            if compatibility:
+                contract = engine.execute_tests(tree,backend,"compat_before")
+                result["checks"].append(contract)
+                event("Compatibility baseline", "Checked existing behavior before any edit.", check=contract)
+                if not contract["passed"]:
+                    raise ValueError("The pre-existing compatibility check failed before repair.")
+            candidates, spans = engine.source_units(tree)
+            # Ignore green test names: they add irrelevant terms, especially in broad suites.
+            query = before["output"].split("=" * 70,1)[-1][-3500:]
+            retrieval_start = time.perf_counter()
+            event("Source search", f"Indexed {len(candidates)} functions and source regions.", query=query, candidate_count=len(candidates), method=ranker)
+            def observe_score(model, payload, scores, seconds):
+                event("SIE score", "The reranker scored the shortlisted source snippets.", model=model,input=payload,output=scores,seconds=seconds)
+            ranking = rank(query, candidates, mode=ranker, observer=observe_score if observer else None)
+            result.update(retrieval_seconds=round(time.perf_counter()-retrieval_start,4), candidate_count=len(candidates), model=os.getenv("SIE_RERANK_MODEL") or DEFAULT_RERANK_MODEL if ranker=="sie" else "BM25")
+            result["ranking"] = ranking
+            event("Ranked functions",f"{ranker} ranked {len(ranking)} source regions.", ranking=ranking, model=result["model"], seconds=result["retrieval_seconds"])
+            if strategy == "history":
+                history = history_root or engine.ROOT / "evaluation" / "history" / case.name
+                if not history.is_dir():
+                    raise ValueError("An earlier source snapshot is required for history search.")
+                proposals = itertools.chain(expressions(tree,history,ranking),
+                                            engine.reverse_candidates(tree,history,ranking,spans))
+            else:
+                from .model import propose
+                selected = {item["id"]:candidates[item["id"]] for item in ranking[:8]}
+                edit = propose(query, selected)
+                edit["path"] = spans[edit["path"]][0]
+                proposals = [engine.make_edit(tree,edit,{spans[k][0] for k in selected})]
+            for rel, new, label in proposals:
+                if result["attempts"] >= budget:
+                    break
+                target = engine.edit_target(tree,rel)
+                old = target.read_text()
+                result["attempts"] += 1
+                event("Proposed patch",label, diff=engine.delta(rel,old,new), attempt=result["attempts"])
+                target.write_text(new)
+                after = engine.execute_tests(tree,backend,"after")
+                after["attempt"] = result["attempts"]
+                result["checks"].append(after)
+                event("Trial " + str(result["attempts"]), label, check=after)
+                if engine.digest(tree) != test_digest:
+                    raise engine.Refused("Test contents changed during verification.")
+                if after["passed"] and before["tests"] == after["tests"]:
+                    result.update(status="verified", reason=label, diff=engine.delta(rel,old,new), repaired_file=rel)
+                    event("Regression suite passed",f'{after["tests"]} tests passed with the original test checksum.')
+                    if compatibility:
+                        contract_after = engine.execute_tests(tree,backend,"compat_after")
+                        result["checks"].append(contract_after)
+                        event("Compatibility check", "Tested the patch against the original behavior.", check=contract_after)
+                        if not contract_after["passed"] or contract_after["tests"] != contract["tests"]:
+                            if not contract_after["tests"]:
+                                raise ValueError("Compatibility verification did not run successfully.")
+                            result.update(status="needs_review", reason="Requested behavior conflicts with a previously passing upstream test.")
+                            event("Human decision required",result["reason"])
+                    if engine.digest(tree) != test_digest:
+                        raise engine.Refused("Verification changed the frozen test suite.")
+                    break
+                target.write_text(old)
+                if after["returncode"] not in (0,1) or not after["tests"]:
+                    raise ValueError("Verification infrastructure failed. Inspect the last check.")
+            if result["status"] not in {"verified","needs_review"}:
+                result.update(status="abstained",reason=f'No verified patch within {result["attempts"]} trials.')
+            # Evaluation only. Neither label nor reference fixes are supplied to ranking or proposals.
+            expected = set(metadata.get("expected_symbols", []))
+            expected_files = set(metadata.get("expected_files", []))
+            result["rank_unit"] = "function" if expected else "file"
+            result["source_rank"] = next((i for i,r in enumerate(ranking,1)
+                    if (r["id"] in expected if expected else spans[r["id"]][0] in expected_files)), None)
+    except Abstained as err:
+        result.update(status="abstained",reason=str(err))
+    except engine.Refused as err:
+        result.update(status="blocked", reason=str(err))
+    except Exception as err:
+        result.update(status="failed",reason=str(err)[:1000])
+    archive = engine.ROOT / "evaluation/upstream-checks/results.json"
+    if result["diff"] and archive.is_file():
+        captures = [x for x in json.loads(archive.read_text()) if x["id"] == result["id"] and x["base_sha"] == result["base_sha"]]
+        signature = hashlib.sha256(result["diff"].encode()).hexdigest()
+        original = next((c for c in captures if c["phase"] == "original"),None)
+        patched = next((c for c in captures if c["patch_sha256"] == signature),None)
+        if original and patched:
+            result["upstream_suite"] = {"before":original["summary"],"after":patched["summary"],
+                                        "conflict":"The frozen upstream suite reports a failure with this exact patch." if patched["exit_code"] else "","patch_sha256":signature}
+            if patched["exit_code"] and result["status"] == "verified":
+                result.update(status="needs_review",reason="A matching independent upstream run reported a failure.")
+    result["elapsed_seconds"] = round(time.perf_counter()-start,4)
+    return result
