@@ -7,6 +7,8 @@ Proof: The review record shows the tests and actions actually observed, includin
 
 **Can a patch fix the reported bug and still be wrong to ship?** In Click issue #1831, a developer wanted an unwanted blank line removed from command help. Patch Slip repairs the output. Four focused checks turn green. An existing upstream test then fails because it explicitly requires that blank line. Patch Slip holds the change and shows the maintainer both expectations.
 
+[View the five-slide judge deck](demo/patch-slip.pdf) or [download the PowerPoint](demo/patch-slip.pptx).
+
 Watch the [one-minute narrated evidence walkthrough](demo/walkthrough.mp4), or follow the [live demo notes](DEMO.md).
 
 [Open the interactive evidence report](evidence/index.html) after downloading the project. It runs offline in a browser. Select a case, switch between SIE and the baseline, expand the test output, and download a diff. On GitHub, the same results are available in [JSON](evidence/evidence.json) and the [upstream test audit](evaluation/upstream.md).
