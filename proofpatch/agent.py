@@ -20,7 +20,8 @@ from .retrieval import rank
 
 # Any OpenAI-compatible chat endpoint with tool calling. Default: Google Gemini's free tier.
 DEFAULT_BASE = "https://generativelanguage.googleapis.com/v1beta/openai"
-DEFAULT_MODEL = "gemini-2.5-flash"
+# Tried in order; free tiers return 503 when a model is busy, so fall through to the next.
+DEFAULT_MODEL = "gemini-3.8-flash,gemini-3-flash-preview,gemini-3.5-flash-lite"
 MAX_TURNS = 14
 READ_LIMIT = 160  # lines per read_source call
 
@@ -67,38 +68,53 @@ def configured() -> bool:
     return bool(os.getenv("LLM_API_KEY"))
 
 
-def call_llm(messages: list, model: str) -> dict:
+def call_llm(messages: list, models: list) -> dict:
+    """Ask the first available model. A model that keeps failing is moved to the back of `models`."""
     key = os.getenv("LLM_API_KEY")
     if not key:
         raise AgentError("Set LLM_API_KEY to run the model repair agent.")
     base = (os.getenv("LLM_BASE_URL") or DEFAULT_BASE).rstrip("/")
     if not base.startswith("https://"):
         raise AgentError("LLM_BASE_URL must use HTTPS.")
-    body = json.dumps({"model": model, "temperature": 0, "max_tokens": 4096,
-                       "messages": [{"role": "system", "content": SYSTEM}, *messages],
-                       "tools": [{"type": "function", "function": t} for t in TOOLS]}).encode()
-    request = Request(base + "/chat/completions", data=body, headers={
-        "content-type": "application/json", "authorization": f"Bearer {key}"})
-    for attempt in range(3):
-        try:
-            with urlopen(request, timeout=120) as response:
-                return json.loads(response.read())
-        except HTTPError as err:
-            if err.code in (429, 500, 502, 503, 529) and attempt < 2:
-                time.sleep(15 if err.code == 429 else 2 * (attempt + 1))  # free tiers rate-limit per minute
-                continue
-            raise AgentError(f"Model API returned HTTP {err.code}.") from None
-        except (URLError, TimeoutError):
-            if attempt < 2:
-                time.sleep(2)
-                continue
-            raise AgentError("Model API is unreachable.") from None
-    raise AgentError("Model API failed.")
+    last = "no model configured"
+    for _ in range(len(models)):
+        model = models[0]
+        body = json.dumps({"model": model, "temperature": 0, "max_tokens": 4096,
+                           "messages": [{"role": "system", "content": SYSTEM}, *messages],
+                           "tools": [{"type": "function", "function": t} for t in TOOLS]}).encode()
+        request = Request(base + "/chat/completions", data=body, headers={
+            "content-type": "application/json", "authorization": f"Bearer {key}"})
+        for attempt in range(2):
+            try:
+                with urlopen(request, timeout=90) as response:
+                    reply = json.loads(response.read())
+                reply["_model"] = model
+                return reply
+            except HTTPError as err:
+                last = f"{model}: HTTP {err.code}"
+                if err.code in (400, 401, 403):
+                    raise AgentError(f"Model API refused the request ({last}).") from None
+                if err.code == 429 and attempt == 0:
+                    time.sleep(20)  # free tiers rate-limit per minute
+                elif err.code in (500, 502, 503, 529) and attempt == 0:
+                    time.sleep(3)
+                else:
+                    break
+            except (URLError, OSError, ValueError):
+                last = f"{model}: no response"
+                if attempt == 0:
+                    time.sleep(2)
+                else:
+                    break
+        models.append(models.pop(0))
+    raise AgentError(f"No model answered ({last}).")
 
 
 def _lines(path: Path, start: int, end: int) -> str:
     text = path.read_text(encoding="utf-8").splitlines()
     start = max(1, start)
+    if end < start:  # models sometimes send a line count instead of an end line
+        end = start + max(end, 40) - 1
     end = min(len(text), end, start + READ_LIMIT - 1)
     return "\n".join(f"{n:5d}  {text[n - 1]}" for n in range(start, end + 1))
 
@@ -106,7 +122,8 @@ def _lines(path: Path, start: int, end: int) -> str:
 def repair(tree: Path, failure: str, issue: str, candidates: dict, spans: dict, ranker: str,
            trial, event, history: Path | None = None, budget: int = 6, model: str | None = None) -> dict:
     """Run the agent loop. `trial(rel, new, label)` applies, tests and returns (check, accepted)."""
-    model = model or os.getenv("LLM_MODEL") or DEFAULT_MODEL
+    models = [m.strip() for m in (model or os.getenv("LLM_MODEL") or DEFAULT_MODEL).split(",") if m.strip()]
+    model = models[0]
     usage = {"input_tokens": 0, "output_tokens": 0, "turns": 0, "tool_calls": 0, "model": model}
     attempts = 0
     outcome = {"status": "abstained", "reason": "The agent stopped without a verified patch.", "usage": usage}
@@ -168,7 +185,10 @@ def repair(tree: Path, failure: str, issue: str, candidates: dict, spans: dict, 
     messages = [{"role": "user", "content": first}]
     event("Agent start", f"{model} is planning the repair.", model=model)
     for _ in range(MAX_TURNS):
-        reply = call_llm(messages, model)
+        reply = call_llm(messages, models)
+        if reply.get("_model", model) != usage["model"]:
+            usage["model"] = reply.get("_model", model)
+            event("Model fallback", f'Using {usage["model"]} because the preferred model was unavailable.')
         usage["turns"] += 1
         usage["input_tokens"] += (reply.get("usage") or {}).get("prompt_tokens", 0)
         usage["output_tokens"] += (reply.get("usage") or {}).get("completion_tokens", 0)
