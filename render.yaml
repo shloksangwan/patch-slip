@@ -11,3 +11,9 @@ services:
         value: "8080"
       - key: PROOFPATCH_STATE
         value: /var/lib/proofpatch
+      - key: PROOFPATCH_CONTAINER
+        value: "1"
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: SIE_API_KEY
+        sync: false

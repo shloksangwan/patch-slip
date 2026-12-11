@@ -17,7 +17,7 @@ from pydantic import ValidationError
 from .schemas import RunRequest, Review, Incident, IntakeRequest, Control
 from .decisions import adjudicate, patch_hash
 from .engine import ROOT
-from .jobs import CASE_IDS, Jobs, Problem, sie_configured
+from .jobs import CASE_IDS, Jobs, Problem, sie_configured, agent_configured
 from .retrieval import HTTP_TIMEOUT, HTTP_TRACE
 
 
@@ -25,8 +25,8 @@ def case_list(jobs):
     output=[]
     for cid in CASE_IDS:
         meta=json.loads((ROOT/"cases"/cid/"case.json").read_text())
-        check=jobs.archive[cid]["checks"][0]
-        output.append({**meta,"sample_log":check["output"]})
+        record=jobs.archive.get(cid)
+        output.append({**meta,"sample_log":record["checks"][0]["output"] if record else ""})
     return output
 
 
@@ -175,7 +175,7 @@ class Handler(BaseHTTPRequestHandler):
         else:
             if path=="/api/bootstrap":
                 records=[{**r,"case_mode":"replay","decision":adjudicate(r),"patch_sha256":patch_hash(r)} for r in jobs.archive.values()]
-                return self.send_json(dict(cases=case_list(jobs),recordings=records,runs=jobs.summaries(self.owner),metrics=metrics(),sie_configured=sie_configured()))
+                return self.send_json(dict(cases=case_list(jobs),recordings=records,runs=jobs.summaries(self.owner),metrics=metrics(),sie_configured=sie_configured(),agent_configured=agent_configured()))
             if path=="/api/metrics":
                 return self.send_json(metrics())
             if path=="/healthz":

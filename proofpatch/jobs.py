@@ -18,11 +18,15 @@ from .engine import ROOT, copy_case, edit_target
 from .retrieval import HTTP_TIMEOUT, HTTP_TRACE
 from .runner import run
 
-CASE_IDS = ("boolean-option", "path-diagnostic", "wrapped-help")
+CASE_IDS = ("boolean-option", "path-diagnostic", "wrapped-help", "empty-default", "completion-name")
 
 
 def now():
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+
+
+def agent_configured():
+    return bool(os.getenv("ANTHROPIC_API_KEY"))
 
 
 def sie_configured():
@@ -106,7 +110,7 @@ class Jobs:
             return {**self._summary(row),"events":self.events(rid),"results":items("results"),"reviews":items("reviews")}
 
     def create(self,owner,cid,mode,paused):
-        if cid not in ("all",*CASE_IDS) or mode not in ("sie","lexical","replay") or type(paused) is not bool:
+        if cid not in ("all",*CASE_IDS) or mode not in ("sie","lexical","replay","agent") or type(paused) is not bool:
             raise Problem(400,"Choose a bundled case, execution mode and Boolean pause setting.")
         rid=secrets.token_hex(12)
         with self.changed:
@@ -159,15 +163,24 @@ class Jobs:
                 def observe(stage,detail,data):
                     self.checkpoint(rid)
                     self.emit(rid,case,stage,detail,data,active)
-                if active=="sie" and not sie_configured():
+                if active=="agent" and not agent_configured():
+                    active="replay"
+                    observe("fallback","The repair agent is unconfigured. Opening the recorded run.",{"reason":"no_model_key"})
+                if active=="agent":
+                    ranker="sie" if sie_configured() else "lexical"
+                    record=run(ROOT/"cases"/case,ranker,"agent",observer=observe)
+                elif active=="sie" and not sie_configured():
                     active="replay"
                     observe("fallback","SIE is unconfigured. Opening the recorded SIE run.",{"reason":"no_endpoint"})
-                if active!="replay":
+                if active not in ("replay","agent"):
                     record=run(ROOT/"cases"/case,active,observer=observe)
                     if record["status"]=="failed" and active=="sie" and not record["ranking"] and any(
                             e["step"]=="Source search" for e in record["events"]):
                         self.emit(rid,case,"fallback","Live scoring failed. Showing the recorded SIE run.",{"error":record["reason"]},"replay")
                         active="replay"
+                if active=="replay" and case not in self.archive:
+                    observe("fallback","No recorded run exists for this case. Configure the model or SIE key for a live run.",{"reason":"no_recording"})
+                    continue
                 if active=="replay":
                     record=json.loads(json.dumps(self.archive[case]))
                     observe("Recorded baseline","Original run output from the evidence bundle.",{"check":record["checks"][0]})

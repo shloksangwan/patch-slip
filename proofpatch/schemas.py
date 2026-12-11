@@ -9,7 +9,7 @@ class Record(BaseModel):
 
 class RunRequest(Record):
     case_id: Literal["all","boolean-option","path-diagnostic","wrapped-help"]="all"
-    mode: Literal["lexical","sie","replay"]="sie"
+    mode: Literal["lexical","sie","replay","agent"]="sie"
     paused: bool=False
 
 

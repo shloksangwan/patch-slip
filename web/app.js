@@ -17,7 +17,7 @@ function link(label, href, cls = '') {
 }
 function safeExternal(url) { try { return ['https:', 'http:'].includes(new URL(url).protocol); } catch { return false; } }
 const S = {cases: [], recordings: [], job: null, runList: [], active: null, preview: true, tab: 'trace', stream: null, metrics: null, intake: null, sie: false, busy: false, pendingReview: null, reconnect: 0, openDetails: new Set(), lastTick: 0};
-const modes = {sie:'Live SIE', lexical:'Live BM25', local:'Local extraction', replay:'Replay of recorded run'};
+const modes = {agent:'Live agent', sie:'Live SIE', lexical:'Live BM25', local:'Local extraction', replay:'Replay of recorded run'};
 const statusLabels = {verified:'Verified', needs_review:'Held', failed:'Failed', abstained:'Abstained', blocked:'Blocked', approved:'Approved', rejected:'Rejected', new:'New', processing:'Processing', paused:'Paused', recorded:'Recorded',queued:'Queued',not_run:'Not run'};
 function statusPill(status) {
   const kind = ['verified','approved'].includes(status) ? 'good' : ['needs_review','paused','abstained','processing'].includes(status) ? 'warn' : ['failed','blocked','rejected'].includes(status) ? 'bad' : '';
@@ -291,15 +291,15 @@ function renderCase(){
   const review=S.preview?null:reviewFor(S.active);
   main.append(CaseVisuals.pipeline(r,events,review),tracePanel(r,events));
   const runActions=el('div','case-actions');
-  add(runActions,action('Run case',()=>start(S.active,S.sie?'sie':'lexical'),'tiny',!terminal(S.job)||S.busy),action('Replay',()=>start(S.active,'replay'),'tiny',!terminal(S.job)||S.busy));
+  add(runActions,action('Run case',()=>start(S.active,liveMode()),'tiny',!terminal(S.job)||S.busy),action('Replay',()=>start(S.active,'replay'),'tiny',!terminal(S.job)||S.busy));
   main.append(runActions);
   add(target,main,decisionRail(r,events));
 }
 function currentMode(){
   if(S.preview)return 'Replay of recorded run';
   const m=activeResult()?.case_mode || forCase(S.active).at(-1)?.mode;
-  if(!m)return terminal(S.job)?'Not run':S.job?.mode==='replay'?'Queued for replay':S.job?.mode==='sie'?'SIE requested':'BM25 requested';
-  if(activeResult() && (m==='sie'||m==='lexical'))return m==='sie'?'Completed · SIE':'Completed · BM25';
+  if(!m)return terminal(S.job)?'Not run':S.job?.mode==='replay'?'Queued for replay':({sie:'SIE requested',agent:'Agent requested'})[S.job?.mode]||'BM25 requested';
+  if(activeResult() && (m==='sie'||m==='lexical'||m==='agent'))return {sie:'Completed · SIE',lexical:'Completed · BM25',agent:'Completed · Agent'}[m];
   return modes[m]||'Ready';
 }
 function runPicker(){
@@ -308,7 +308,7 @@ function runPicker(){
   const select=el('select');select.setAttribute('aria-label','Review a session run');
   for(const r of S.runList){
     const job=r.id===S.job?.id?S.job:r;
-    const requested={sie:'SIE requested',lexical:'BM25 requested',replay:'Replay'}[job.mode]||job.mode;
+    const requested={agent:'Agent requested',sie:'SIE requested',lexical:'BM25 requested',replay:'Replay'}[job.mode]||job.mode;
     const label=job.paused?'Paused':({complete:'Complete',failed:'Failed',interrupted:'Interrupted',running:'Running'})[job.status]||job.status;
     const opt=el('option','',label+' · '+requested+' · '+job.case_id+' · '+dateTime(job.created));opt.value=r.id;opt.selected=r.id===S.job?.id;select.append(opt);
   }
@@ -532,6 +532,8 @@ async function loadJob(id){
     S.tab='trace';render();stream(id);
   }catch(err){notice(err.message,true);}
 }
+// The agent repairs with Claude; SIE ranks its code context when a key is set.
+const liveMode=()=>S.agent?'agent':S.sie?'sie':'lexical';
 async function start(caseId,mode,paused=false){
   if(S.busy||!terminal(S.job))return;S.busy=true;notice('');render();
   try{
@@ -582,7 +584,7 @@ function renderIntake(rec){
   add(columns,facts,CaseVisuals.intake(rec)); result.append(columns);
   const controls = el('div','actions');
   if (ready && rec.matched_case_id && S.cases.some(c=>c.id===rec.matched_case_id)) {
-    controls.append(action('Run matching case',()=>start(rec.matched_case_id,S.sie?'sie':'lexical'),'primary tiny',!terminal(S.job)));
+    controls.append(action('Run matching case',()=>start(rec.matched_case_id,liveMode()),'primary tiny',!terminal(S.job)));
   } else if (ready && !searchBlocked) {
     result.append(el('p','ledger-meta','This failure has no unique match among the executable cases.'));
   }
@@ -624,7 +626,7 @@ async function init(){
   });
   $('run-demo').onclick=()=>{
     if(S.busy || !terminal(S.job))return;
-    start('all','sie',$('start-paused').checked);
+    start('all',liveMode(),$('start-paused').checked);
     IntakeSources.runDemo(S.cases).catch(err=>notice('Sample intake failed. '+err.message,true));
   };
   let sampleInfo=null, fileRead=0;
@@ -689,7 +691,7 @@ async function init(){
     try{const review=await api('/api/runs/'+p.run_id+'/reviews',{case_id:p.case_id,decision:p.decision,patch_sha256:p.patch_sha256,note:$('decision-note').value});await refreshJob(p.run_id);$('decision-dialog').close();notice(review.action||'Decision recorded.');}
     catch(err){$('decision-error').textContent=err.message;}finally{$('confirm-decision').disabled=false;}
   };
-  try{const boot=await api('/api/bootstrap');S.cases=boot.cases||[];S.recordings=boot.recordings||[];S.runList=boot.runs||[];S.metrics=boot.metrics;S.sie=!!boot.sie_configured;S.active=S.cases.find(c=>c.id==='wrapped-help')?.id||S.cases[0]?.id;
+  try{const boot=await api('/api/bootstrap');S.cases=boot.cases||[];S.recordings=boot.recordings||[];S.runList=boot.runs||[];S.metrics=boot.metrics;S.sie=!!boot.sie_configured;S.agent=!!boot.agent_configured;S.active=S.cases.find(c=>c.id==='wrapped-help')?.id||S.cases[0]?.id;
     $('server').replaceChildren(el('i'),document.createTextNode(S.sie?'SIE configured':'SIE offline'));$('server').classList.toggle('offline',!S.sie);
     if(S.runList.length)await loadJob(S.runList[0].id);else render();
   }catch(err){$('server').textContent='Server unavailable';$('cases').replaceChildren(el('p','empty','The workspace could not load.'));$('try-log').disabled=true;$('run-demo').disabled=true;

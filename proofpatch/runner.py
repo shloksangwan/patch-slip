@@ -34,7 +34,7 @@ def run(case: Path, ranker="lexical", strategy="history", backend="local", budge
             event("Policy check", result["blocked_action"]["reason"], policy=result["blocked_action"])
             test_digest = engine.digest(tree)
             result["test_sha256"] = test_digest
-            if strategy == "model" and backend != "docker":
+            if strategy in ("model","agent") and backend != "docker" and os.getenv("PROOFPATCH_CONTAINER") != "1":
                 raise engine.Refused("Generated Python must run in the isolated Docker backend.")
             before = engine.execute_tests(tree, backend, "before")
             result["checks"].append(before)
@@ -60,21 +60,10 @@ def run(case: Path, ranker="lexical", strategy="history", backend="local", budge
             result.update(retrieval_seconds=round(time.perf_counter()-retrieval_start,4), candidate_count=len(candidates), model=os.getenv("SIE_RERANK_MODEL") or DEFAULT_RERANK_MODEL if ranker=="sie" else "BM25")
             result["ranking"] = ranking
             event("Ranked functions",f"{ranker} ranked {len(ranking)} source regions.", ranking=ranking, model=result["model"], seconds=result["retrieval_seconds"])
-            if strategy == "history":
-                history = history_root or engine.ROOT / "evaluation" / "history" / case.name
-                if not history.is_dir():
-                    raise ValueError("An earlier source snapshot is required for history search.")
-                proposals = itertools.chain(expressions(tree,history,ranking),
-                                            engine.reverse_candidates(tree,history,ranking,spans))
-            else:
-                from .model import propose
-                selected = {item["id"]:candidates[item["id"]] for item in ranking[:8]}
-                edit = propose(query, selected)
-                edit["path"] = spans[edit["path"]][0]
-                proposals = [engine.make_edit(tree,edit,{spans[k][0] for k in selected})]
-            for rel, new, label in proposals:
-                if result["attempts"] >= budget:
-                    break
+            state = {"compat": contract if compatibility else None}
+
+            def trial(rel, new, label):
+                """Apply one candidate, run frozen tests, keep it only if they pass."""
                 target = engine.edit_target(tree,rel)
                 old = target.read_text()
                 result["attempts"] += 1
@@ -93,19 +82,47 @@ def run(case: Path, ranker="lexical", strategy="history", backend="local", budge
                         contract_after = engine.execute_tests(tree,backend,"compat_after")
                         result["checks"].append(contract_after)
                         event("Compatibility check", "Tested the patch against the original behavior.", check=contract_after)
-                        if not contract_after["passed"] or contract_after["tests"] != contract["tests"]:
+                        if not contract_after["passed"] or contract_after["tests"] != state["compat"]["tests"]:
                             if not contract_after["tests"]:
                                 raise ValueError("Compatibility verification did not run successfully.")
                             result.update(status="needs_review", reason="Requested behavior conflicts with a previously passing upstream test.")
                             event("Human decision required",result["reason"])
                     if engine.digest(tree) != test_digest:
                         raise engine.Refused("Verification changed the frozen test suite.")
-                    break
+                    return after, True
                 target.write_text(old)
                 if after["returncode"] not in (0,1) or not after["tests"]:
                     raise ValueError("Verification infrastructure failed. Inspect the last check.")
+                return after, False
+
+            history = history_root or engine.ROOT / "evaluation" / "history" / case.name
+            if strategy == "history":
+                if not history.is_dir():
+                    raise ValueError("An earlier source snapshot is required for history search.")
+                proposals = itertools.chain(expressions(tree,history,ranking),
+                                            engine.reverse_candidates(tree,history,ranking,spans))
+                for rel, new, label in proposals:
+                    if result["attempts"] >= budget:
+                        break
+                    if trial(rel, new, label)[1]:
+                        break
+            elif strategy == "agent":
+                from .agent import repair
+                issue = f'{metadata.get("title","")}\n{metadata.get("summary","")}'
+                outcome = repair(tree, query, issue, candidates, spans, ranker, trial, event,
+                                 history if history.is_dir() else None, budget=min(budget, 6))
+                result["agent"] = outcome["usage"]
+                if outcome["status"] != "patched":
+                    result["reason"] = outcome["reason"]
+            else:
+                from .model import propose
+                selected = {item["id"]:candidates[item["id"]] for item in ranking[:8]}
+                edit = propose(query, selected)
+                edit["path"] = spans[edit["path"]][0]
+                rel, new, label = engine.make_edit(tree,edit,{spans[k][0] for k in selected})
+                trial(rel, new, label)
             if result["status"] not in {"verified","needs_review"}:
-                result.update(status="abstained",reason=f'No verified patch within {result["attempts"]} trials.')
+                result.update(status="abstained",reason=result["reason"] or f'No verified patch within {result["attempts"]} trials.')
             # Evaluation only. Neither label nor reference fixes are supplied to ranking or proposals.
             expected = set(metadata.get("expected_symbols", []))
             expected_files = set(metadata.get("expected_files", []))

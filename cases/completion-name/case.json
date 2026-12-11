@@ -1,0 +1,20 @@
+{
+  "id": "completion-name",
+  "title": "Shell completion names keep non-ASCII characters",
+  "summary": "A program name with non-ASCII letters produces a shell completion function name with non-ASCII characters, because the ASCII flag is passed to re.sub as the count argument.",
+  "upstream": "https://github.com/pallets/click",
+  "issue_url": "https://github.com/pallets/click/issues/2581",
+  "base_sha": "bb6a8727aa4aab62e5a388b15c4443fedf422622",
+  "fix_sha": "af2da1ef9b9f7a5a19b6f77d432459afb699f408",
+  "previous_sha": "0827feb55c9a2b456b757d94d3f943db7a880991",
+  "expected_files": [
+    "src/click/shell_completion.py"
+  ],
+  "license": "BSD-3-Clause",
+  "upstream_package_path": "src/click/",
+  "previous_upstream_package_path": "src/click/",
+  "provenance": "Complete upstream Python package, unchanged, rooted at src/click. The bug exists in every earlier release, so no earlier snapshot holds the fix. Patch Slip's unittest checks replay the reported behavior locally.",
+  "expected_symbols": [
+    "src/click/shell_completion.py::ShellComplete.func_name"
+  ]
+}

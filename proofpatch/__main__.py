@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import subprocess
 import tempfile
@@ -39,7 +40,7 @@ def main():
     parser = argparse.ArgumentParser(prog="python -m proofpatch", description=__doc__)
     parser.add_argument("--case", default="all", help="Bundled case name, or all")
     parser.add_argument("--ranker", choices=("lexical","sie","compare"), default="sie")
-    parser.add_argument("--strategy", choices=("history","model"), default="history")
+    parser.add_argument("--strategy", choices=("history","agent","model"), default="history")
     parser.add_argument("--backend", choices=("local","docker"))
     parser.add_argument("--out", type=Path, default=Path("runs/latest"))
     parser.add_argument("--budget", type=int, default=24)
@@ -69,7 +70,7 @@ def main():
     chosen = [case for case in available if args.case == "all" or case.name == args.case]
     if not chosen:
         parser.error("No matching case. Available: " + ", ".join(p.name for p in available))
-    backend = args.backend or ("docker" if args.strategy == "model" else "local")
+    backend = args.backend or ("docker" if args.strategy in ("model","agent") and os.getenv("PROOFPATCH_CONTAINER") != "1" else "local")
     return execute(args, chosen, backend)
 
 

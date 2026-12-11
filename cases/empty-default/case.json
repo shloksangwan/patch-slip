@@ -1,0 +1,20 @@
+{
+  "id": "empty-default",
+  "title": "An empty-string default disappears from help",
+  "summary": "With show_default enabled, an option whose default is the empty string shows an empty \"[default: ]\" instead of telling the user the default is \"\".",
+  "upstream": "https://github.com/pallets/click",
+  "issue_url": "https://github.com/pallets/click/issues/2500",
+  "base_sha": "c021f05c838c1d0401ebc340d1de9b663c7fb578",
+  "fix_sha": "61f8101f4e0d02cb902ef17853fa35ad88185265",
+  "previous_sha": "13627be199a3cbe50c35ec778a9d61b31e1580b2",
+  "expected_files": [
+    "src/click/core.py"
+  ],
+  "license": "BSD-3-Clause",
+  "upstream_package_path": "src/click/",
+  "previous_upstream_package_path": "src/click/",
+  "provenance": "Complete upstream Python package, unchanged, rooted at src/click. The bug exists in every earlier release, so no earlier snapshot holds the fix. Patch Slip's unittest checks replay the reported behavior locally.",
+  "expected_symbols": [
+    "src/click/core.py::Option.get_help_record"
+  ]
+}
