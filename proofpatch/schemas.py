@@ -8,7 +8,7 @@ class Record(BaseModel):
 
 
 class RunRequest(Record):
-    case_id: Literal["all","boolean-option","path-diagnostic","wrapped-help"]="all"
+    case_id: Literal["all","boolean-option","path-diagnostic","wrapped-help","empty-default","completion-name"]="all"
     mode: Literal["lexical","sie","replay","agent"]="sie"
     paused: bool=False
 
@@ -18,7 +18,7 @@ class Control(Record):
 
 
 class Review(Record):
-    case_id: Literal["boolean-option","path-diagnostic","wrapped-help"]
+    case_id: Literal["boolean-option","path-diagnostic","wrapped-help","empty-default","completion-name"]
     decision: Literal["approve","reject"]
     patch_sha256: str=Field(pattern=r"^[a-f0-9]{64}$")
     note: str=Field(default="",max_length=800)
