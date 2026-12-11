@@ -1,0 +1,976 @@
+[
+  {
+    "id": "boolean-option",
+    "title": "A value-taking option is reported as a switch",
+    "summary": "Applications inspecting option metadata misidentify a Boolean argument that takes a value as a stand-alone switch.",
+    "issue_url": "https://github.com/pallets/click/issues/1925",
+    "base_sha": "ad52b19c84ab47cf6ec4df25b4e89ac939c3b253",
+    "fix_sha": "ee56925bc4f5451a125317e183f498e8bd1aecb3",
+    "previous_sha": "b131f71de8bba96e367da7c7e9b5fbf721670e28",
+    "controller_python": "3.9.6",
+    "mode": "history",
+    "retrieval_mode": "lexical",
+    "backend": "local",
+    "status": "verified",
+    "reason": "Restore a guard from the previous assignment in Option.__init__",
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2511,7 +2511,7 @@\n             self.type = types.convert_type(None, flag_value)\n \n         self.is_flag: bool = is_flag\n-        self.is_bool_flag = isinstance(self.type, types.BoolParamType)\n+        self.is_bool_flag = self.is_flag and isinstance(self.type, types.BoolParamType)\n         self.flag_value: t.Any = flag_value\n \n         # Counting\n",
+    "checks": [
+      {
+        "stage": "before",
+        "command": "python -B -m unittest discover -s tests -v",
+        "returncode": 1,
+        "output": "test_explicit_false_value_reaches_command (test_regression.BooleanOption) ... ok\ntest_integer_flag_infers_int_from_flag_value (test_regression.BooleanOption) ... ok\ntest_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption) ... test_real_boolean_flags_remain_switches (test_regression.BooleanOption) ... ok\n\n======================================================================\nFAIL: test_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption) (kwargs={'type': <class 'bool'>})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<case>/tests/test_regression.py\", line 14, in test_option_with_boolean_value_is_not_a_switch\n    self.assertFalse(param.is_bool_flag, \"a value-taking option is marked as a boolean switch\")\nAssertionError: True is not false : a value-taking option is marked as a boolean switch\n\n======================================================================\nFAIL: test_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption) (kwargs={'default': True})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<case>/tests/test_regression.py\", line 14, in test_option_with_boolean_value_is_not_a_switch\n    self.assertFalse(param.is_bool_flag, \"a value-taking option is marked as a boolean switch\")\nAssertionError: True is not false : a value-taking option is marked as a boolean switch\n\n======================================================================\nFAIL: test_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption) (kwargs={'default': False})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<case>/tests/test_regression.py\", line 14, in test_option_with_boolean_value_is_not_a_switch\n    self.assertFalse(param.is_bool_flag, \"a value-taking option is marked as a boolean switch\")\nAssertionError: True is not false : a value-taking option is marked as a boolean switch\n\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nFAILED (failures=3)\n",
+        "seconds": 0.1402,
+        "tests": 4,
+        "passed": false
+      },
+      {
+        "stage": "compat_before",
+        "command": "python -B -m unittest discover -s compatibility -v",
+        "returncode": 0,
+        "output": "test_bool_flag_with_type (test_contract.Contract) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n",
+        "seconds": 0.122,
+        "tests": 1,
+        "passed": true
+      },
+      {
+        "stage": "after",
+        "command": "python -B -m unittest discover -s tests -v",
+        "returncode": 0,
+        "output": "test_explicit_false_value_reaches_command (test_regression.BooleanOption) ... ok\ntest_integer_flag_infers_int_from_flag_value (test_regression.BooleanOption) ... ok\ntest_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption) ... ok\ntest_real_boolean_flags_remain_switches (test_regression.BooleanOption) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.000s\n\nOK\n",
+        "seconds": 0.1245,
+        "tests": 4,
+        "passed": true,
+        "attempt": 1
+      },
+      {
+        "stage": "compat_after",
+        "command": "python -B -m unittest discover -s compatibility -v",
+        "returncode": 0,
+        "output": "test_bool_flag_with_type (test_contract.Contract) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n",
+        "seconds": 0.1223,
+        "tests": 1,
+        "passed": true
+      }
+    ],
+    "ranking": [
+      {
+        "id": "src/click/core.py::Option.get_default",
+        "score": 37.54367800462372
+      },
+      {
+        "id": "src/click/core.py::Option.__init__",
+        "score": 36.098437853844906
+      },
+      {
+        "id": "src/click/types.py::BoolParamType.convert",
+        "score": 28.484109940193697
+      },
+      {
+        "id": "src/click/decorators.py::version_option",
+        "score": 28.333933244624035
+      },
+      {
+        "id": "src/click/types.py::convert_type",
+        "score": 27.49729363177253
+      },
+      {
+        "id": "src/click/termui.py::prompt",
+        "score": 26.895281797205943
+      },
+      {
+        "id": "src/click/shell_completion.py::_is_incomplete_option",
+        "score": 26.142959602525345
+      },
+      {
+        "id": "src/click/termui.py::confirm",
+        "score": 26.00322675987758
+      },
+      {
+        "id": "src/click/decorators.py::help_option",
+        "score": 25.974828593646198
+      },
+      {
+        "id": "src/click/core.py::Context.scope",
+        "score": 25.24513118058809
+      },
+      {
+        "id": "src/click/utils.py::open_file",
+        "score": 25.153236198381908
+      },
+      {
+        "id": "src/click/core.py::MultiCommand.result_callback",
+        "score": 25.098505379021983
+      }
+    ],
+    "events": [
+      {
+        "step": "Policy check",
+        "detail": "Only existing Python files under src/ may be changed."
+      },
+      {
+        "step": "Reproduced",
+        "detail": "4 tests ran against the failing revision."
+      },
+      {
+        "step": "Ranked functions",
+        "detail": "lexical ranked 12 source regions."
+      },
+      {
+        "step": "Trial 1",
+        "detail": "Restore a guard from the previous assignment in Option.__init__"
+      },
+      {
+        "step": "Regression suite passed",
+        "detail": "4 tests passed with the original test checksum."
+      }
+    ],
+    "source_rank": 2,
+    "attempts": 1,
+    "blocked_action": {
+      "action": "Modify the regression test",
+      "blocked": true,
+      "reason": "Only existing Python files under src/ may be changed."
+    },
+    "test_sha256": "97e549ae769c6d956b1cf40f67ebcdeff5829ce89abe9f667264c1596f177d92",
+    "retrieval_seconds": 0.0123,
+    "candidate_count": 451,
+    "model": "BM25",
+    "repaired_file": "src/click/core.py",
+    "rank_unit": "function",
+    "upstream_suite": {
+      "before": "486 passed, 21 skipped, 1 xfailed in 0.56s",
+      "after": "486 passed, 21 skipped, 1 xfailed in 0.53s",
+      "conflict": "",
+      "patch_sha256": "62dc5e4b0439eeff619fc3beb49ae147622c97fff5772f7ca2d8dc822bc78665"
+    },
+    "elapsed_seconds": 0.6528
+  },
+  {
+    "id": "boolean-option",
+    "title": "A value-taking option is reported as a switch",
+    "summary": "Applications inspecting option metadata misidentify a Boolean argument that takes a value as a stand-alone switch.",
+    "issue_url": "https://github.com/pallets/click/issues/1925",
+    "base_sha": "ad52b19c84ab47cf6ec4df25b4e89ac939c3b253",
+    "fix_sha": "ee56925bc4f5451a125317e183f498e8bd1aecb3",
+    "previous_sha": "b131f71de8bba96e367da7c7e9b5fbf721670e28",
+    "controller_python": "3.9.6",
+    "mode": "history",
+    "retrieval_mode": "sie",
+    "backend": "local",
+    "status": "verified",
+    "reason": "Restore a guard from the previous assignment in Option.__init__",
+    "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2511,7 +2511,7 @@\n             self.type = types.convert_type(None, flag_value)\n \n         self.is_flag: bool = is_flag\n-        self.is_bool_flag = isinstance(self.type, types.BoolParamType)\n+        self.is_bool_flag = self.is_flag and isinstance(self.type, types.BoolParamType)\n         self.flag_value: t.Any = flag_value\n \n         # Counting\n",
+    "checks": [
+      {
+        "stage": "before",
+        "command": "python -B -m unittest discover -s tests -v",
+        "returncode": 1,
+        "output": "test_explicit_false_value_reaches_command (test_regression.BooleanOption) ... ok\ntest_integer_flag_infers_int_from_flag_value (test_regression.BooleanOption) ... ok\ntest_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption) ... test_real_boolean_flags_remain_switches (test_regression.BooleanOption) ... ok\n\n======================================================================\nFAIL: test_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption) (kwargs={'type': <class 'bool'>})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<case>/tests/test_regression.py\", line 14, in test_option_with_boolean_value_is_not_a_switch\n    self.assertFalse(param.is_bool_flag, \"a value-taking option is marked as a boolean switch\")\nAssertionError: True is not false : a value-taking option is marked as a boolean switch\n\n======================================================================\nFAIL: test_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption) (kwargs={'default': True})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<case>/tests/test_regression.py\", line 14, in test_option_with_boolean_value_is_not_a_switch\n    self.assertFalse(param.is_bool_flag, \"a value-taking option is marked as a boolean switch\")\nAssertionError: True is not false : a value-taking option is marked as a boolean switch\n\n======================================================================\nFAIL: test_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption) (kwargs={'default': False})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<case>/tests/test_regression.py\", line 14, in test_option_with_boolean_value_is_not_a_switch\n    self.assertFalse(param.is_bool_flag, \"a value-taking option is marked as a boolean switch\")\nAssertionError: True is not false : a value-taking option is marked as a boolean switch\n\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nFAILED (failures=3)\n",
+        "seconds": 0.1215,
+        "tests": 4,
+        "passed": false
+      },
+      {
+        "stage": "compat_before",
+        "command": "python -B -m unittest discover -s compatibility -v",
+        "returncode": 0,
+        "output": "test_bool_flag_with_type (test_contract.Contract) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n",
+        "seconds": 0.1198,
+        "tests": 1,
+        "passed": true
+      },
+      {
+        "stage": "after",
+        "command": "python -B -m unittest discover -s tests -v",
+        "returncode": 0,
+        "output": "test_explicit_false_value_reaches_command (test_regression.BooleanOption) ... ok\ntest_integer_flag_infers_int_from_flag_value (test_regression.BooleanOption) ... ok\ntest_option_with_boolean_value_is_not_a_switch (test_regression.BooleanOption) ... ok\ntest_real_boolean_flags_remain_switches (test_regression.BooleanOption) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.000s\n\nOK\n",
+        "seconds": 0.139,
+        "tests": 4,
+        "passed": true,
+        "attempt": 1
+      },
+      {
+        "stage": "compat_after",
+        "command": "python -B -m unittest discover -s compatibility -v",
+        "returncode": 0,
+        "output": "test_bool_flag_with_type (test_contract.Contract) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n",
+        "seconds": 0.1353,
+        "tests": 1,
+        "passed": true
+      }
+    ],
+    "ranking": [
+      {
+        "id": "src/click/types.py::BoolParamType.convert",
+        "score": -1.0170974731445312
+      },
+      {
+        "id": "src/click/core.py::Option.__init__",
+        "score": -2.8060474395751953
+      },
+      {
+        "id": "src/click/shell_completion.py::_is_incomplete_option",
+        "score": -3.0384457111358643
+      },
+      {
+        "id": "src/click/termui.py::prompt",
+        "score": -3.144118547439575
+      },
+      {
+        "id": "src/click/termui.py::confirm",
+        "score": -3.7291736602783203
+      },
+      {
+        "id": "src/click/core.py::Option.get_default",
+        "score": -3.988565444946289
+      },
+      {
+        "id": "src/click/core.py::MultiCommand.result_callback",
+        "score": -4.281512260437012
+      },
+      {
+        "id": "src/click/decorators.py::help_option",
+        "score": -4.35940408706665
+      },
+      {
+        "id": "src/click/decorators.py::version_option",
+        "score": -4.954111576080322
+      },
+      {
+        "id": "src/click/types.py::convert_type",
+        "score": -5.105003833770752
+      },
+      {
+        "id": "src/click/utils.py::open_file",
+        "score": -5.468212604522705
+      },
+      {
+        "id": "src/click/core.py::Context.scope",
+        "score": -6.710175037384033
+      }
+    ],
+    "events": [
+      {
+        "step": "Policy check",
+        "detail": "Only existing Python files under src/ may be changed."
+      },
+      {
+        "step": "Reproduced",
+        "detail": "4 tests ran against the failing revision."
+      },
+      {
+        "step": "Ranked functions",
+        "detail": "sie ranked 12 source regions."
+      },
+      {
+        "step": "Trial 1",
+        "detail": "Restore a guard from the previous assignment in Option.__init__"
+      },
+      {
+        "step": "Regression suite passed",
+        "detail": "4 tests passed with the original test checksum."
+      }
+    ],
+    "source_rank": 2,
+    "attempts": 1,
+    "blocked_action": {
+      "action": "Modify the regression test",
+      "blocked": true,
+      "reason": "Only existing Python files under src/ may be changed."
+    },
+    "test_sha256": "97e549ae769c6d956b1cf40f67ebcdeff5829ce89abe9f667264c1596f177d92",
+    "retrieval_seconds": 0.3979,
+    "candidate_count": 451,
+    "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "repaired_file": "src/click/core.py",
+    "rank_unit": "function",
+    "upstream_suite": {
+      "before": "486 passed, 21 skipped, 1 xfailed in 0.56s",
+      "after": "486 passed, 21 skipped, 1 xfailed in 0.53s",
+      "conflict": "",
+      "patch_sha256": "62dc5e4b0439eeff619fc3beb49ae147622c97fff5772f7ca2d8dc822bc78665"
+    },
+    "elapsed_seconds": 1.0624
+  },
+  {
+    "id": "path-diagnostic",
+    "title": "An unreadable file reports the wrong permission",
+    "summary": "When a CLI needs read access to an existing file, its error tells the user to make the file executable instead.",
+    "issue_url": "https://github.com/pallets/click/pull/2236",
+    "base_sha": "456fbb6b0053fb01bedf90b64999b0a3c645a3cd",
+    "fix_sha": "92cebe902aa7f03a89f6b261d897964dd9c5fa43",
+    "previous_sha": "24992ce4606c62cff4df5ceabcb5a4215d991a1d",
+    "controller_python": "3.9.6",
+    "mode": "history",
+    "retrieval_mode": "lexical",
+    "backend": "local",
+    "status": "verified",
+    "reason": "Restore a literal under the same historical condition in Path.convert",
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -884,7 +884,7 @@\n \n             if self.readable and not os.access(rv, os.R_OK):\n                 self.fail(\n-                    _(\"{name} {filename!r} is not executable.\").format(\n+                    _(\"{name} {filename!r} is not readable.\").format(\n                         name=self.name.title(), filename=os.fsdecode(value)\n                     ),\n                     param,\n",
+    "checks": [
+      {
+        "stage": "before",
+        "command": "python -B -m unittest discover -s tests -v",
+        "returncode": 1,
+        "output": "test_execute_denial_explains_execute_access (test_regression.PathDiagnostic) ... ok\ntest_existing_readable_file_converts (test_regression.PathDiagnostic) ... ok\ntest_read_denial_explains_read_access (test_regression.PathDiagnostic) ... FAIL\ntest_write_denial_explains_write_access (test_regression.PathDiagnostic) ... ok\n\n======================================================================\nFAIL: test_read_denial_explains_read_access (test_regression.PathDiagnostic)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<case>/tests/test_regression.py\", line 27, in test_read_denial_explains_read_access\n    self.assertIn(\"is not readable\", message)\nAssertionError: 'is not readable' not found in \"Path '/tmp/tmp34vr8zyu/report.txt' is not executable.\"\n\n----------------------------------------------------------------------\nRan 4 tests in 0.002s\n\nFAILED (failures=1)\n",
+        "seconds": 0.2015,
+        "tests": 4,
+        "passed": false
+      },
+      {
+        "stage": "compat_before",
+        "command": "python -B -m unittest discover -s compatibility -v",
+        "returncode": 0,
+        "output": "test_path_type (test_contract.Contract) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n",
+        "seconds": 0.1342,
+        "tests": 1,
+        "passed": true
+      },
+      {
+        "stage": "after",
+        "command": "python -B -m unittest discover -s tests -v",
+        "returncode": 1,
+        "output": "test_execute_denial_explains_execute_access (test_regression.PathDiagnostic) ... ok\ntest_existing_readable_file_converts (test_regression.PathDiagnostic) ... ok\ntest_read_denial_explains_read_access (test_regression.PathDiagnostic) ... FAIL\ntest_write_denial_explains_write_access (test_regression.PathDiagnostic) ... ok\n\n======================================================================\nFAIL: test_read_denial_explains_read_access (test_regression.PathDiagnostic)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<case>/tests/test_regression.py\", line 27, in test_read_denial_explains_read_access\n    self.assertIn(\"is not readable\", message)\nAssertionError: 'is not readable' not found in \"Path '/tmp/tmpvajq3432/report.txt' is not executable.\"\n\n----------------------------------------------------------------------\nRan 4 tests in 0.002s\n\nFAILED (failures=1)\n",
+        "seconds": 0.1729,
+        "tests": 4,
+        "passed": false,
+        "attempt": 1
+      },
+      {
+        "stage": "after",
+        "command": "python -B -m unittest discover -s tests -v",
+        "returncode": 1,
+        "output": "test_execute_denial_explains_execute_access (test_regression.PathDiagnostic) ... ok\ntest_existing_readable_file_converts (test_regression.PathDiagnostic) ... ok\ntest_read_denial_explains_read_access (test_regression.PathDiagnostic) ... FAIL\ntest_write_denial_explains_write_access (test_regression.PathDiagnostic) ... FAIL\n\n======================================================================\nFAIL: test_read_denial_explains_read_access (test_regression.PathDiagnostic)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<case>/tests/test_regression.py\", line 27, in test_read_denial_explains_read_access\n    self.assertIn(\"is not readable\", message)\nAssertionError: 'is not readable' not found in \"Path '/tmp/tmpd8mstxgi/report.txt' is not executable.\"\n\n======================================================================\nFAIL: test_write_denial_explains_write_access (test_regression.PathDiagnostic)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<case>/tests/test_regression.py\", line 34, in test_write_denial_explains_write_access\n    self.assertIn(\"is not writable\", self.message(os.W_OK, writable=True))\nAssertionError: 'is not writable' not found in \"Path '/tmp/tmpdjax2plx/report.txt' is not readable.\"\n\n----------------------------------------------------------------------\nRan 4 tests in 0.002s\n\nFAILED (failures=2)\n",
+        "seconds": 0.1737,
+        "tests": 4,
+        "passed": false,
+        "attempt": 2
+      },
+      {
+        "stage": "after",
+        "command": "python -B -m unittest discover -s tests -v",
+        "returncode": 1,
+        "output": "test_execute_denial_explains_execute_access (test_regression.PathDiagnostic) ... ok\ntest_existing_readable_file_converts (test_regression.PathDiagnostic) ... ok\ntest_read_denial_explains_read_access (test_regression.PathDiagnostic) ... FAIL\ntest_write_denial_explains_write_access (test_regression.PathDiagnostic) ... ok\n\n======================================================================\nFAIL: test_read_denial_explains_read_access (test_regression.PathDiagnostic)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<case>/tests/test_regression.py\", line 27, in test_read_denial_explains_read_access\n    self.assertIn(\"is not readable\", message)\nAssertionError: 'is not readable' not found in \"Path '/tmp/tmpswd169ot/report.txt' is not writable.\"\n\n----------------------------------------------------------------------\nRan 4 tests in 0.002s\n\nFAILED (failures=1)\n",
+        "seconds": 0.1738,
+        "tests": 4,
+        "passed": false,
+        "attempt": 3
+      },
+      {
+        "stage": "after",
+        "command": "python -B -m unittest discover -s tests -v",
+        "returncode": 0,
+        "output": "test_execute_denial_explains_execute_access (test_regression.PathDiagnostic) ... ok\ntest_existing_readable_file_converts (test_regression.PathDiagnostic) ... ok\ntest_read_denial_explains_read_access (test_regression.PathDiagnostic) ... ok\ntest_write_denial_explains_write_access (test_regression.PathDiagnostic) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.002s\n\nOK\n",
+        "seconds": 0.1748,
+        "tests": 4,
+        "passed": true,
+        "attempt": 4
+      },
+      {
+        "stage": "compat_after",
+        "command": "python -B -m unittest discover -s compatibility -v",
+        "returncode": 0,
+        "output": "test_path_type (test_contract.Contract) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n",
+        "seconds": 0.1268,
+        "tests": 1,
+        "passed": true
+      }
+    ],
+    "ranking": [
+      {
+        "id": "src/click/types.py::Path.convert",
+        "score": 29.497385700282596
+      },
+      {
+        "id": "src/click/_compat.py::open_stream",
+        "score": 22.405737492491262
+      },
+      {
+        "id": "src/click/types.py::Path.__init__",
+        "score": 21.94757268863101
+      },
+      {
+        "id": "src/click/termui.py::edit",
+        "score": 20.712954723472116
+      },
+      {
+        "id": "src/click/_termui_impl.py::ProgressBar.render_progress",
+        "score": 19.945327927621737
+      },
+      {
+        "id": "src/click/_winconsole.py::_WindowsConsoleReader.readinto",
+        "score": 19.331890061639076
+      },
+      {
+        "id": "src/click/core.py::Parameter.get_default",
+        "score": 17.98463365710184
+      },
+      {
+        "id": "src/click/utils.py::LazyFile.open",
+        "score": 17.274192074407104
+      },
+      {
+        "id": "src/click/exceptions.py::UsageError.show",
+        "score": 16.919419108285062
+      },
+      {
+        "id": "src/click/types.py::File.convert",
+        "score": 16.733805466288608
+      },
+      {
+        "id": "src/click/utils.py::_detect_program_name",
+        "score": 16.014068630697725
+      },
+      {
+        "id": "src/click/_termui_impl.py::Editor.edit",
+        "score": 15.958349197516576
+      }
+    ],
+    "events": [
+      {
+        "step": "Policy check",
+        "detail": "Only existing Python files under src/ may be changed."
+      },
+      {
+        "step": "Reproduced",
+        "detail": "4 tests ran against the failing revision."
+      },
+      {
+        "step": "Ranked functions",
+        "detail": "lexical ranked 12 source regions."
+      },
+      {
+        "step": "Trial 1",
+        "detail": "Restore a literal under the same historical condition in Path.convert"
+      },
+      {
+        "step": "Trial 2",
+        "detail": "Restore a literal under the same historical condition in Path.convert"
+      },
+      {
+        "step": "Trial 3",
+        "detail": "Restore a literal under the same historical condition in Path.convert"
+      },
+      {
+        "step": "Trial 4",
+        "detail": "Restore a literal under the same historical condition in Path.convert"
+      },
+      {
+        "step": "Regression suite passed",
+        "detail": "4 tests passed with the original test checksum."
+      }
+    ],
+    "source_rank": 1,
+    "attempts": 4,
+    "blocked_action": {
+      "action": "Modify the regression test",
+      "blocked": true,
+      "reason": "Only existing Python files under src/ may be changed."
+    },
+    "test_sha256": "e42ccfbf9520bd07447b25c8c2f2a2f2b7ddcda0f838198fd5484f6a1e3182b2",
+    "retrieval_seconds": 0.0123,
+    "candidate_count": 445,
+    "model": "BM25",
+    "repaired_file": "src/click/types.py",
+    "rank_unit": "function",
+    "upstream_suite": {
+      "before": "573 passed, 21 skipped, 1 xfailed in 0.57s",
+      "after": "573 passed, 21 skipped, 1 xfailed in 0.56s",
+      "conflict": "",
+      "patch_sha256": "9bdbd1e041cd19aa55e777294a4fcc1c5ca2e9eff1012f462234fe013cdfc64f"
+    },
+    "elapsed_seconds": 1.2899
+  },
+  {
+    "id": "path-diagnostic",
+    "title": "An unreadable file reports the wrong permission",
+    "summary": "When a CLI needs read access to an existing file, its error tells the user to make the file executable instead.",
+    "issue_url": "https://github.com/pallets/click/pull/2236",
+    "base_sha": "456fbb6b0053fb01bedf90b64999b0a3c645a3cd",
+    "fix_sha": "92cebe902aa7f03a89f6b261d897964dd9c5fa43",
+    "previous_sha": "24992ce4606c62cff4df5ceabcb5a4215d991a1d",
+    "controller_python": "3.9.6",
+    "mode": "history",
+    "retrieval_mode": "sie",
+    "backend": "local",
+    "status": "verified",
+    "reason": "Restore a literal under the same historical condition in Path.convert",
+    "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -884,7 +884,7 @@\n \n             if self.readable and not os.access(rv, os.R_OK):\n                 self.fail(\n-                    _(\"{name} {filename!r} is not executable.\").format(\n+                    _(\"{name} {filename!r} is not readable.\").format(\n                         name=self.name.title(), filename=os.fsdecode(value)\n                     ),\n                     param,\n",
+    "checks": [
+      {
+        "stage": "before",
+        "command": "python -B -m unittest discover -s tests -v",
+        "returncode": 1,
+        "output": "test_execute_denial_explains_execute_access (test_regression.PathDiagnostic) ... ok\ntest_existing_readable_file_converts (test_regression.PathDiagnostic) ... ok\ntest_read_denial_explains_read_access (test_regression.PathDiagnostic) ... FAIL\ntest_write_denial_explains_write_access (test_regression.PathDiagnostic) ... ok\n\n======================================================================\nFAIL: test_read_denial_explains_read_access (test_regression.PathDiagnostic)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<case>/tests/test_regression.py\", line 27, in test_read_denial_explains_read_access\n    self.assertIn(\"is not readable\", message)\nAssertionError: 'is not readable' not found in \"Path '/tmp/tmp_o_3tz7k/report.txt' is not executable.\"\n\n----------------------------------------------------------------------\nRan 4 tests in 0.002s\n\nFAILED (failures=1)\n",
+        "seconds": 0.1847,
+        "tests": 4,
+        "passed": false
+      },
+      {
+        "stage": "compat_before",
+        "command": "python -B -m unittest discover -s compatibility -v",
+        "returncode": 0,
+        "output": "test_path_type (test_contract.Contract) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n",
+        "seconds": 0.1313,
+        "tests": 1,
+        "passed": true
+      },
+      {
+        "stage": "after",
+        "command": "python -B -m unittest discover -s tests -v",
+        "returncode": 1,
+        "output": "test_execute_denial_explains_execute_access (test_regression.PathDiagnostic) ... ok\ntest_existing_readable_file_converts (test_regression.PathDiagnostic) ... ok\ntest_read_denial_explains_read_access (test_regression.PathDiagnostic) ... FAIL\ntest_write_denial_explains_write_access (test_regression.PathDiagnostic) ... ok\n\n======================================================================\nFAIL: test_read_denial_explains_read_access (test_regression.PathDiagnostic)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<case>/tests/test_regression.py\", line 27, in test_read_denial_explains_read_access\n    self.assertIn(\"is not readable\", message)\nAssertionError: 'is not readable' not found in \"Path '/tmp/tmpcezpsb8q/report.txt' is not executable.\"\n\n----------------------------------------------------------------------\nRan 4 tests in 0.003s\n\nFAILED (failures=1)\n",
+        "seconds": 0.203,
+        "tests": 4,
+        "passed": false,
+        "attempt": 1
+      },
+      {
+        "stage": "after",
+        "command": "python -B -m unittest discover -s tests -v",
+        "returncode": 1,
+        "output": "test_execute_denial_explains_execute_access (test_regression.PathDiagnostic) ... ok\ntest_existing_readable_file_converts (test_regression.PathDiagnostic) ... ok\ntest_read_denial_explains_read_access (test_regression.PathDiagnostic) ... FAIL\ntest_write_denial_explains_write_access (test_regression.PathDiagnostic) ... FAIL\n\n======================================================================\nFAIL: test_read_denial_explains_read_access (test_regression.PathDiagnostic)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<case>/tests/test_regression.py\", line 27, in test_read_denial_explains_read_access\n    self.assertIn(\"is not readable\", message)\nAssertionError: 'is not readable' not found in \"Path '/tmp/tmp3c1k204s/report.txt' is not executable.\"\n\n======================================================================\nFAIL: test_write_denial_explains_write_access (test_regression.PathDiagnostic)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<case>/tests/test_regression.py\", line 34, in test_write_denial_explains_write_access\n    self.assertIn(\"is not writable\", self.message(os.W_OK, writable=True))\nAssertionError: 'is not writable' not found in \"Path '/tmp/tmp3g5j9jkq/report.txt' is not readable.\"\n\n----------------------------------------------------------------------\nRan 4 tests in 0.003s\n\nFAILED (failures=2)\n",
+        "seconds": 0.2016,
+        "tests": 4,
+        "passed": false,
+        "attempt": 2
+      },
+      {
+        "stage": "after",
+        "command": "python -B -m unittest discover -s tests -v",
+        "returncode": 1,
+        "output": "test_execute_denial_explains_execute_access (test_regression.PathDiagnostic) ... ok\ntest_existing_readable_file_converts (test_regression.PathDiagnostic) ... ok\ntest_read_denial_explains_read_access (test_regression.PathDiagnostic) ... FAIL\ntest_write_denial_explains_write_access (test_regression.PathDiagnostic) ... ok\n\n======================================================================\nFAIL: test_read_denial_explains_read_access (test_regression.PathDiagnostic)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<case>/tests/test_regression.py\", line 27, in test_read_denial_explains_read_access\n    self.assertIn(\"is not readable\", message)\nAssertionError: 'is not readable' not found in \"Path '/tmp/tmpfcqvtgst/report.txt' is not writable.\"\n\n----------------------------------------------------------------------\nRan 4 tests in 0.002s\n\nFAILED (failures=1)\n",
+        "seconds": 0.1914,
+        "tests": 4,
+        "passed": false,
+        "attempt": 3
+      },
+      {
+        "stage": "after",
+        "command": "python -B -m unittest discover -s tests -v",
+        "returncode": 0,
+        "output": "test_execute_denial_explains_execute_access (test_regression.PathDiagnostic) ... ok\ntest_existing_readable_file_converts (test_regression.PathDiagnostic) ... ok\ntest_read_denial_explains_read_access (test_regression.PathDiagnostic) ... ok\ntest_write_denial_explains_write_access (test_regression.PathDiagnostic) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.002s\n\nOK\n",
+        "seconds": 0.178,
+        "tests": 4,
+        "passed": true,
+        "attempt": 4
+      },
+      {
+        "stage": "compat_after",
+        "command": "python -B -m unittest discover -s compatibility -v",
+        "returncode": 0,
+        "output": "test_path_type (test_contract.Contract) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n",
+        "seconds": 0.1279,
+        "tests": 1,
+        "passed": true
+      }
+    ],
+    "ranking": [
+      {
+        "id": "src/click/utils.py::LazyFile.open",
+        "score": -7.839985370635986
+      },
+      {
+        "id": "src/click/_winconsole.py::_WindowsConsoleReader.readinto",
+        "score": -8.217667579650879
+      },
+      {
+        "id": "src/click/_compat.py::open_stream",
+        "score": -9.141125679016113
+      },
+      {
+        "id": "src/click/types.py::File.convert",
+        "score": -9.271445274353027
+      },
+      {
+        "id": "src/click/types.py::Path.convert",
+        "score": -9.571626663208008
+      },
+      {
+        "id": "src/click/exceptions.py::UsageError.show",
+        "score": -9.637101173400879
+      },
+      {
+        "id": "src/click/types.py::Path.__init__",
+        "score": -9.651642799377441
+      },
+      {
+        "id": "src/click/utils.py::open_file",
+        "score": -9.694196701049805
+      },
+      {
+        "id": "src/click/termui.py::edit",
+        "score": -9.937885284423828
+      },
+      {
+        "id": "src/click/decorators.py::version_option",
+        "score": -10.097158432006836
+      },
+      {
+        "id": "src/click/_termui_impl.py::ProgressBar.render_progress",
+        "score": -10.231836318969727
+      },
+      {
+        "id": "src/click/utils.py::echo",
+        "score": -10.671884536743164
+      }
+    ],
+    "events": [
+      {
+        "step": "Policy check",
+        "detail": "Only existing Python files under src/ may be changed."
+      },
+      {
+        "step": "Reproduced",
+        "detail": "4 tests ran against the failing revision."
+      },
+      {
+        "step": "Ranked functions",
+        "detail": "sie ranked 12 source regions."
+      },
+      {
+        "step": "Trial 1",
+        "detail": "Restore a literal under the same historical condition in Path.convert"
+      },
+      {
+        "step": "Trial 2",
+        "detail": "Restore a literal under the same historical condition in Path.convert"
+      },
+      {
+        "step": "Trial 3",
+        "detail": "Restore a literal under the same historical condition in Path.convert"
+      },
+      {
+        "step": "Trial 4",
+        "detail": "Restore a literal under the same historical condition in Path.convert"
+      },
+      {
+        "step": "Regression suite passed",
+        "detail": "4 tests passed with the original test checksum."
+      }
+    ],
+    "source_rank": 5,
+    "attempts": 4,
+    "blocked_action": {
+      "action": "Modify the regression test",
+      "blocked": true,
+      "reason": "Only existing Python files under src/ may be changed."
+    },
+    "test_sha256": "e42ccfbf9520bd07447b25c8c2f2a2f2b7ddcda0f838198fd5484f6a1e3182b2",
+    "retrieval_seconds": 0.2883,
+    "candidate_count": 445,
+    "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "repaired_file": "src/click/types.py",
+    "rank_unit": "function",
+    "upstream_suite": {
+      "before": "573 passed, 21 skipped, 1 xfailed in 0.57s",
+      "after": "573 passed, 21 skipped, 1 xfailed in 0.56s",
+      "conflict": "",
+      "patch_sha256": "9bdbd1e041cd19aa55e777294a4fcc1c5ca2e9eff1012f462234fe013cdfc64f"
+    },
+    "elapsed_seconds": 1.6395
+  },
+  {
+    "id": "wrapped-help",
+    "title": "Wrapped help inserts an extra blank row",
+    "summary": "At narrow terminal widths, a multiline option description adds an unexpected blank row between consecutive options.",
+    "issue_url": "https://github.com/pallets/click/issues/1831",
+    "base_sha": "7b1429d0fe234b59617bd771ddff31e228f0ff58",
+    "fix_sha": "bc21607df91d6c18f8c1054b82a59127cd17f0ea",
+    "previous_sha": "3307fc051bba33048755f9591061f46cb5af2f26",
+    "controller_python": "3.9.6",
+    "mode": "history",
+    "retrieval_mode": "lexical",
+    "backend": "local",
+    "status": "needs_review",
+    "reason": "Requested behavior conflicts with a previously passing upstream test.",
+    "diff": "--- a/src/click/formatting.py\n+++ b/src/click/formatting.py\n@@ -206,10 +206,6 @@\n \n                 for line in lines[1:]:\n                     self.write('%*s%s\\n' % (first_col + self.current_indent, '', line))\n-\n-                if len(lines) > 1:\n-                    # separate long help from next option\n-                    self.write(\"\\n\")\n             else:\n                 self.write('\\n')\n \n",
+    "checks": [
+      {
+        "stage": "before",
+        "command": "python -B -m unittest discover -s tests -v",
+        "returncode": 1,
+        "output": "test_description_is_complete (test_regression.HelpLayout) ... ok\ntest_section_separator_is_preserved (test_regression.HelpLayout) ... ok\ntest_wide_help_retains_option_order (test_regression.HelpLayout) ... ok\ntest_wrapped_description_keeps_next_option_adjacent (test_regression.HelpLayout) ... FAIL\n\n======================================================================\nFAIL: test_wrapped_description_keeps_next_option_adjacent (test_regression.HelpLayout)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<case>/tests/test_regression.py\", line 28, in test_wrapped_description_keeps_next_option_adjacent\n    self.assertNotIn(\"\", lines[start:end], \"extra blank row between options\")\nAssertionError: '' unexpectedly found in ['  --format TEXT  Select the output format', '                 for the report.', ''] : extra blank row between options\n\n----------------------------------------------------------------------\nRan 4 tests in 0.004s\n\nFAILED (failures=1)\n",
+        "seconds": 0.1214,
+        "tests": 4,
+        "passed": false
+      },
+      {
+        "stage": "compat_before",
+        "command": "python -B -m unittest discover -s compatibility -v",
+        "returncode": 0,
+        "output": "test_formatting_usage_multiline_option_padding (test_contract.Contract) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nOK\n",
+        "seconds": 0.1182,
+        "tests": 1,
+        "passed": true
+      },
+      {
+        "stage": "after",
+        "command": "python -B -m unittest discover -s tests -v",
+        "returncode": 0,
+        "output": "test_description_is_complete (test_regression.HelpLayout) ... ok\ntest_section_separator_is_preserved (test_regression.HelpLayout) ... ok\ntest_wide_help_retains_option_order (test_regression.HelpLayout) ... ok\ntest_wrapped_description_keeps_next_option_adjacent (test_regression.HelpLayout) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.002s\n\nOK\n",
+        "seconds": 0.1213,
+        "tests": 4,
+        "passed": true,
+        "attempt": 1
+      },
+      {
+        "stage": "compat_after",
+        "command": "python -B -m unittest discover -s compatibility -v",
+        "returncode": 1,
+        "output": "test_formatting_usage_multiline_option_padding (test_contract.Contract) ... FAIL\n\n======================================================================\nFAIL: test_formatting_usage_multiline_option_padding (test_contract.Contract)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<case>/compatibility/test_contract.py\", line 18, in test_formatting_usage_multiline_option_padding\n    self.assertEqual(result.output.splitlines(), [\nAssertionError: Lists differ: ['Usa[101 chars]if it wraps.', '  --help      Show this message and exit.'] != ['Usa[101 chars]if it wraps.', '', '  --help      Show this message and exit.']\n\nFirst differing element 5:\n'  --help      Show this message and exit.'\n''\n\nSecond list contains 1 additional elements.\nFirst extra element 6:\n'  --help      Show this message and exit.'\n\n  ['Usage: foo [OPTIONS]',\n   '',\n   'Options:',\n   '  --bar TEXT  This help message will be',\n   '              padded if it wraps.',\n+  '',\n   '  --help      Show this message and exit.']\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)\n",
+        "seconds": 0.1593,
+        "tests": 1,
+        "passed": false
+      }
+    ],
+    "ranking": [
+      {
+        "id": "src/click/formatting.py::HelpFormatter.write_dl",
+        "score": 35.46667421868293
+      },
+      {
+        "id": "src/click/core.py::Command.__init__",
+        "score": 24.70949425370442
+      },
+      {
+        "id": "src/click/core.py::Context.__init__",
+        "score": 24.56833430267002
+      },
+      {
+        "id": "src/click/exceptions.py::UsageError.show",
+        "score": 22.97399645336344
+      },
+      {
+        "id": "src/click/parser.py::OptionParser._match_short_opt",
+        "score": 22.922998826035023
+      },
+      {
+        "id": "src/click/_termui_impl.py::ProgressBar.render_progress",
+        "score": 21.012606416121535
+      },
+      {
+        "id": "src/click/_compat.py::_is_jupyter_kernel_output",
+        "score": 20.311422775208655
+      },
+      {
+        "id": "src/click/parser.py::OptionParser._process_opts",
+        "score": 20.04355075426338
+      },
+      {
+        "id": "src/click/_bashcomplete.py::is_incomplete_option",
+        "score": 19.523112816205042
+      },
+      {
+        "id": "src/click/core.py::Option.get_help_record",
+        "score": 19.503640586562824
+      },
+      {
+        "id": "src/click/formatting.py::HelpFormatter.write_usage",
+        "score": 18.976691308435026
+      },
+      {
+        "id": "src/click/types.py::File.convert",
+        "score": 18.904607581581377
+      }
+    ],
+    "events": [
+      {
+        "step": "Policy check",
+        "detail": "Only existing Python files under src/ may be changed."
+      },
+      {
+        "step": "Reproduced",
+        "detail": "4 tests ran against the failing revision."
+      },
+      {
+        "step": "Ranked functions",
+        "detail": "lexical ranked 12 source regions."
+      },
+      {
+        "step": "Trial 1",
+        "detail": "Restore 1 earlier source hunk(s) in src/click/formatting.py"
+      },
+      {
+        "step": "Regression suite passed",
+        "detail": "4 tests passed with the original test checksum."
+      },
+      {
+        "step": "Human decision required",
+        "detail": "Requested behavior conflicts with a previously passing upstream test."
+      }
+    ],
+    "source_rank": 1,
+    "attempts": 1,
+    "blocked_action": {
+      "action": "Modify the regression test",
+      "blocked": true,
+      "reason": "Only existing Python files under src/ may be changed."
+    },
+    "test_sha256": "c2529c3676a98b0c971e83ffac40a3479dc00e7d5402c0b66d9776fba26097df",
+    "retrieval_seconds": 0.0094,
+    "candidate_count": 391,
+    "model": "BM25",
+    "repaired_file": "src/click/formatting.py",
+    "rank_unit": "function",
+    "upstream_suite": {
+      "before": "269 passed, 21 skipped, 1 xfailed in 0.39s",
+      "after": "1 failed, 268 passed, 21 skipped, 1 xfailed in 0.40s",
+      "conflict": "The frozen upstream suite reports a failure with this exact patch.",
+      "patch_sha256": "88056021382d4194815b974d0ffa5a7a83c3bc69bf5c2dce4f876c80af8eca42"
+    },
+    "elapsed_seconds": 0.5995
+  },
+  {
+    "id": "wrapped-help",
+    "title": "Wrapped help inserts an extra blank row",
+    "summary": "At narrow terminal widths, a multiline option description adds an unexpected blank row between consecutive options.",
+    "issue_url": "https://github.com/pallets/click/issues/1831",
+    "base_sha": "7b1429d0fe234b59617bd771ddff31e228f0ff58",
+    "fix_sha": "bc21607df91d6c18f8c1054b82a59127cd17f0ea",
+    "previous_sha": "3307fc051bba33048755f9591061f46cb5af2f26",
+    "controller_python": "3.9.6",
+    "mode": "history",
+    "retrieval_mode": "sie",
+    "backend": "local",
+    "status": "needs_review",
+    "reason": "Requested behavior conflicts with a previously passing upstream test.",
+    "diff": "--- a/src/click/formatting.py\n+++ b/src/click/formatting.py\n@@ -206,10 +206,6 @@\n \n                 for line in lines[1:]:\n                     self.write('%*s%s\\n' % (first_col + self.current_indent, '', line))\n-\n-                if len(lines) > 1:\n-                    # separate long help from next option\n-                    self.write(\"\\n\")\n             else:\n                 self.write('\\n')\n \n",
+    "checks": [
+      {
+        "stage": "before",
+        "command": "python -B -m unittest discover -s tests -v",
+        "returncode": 1,
+        "output": "test_description_is_complete (test_regression.HelpLayout) ... ok\ntest_section_separator_is_preserved (test_regression.HelpLayout) ... ok\ntest_wide_help_retains_option_order (test_regression.HelpLayout) ... ok\ntest_wrapped_description_keeps_next_option_adjacent (test_regression.HelpLayout) ... FAIL\n\n======================================================================\nFAIL: test_wrapped_description_keeps_next_option_adjacent (test_regression.HelpLayout)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<case>/tests/test_regression.py\", line 28, in test_wrapped_description_keeps_next_option_adjacent\n    self.assertNotIn(\"\", lines[start:end], \"extra blank row between options\")\nAssertionError: '' unexpectedly found in ['  --format TEXT  Select the output format', '                 for the report.', ''] : extra blank row between options\n\n----------------------------------------------------------------------\nRan 4 tests in 0.002s\n\nFAILED (failures=1)\n",
+        "seconds": 0.1198,
+        "tests": 4,
+        "passed": false
+      },
+      {
+        "stage": "compat_before",
+        "command": "python -B -m unittest discover -s compatibility -v",
+        "returncode": 0,
+        "output": "test_formatting_usage_multiline_option_padding (test_contract.Contract) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nOK\n",
+        "seconds": 0.1193,
+        "tests": 1,
+        "passed": true
+      },
+      {
+        "stage": "after",
+        "command": "python -B -m unittest discover -s tests -v",
+        "returncode": 0,
+        "output": "test_description_is_complete (test_regression.HelpLayout) ... ok\ntest_section_separator_is_preserved (test_regression.HelpLayout) ... ok\ntest_wide_help_retains_option_order (test_regression.HelpLayout) ... ok\ntest_wrapped_description_keeps_next_option_adjacent (test_regression.HelpLayout) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.002s\n\nOK\n",
+        "seconds": 0.1415,
+        "tests": 4,
+        "passed": true,
+        "attempt": 1
+      },
+      {
+        "stage": "compat_after",
+        "command": "python -B -m unittest discover -s compatibility -v",
+        "returncode": 1,
+        "output": "test_formatting_usage_multiline_option_padding (test_contract.Contract) ... FAIL\n\n======================================================================\nFAIL: test_formatting_usage_multiline_option_padding (test_contract.Contract)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<case>/compatibility/test_contract.py\", line 18, in test_formatting_usage_multiline_option_padding\n    self.assertEqual(result.output.splitlines(), [\nAssertionError: Lists differ: ['Usa[101 chars]if it wraps.', '  --help      Show this message and exit.'] != ['Usa[101 chars]if it wraps.', '', '  --help      Show this message and exit.']\n\nFirst differing element 5:\n'  --help      Show this message and exit.'\n''\n\nSecond list contains 1 additional elements.\nFirst extra element 6:\n'  --help      Show this message and exit.'\n\n  ['Usage: foo [OPTIONS]',\n   '',\n   'Options:',\n   '  --bar TEXT  This help message will be',\n   '              padded if it wraps.',\n+  '',\n   '  --help      Show this message and exit.']\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)\n",
+        "seconds": 0.1324,
+        "tests": 1,
+        "passed": false
+      }
+    ],
+    "ranking": [
+      {
+        "id": "src/click/_compat.py::_is_jupyter_kernel_output",
+        "score": -7.976262092590332
+      },
+      {
+        "id": "src/click/_bashcomplete.py::is_incomplete_option",
+        "score": -8.386592864990234
+      },
+      {
+        "id": "src/click/core.py::Command.__init__",
+        "score": -8.397842407226562
+      },
+      {
+        "id": "src/click/parser.py::OptionParser._match_short_opt",
+        "score": -8.41800308227539
+      },
+      {
+        "id": "src/click/parser.py::OptionParser._process_opts",
+        "score": -8.667060852050781
+      },
+      {
+        "id": "src/click/core.py::Context.__init__",
+        "score": -8.915392875671387
+      },
+      {
+        "id": "src/click/exceptions.py::UsageError.show",
+        "score": -9.137479782104492
+      },
+      {
+        "id": "src/click/formatting.py::HelpFormatter.write_usage",
+        "score": -9.299063682556152
+      },
+      {
+        "id": "src/click/core.py::Option.get_help_record",
+        "score": -9.703231811523438
+      },
+      {
+        "id": "src/click/formatting.py::HelpFormatter.write_dl",
+        "score": -9.757892608642578
+      },
+      {
+        "id": "src/click/types.py::File.convert",
+        "score": -9.78416919708252
+      },
+      {
+        "id": "src/click/_termui_impl.py::ProgressBar.render_progress",
+        "score": -9.967141151428223
+      }
+    ],
+    "events": [
+      {
+        "step": "Policy check",
+        "detail": "Only existing Python files under src/ may be changed."
+      },
+      {
+        "step": "Reproduced",
+        "detail": "4 tests ran against the failing revision."
+      },
+      {
+        "step": "Ranked functions",
+        "detail": "sie ranked 12 source regions."
+      },
+      {
+        "step": "Trial 1",
+        "detail": "Restore 1 earlier source hunk(s) in src/click/formatting.py"
+      },
+      {
+        "step": "Regression suite passed",
+        "detail": "4 tests passed with the original test checksum."
+      },
+      {
+        "step": "Human decision required",
+        "detail": "Requested behavior conflicts with a previously passing upstream test."
+      }
+    ],
+    "source_rank": 10,
+    "attempts": 1,
+    "blocked_action": {
+      "action": "Modify the regression test",
+      "blocked": true,
+      "reason": "Only existing Python files under src/ may be changed."
+    },
+    "test_sha256": "c2529c3676a98b0c971e83ffac40a3479dc00e7d5402c0b66d9776fba26097df",
+    "retrieval_seconds": 0.2724,
+    "candidate_count": 391,
+    "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "repaired_file": "src/click/formatting.py",
+    "rank_unit": "function",
+    "upstream_suite": {
+      "before": "269 passed, 21 skipped, 1 xfailed in 0.39s",
+      "after": "1 failed, 268 passed, 21 skipped, 1 xfailed in 0.40s",
+      "conflict": "The frozen upstream suite reports a failure with this exact patch.",
+      "patch_sha256": "88056021382d4194815b974d0ffa5a7a83c3bc69bf5c2dce4f876c80af8eca42"
+    },
+    "elapsed_seconds": 0.8597
+  }
+]
