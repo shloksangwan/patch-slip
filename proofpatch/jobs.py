@@ -13,6 +13,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .intake import sie_model
 from .decisions import adjudicate, patch_hash
 from .engine import ROOT, copy_case, edit_target
 from .retrieval import HTTP_TIMEOUT, HTTP_TRACE
@@ -207,14 +208,14 @@ class Jobs:
                     token=HTTP_TRACE.set(lambda payload: observe("SIE message moderation","Reviewer message moderation response.",payload))
                     try:
                         guards[language]=guard_message(message,language=language)
-                        if not guards[language]["allow"] and os.getenv("SIE_GUARD_MODEL") and "unrecognized verdict" in guards[language]["reason"]:
+                        if not guards[language]["allow"] and sie_model("SIE_GUARD_MODEL") and "unrecognized verdict" in guards[language]["reason"]:
                             revised = {"en":"Review the attached test results before making a decision.",
                                        "hi":"निर्णय लेने से पहले परीक्षण के परिणाम देखें।"}[language]
                             corrected=guard_message(revised,language=language)
                             guards[language]={**corrected,"original_draft":message,"revised":True}
                     finally:
                         HTTP_TRACE.reset(token)
-                guard={**guards["en"],"translations":guards,"model":os.getenv("SIE_GUARD_MODEL")}
+                guard={**guards["en"],"translations":guards,"model":sie_model("SIE_GUARD_MODEL")}
                 record["guard"]=guard
                 observe("Message guard",guard.get("reason") or guard.get("status",""),{"guard":guard,"seconds":round(time.perf_counter()-guard_start,4)})
                 with self.changed:

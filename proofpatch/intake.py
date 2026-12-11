@@ -46,6 +46,16 @@ TEST = re.compile(r"^(?:FAIL|ERROR):\s+([^\s(]+)|^FAILED\s+(?!\()([^\s]+)")
 EXCEPTION = re.compile(r"^\s*(?:E\s+)?([\w.]*(?:Error|Exception|Failure)|KeyboardInterrupt|SystemExit)(?::\s*(.*))?$")
 FRAME = re.compile(r'^\s*File "([^"]+)", line ([0-9]+), in ([^\s]+)')
 ANSI = re.compile(r"\x1b\[[0-9;]*[a-zA-Z]")
+# Verified live on SIE Serverless (December 2026). Used only when an SIE key is set and
+# the variable is absent; set the variable to "" to turn the capability off.
+DEFAULT_MODELS = {"SIE_INTAKE_MODEL": "Qwen/Qwen3.5-4B", "SIE_GUARD_MODEL": "Qwen/Qwen3Guard-Gen-4B"}
+
+
+def sie_model(name: str) -> str:
+    value = os.environ.get(name)
+    if value is not None:
+        return value
+    return DEFAULT_MODELS.get(name, "") if os.getenv("SIE_API_KEY") else ""
 
 
 def _result(mode: str) -> Incident:
@@ -54,7 +64,7 @@ def _result(mode: str) -> Incident:
 
 
 def _select_lines(lines: list[str]) -> set[int]:
-    model = os.getenv("SIE_INTAKE_MODEL")
+    model = sie_model("SIE_INTAKE_MODEL")
     if not model:
         raise SIEError("Configure SIE_INTAKE_MODEL before requesting assisted extraction.")
     numbered = "\n".join(f"{i+1} {line}" for i, line in enumerate(lines))
@@ -140,7 +150,7 @@ def guard_message(message: str, *, language: str = "en") -> GuardResult:
     """Return releasable text only on an explicit, well-formed safe model verdict."""
     def hold(reason: str) -> GuardResult:
         return {"allow": False, "status": "held", "reason": reason, "text": None}
-    model = os.getenv("SIE_GUARD_MODEL")
+    model = sie_model("SIE_GUARD_MODEL")
     if not model:
         return hold("Configure SIE_GUARD_MODEL to release generated messages.")
     if not isinstance(message, str) or not message.strip() or len(message) > 6000:

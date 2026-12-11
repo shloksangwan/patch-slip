@@ -14,6 +14,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 
 from pydantic import ValidationError
+from .intake import sie_model
 from .schemas import RunRequest, Review, Incident, IntakeRequest, Control
 from .decisions import adjudicate, patch_hash
 from .engine import ROOT
@@ -162,7 +163,7 @@ class Handler(BaseHTTPRequestHandler):
                     if record["test"] and names.intersection(re.findall(r'\btest_[a-zA-Z0-9_]+\b',record["test"])):
                         matches.append(case["id"])
                 record.update(matched_case_id=matches[0] if len(matches)==1 and record["status"]=="ready" else None,mode=mode)
-                record.update(threshold=float(os.getenv("PROOFPATCH_MIN_CONFIDENCE",".75")),model=os.getenv("SIE_INTAKE_MODEL") if mode=="sie" else None)
+                record.update(threshold=float(os.getenv("PROOFPATCH_MIN_CONFIDENCE",".75")),model=sie_model("SIE_INTAKE_MODEL") if mode=="sie" else None)
                 record.update(trace=traces,seconds=round(time.perf_counter()-started,4))
                 return self.send_json(record)
             found=re.fullmatch(r"/api/runs/([a-f0-9]{24})/(control|reviews)",path)
