@@ -18,7 +18,8 @@ jobs:
           python -B -m proofpatch --ranker lexical --out runs/ci
           rc=$?
           set -e
-          test "$rc" -eq 2
+          # History rules abstain on the two cases with no earlier fix, so the run exits 1.
+          test "$rc" -eq 1
           python - <<'PY'
           import json
           from pathlib import Path
@@ -27,5 +28,7 @@ jobs:
               'boolean-option': 'verified',
               'path-diagnostic': 'verified',
               'wrapped-help': 'needs_review',
+              'empty-default': 'abstained',
+              'completion-name': 'abstained',
           }
           PY
