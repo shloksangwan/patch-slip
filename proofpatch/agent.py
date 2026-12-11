@@ -68,7 +68,7 @@ def configured() -> bool:
     return bool(os.getenv("LLM_API_KEY"))
 
 
-def call_llm(messages: list, models: list) -> dict:
+def call_llm(messages: list, models: list, tools: list | None = None) -> dict:
     """Ask the first available model. A model that keeps failing is moved to the back of `models`."""
     key = os.getenv("LLM_API_KEY")
     if not key:
@@ -81,7 +81,7 @@ def call_llm(messages: list, models: list) -> dict:
         model = models[0]
         body = json.dumps({"model": model, "temperature": 0, "max_tokens": 4096,
                            "messages": [{"role": "system", "content": SYSTEM}, *messages],
-                           "tools": [{"type": "function", "function": t} for t in TOOLS]}).encode()
+                           "tools": [{"type": "function", "function": t} for t in (tools or TOOLS)]}).encode()
         request = Request(base + "/chat/completions", data=body, headers={
             "content-type": "application/json", "authorization": f"Bearer {key}"})
         for attempt in range(2):
@@ -127,6 +127,19 @@ def repair(tree: Path, failure: str, issue: str, candidates: dict, spans: dict, 
     usage = {"input_tokens": 0, "output_tokens": 0, "turns": 0, "tool_calls": 0, "model": model}
     attempts = 0
     outcome = {"status": "abstained", "reason": "The agent stopped without a verified patch.", "usage": usage}
+    # Fixed-context mode: the agent sees only the top-k regions the ranker returns for the
+    # failure log, with no search or history. Ranking quality alone decides what it can fix.
+    top_k = int(os.getenv("PROOFPATCH_AGENT_TOPK", "0") or 0)
+    window = []  # (rel, start, end) regions the agent may read and edit in fixed mode
+    if top_k:
+        fixed = rank(failure[-3500:], candidates, mode=ranker)[:top_k]
+        window = [spans[r["id"]] for r in fixed]
+        usage["context"] = {"mode": f"top{top_k}", "ids": [r["id"] for r in fixed]}
+        event("Fixed context", f"{ranker} chose {top_k} regions; the agent cannot search beyond them.",
+              ids=[r["id"] for r in fixed])
+
+    def inside(rel, start, end, slack=15):
+        return any(rel == w[0] and start >= w[1] - slack and end <= w[2] + slack for w in window)
 
     def where(unit_id):
         rel, start, end = spans[unit_id]
@@ -147,6 +160,8 @@ def repair(tree: Path, failure: str, issue: str, candidates: dict, spans: dict, 
 
     def run_tool(name, args):
         nonlocal attempts
+        if window and name in ("search_code", "history_diff"):
+            raise engine.Refused("Fixed context: search and history are disabled.")
         if name == "search_code":
             hits = search(str(args.get("query", ""))[:2000])
             event("Agent search", f'{ranker} search: {args.get("query", "")[:120]}', results=[{k: h[k] for k in ("id", "file", "lines")} for h in hits])
@@ -159,6 +174,8 @@ def repair(tree: Path, failure: str, issue: str, candidates: dict, spans: dict, 
                 rel = str(args.get("path", ""))
                 start, end = int(args.get("start", 1)), int(args.get("end", READ_LIMIT))
             target = engine.edit_target(tree, rel)  # same path policy as edits: src/*.py only
+            if window and not inside(rel, int(start), max(int(end), int(start))):
+                raise engine.Refused("Fixed context: only the ranked regions may be read.")
             event("Agent read", f"Read {rel}:{start}-{end}")
             return _lines(target, int(start), int(end))
         if name == "history_diff":
@@ -175,7 +192,13 @@ def repair(tree: Path, failure: str, issue: str, candidates: dict, spans: dict, 
         if name == "propose_patch":
             if attempts >= budget:
                 return "Trial budget exhausted. Call give_up."
-            allowed = {path for path, _, _ in spans.values()}
+            allowed = {w[0] for w in window} if window else {path for path, _, _ in spans.values()}
+            if window:
+                text = engine.edit_target(tree, str(args.get("path", ""))).read_text()
+                at = text.find(str(args.get("old", "")))
+                line = text.count("\n", 0, at) + 1 if at >= 0 else 0
+                if at < 0 or not inside(args["path"], line, line + str(args["old"]).count("\n")):
+                    raise engine.Refused("Fixed context: edits must fall inside the ranked regions.")
             rel, new, label = engine.make_edit(tree, {k: args[k] for k in ("path", "old", "new", "reason")}, allowed)
             attempts += 1
             check, accepted = trial(rel, new, "Agent: " + label)
@@ -188,13 +211,23 @@ def repair(tree: Path, failure: str, issue: str, candidates: dict, spans: dict, 
             return "Stopped."
         return "Unknown tool."
 
-    first = (f"Issue report:\n{issue}\n\nFailing frozen test output:\n{failure[-6000:]}\n\n"
-             f"Initial {ranker} ranking of likely source regions:\n{json.dumps(search(failure[-3500:]))}\n\n"
-             f"Earlier snapshot available for history_diff: {'yes' if history else 'no'}.")
+    if window:
+        shown = []
+        for rel, start, end in window:
+            shown.append(f"### {rel} lines {start}-{end}\n" + _lines(engine.edit_target(tree, rel), start, end))
+        first = (f"Issue report:\n{issue}\n\nFailing frozen test output:\n{failure[-6000:]}\n\n"
+                 f"You may only read and edit these source regions (chosen by retrieval):\n\n" + "\n\n".join(shown) +
+                 "\n\nIf the defect is not in these regions, call give_up.")
+        tools = [t for t in TOOLS if t["name"] in ("read_source", "propose_patch", "give_up")]
+    else:
+        first = (f"Issue report:\n{issue}\n\nFailing frozen test output:\n{failure[-6000:]}\n\n"
+                 f"Initial {ranker} ranking of likely source regions:\n{json.dumps(search(failure[-3500:]))}\n\n"
+                 f"Earlier snapshot available for history_diff: {'yes' if history else 'no'}.")
+        tools = TOOLS
     messages = [{"role": "user", "content": first}]
     event("Agent start", f"{model} is planning the repair.", model=model)
     for _ in range(MAX_TURNS):
-        reply = call_llm(messages, models)
+        reply = call_llm(messages, models, tools)
         if reply.get("_model", model) != usage["model"]:
             usage["model"] = reply.get("_model", model)
             event("Model fallback", f'Using {usage["model"]} because the preferred model was unavailable.')

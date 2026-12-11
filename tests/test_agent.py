@@ -20,11 +20,11 @@ def reply(*calls):
 
 
 class AgentLoop(unittest.TestCase):
-    def run_script(self, script):
+    def run_script(self, script, env=None, case="empty-default"):
         replies = iter(script)
-        with mock.patch.dict(os.environ, {"PROOFPATCH_CONTAINER": "1", "LLM_API_KEY": "test"}), \
-                mock.patch.object(agent, "call_llm", lambda messages, model: next(replies)):
-            return run(ROOT / "cases" / "empty-default", "lexical", "agent")
+        with mock.patch.dict(os.environ, {"PROOFPATCH_CONTAINER": "1", "LLM_API_KEY": "test", **(env or {})}), \
+                mock.patch.object(agent, "call_llm", lambda messages, model, tools=None: next(replies)):
+            return run(ROOT / "cases" / case, "lexical", "agent")
 
     def test_failed_patch_is_rolled_back_then_fix_verified(self):
         result = self.run_script([
@@ -48,6 +48,29 @@ class AgentLoop(unittest.TestCase):
         self.assertEqual(result["status"], "abstained")
         self.assertEqual(result["attempts"], 0)
         self.assertTrue(any(e["step"] == "Agent blocked" for e in result["events"]))
+
+    def test_fixed_context_refuses_code_the_ranker_missed(self):
+        # BM25 ranks Option.get_help_record 7th for this failure, so top-3 never includes it.
+        result = self.run_script([
+            reply(("search_code", {"query": "default"})),
+            reply(("propose_patch", {"path": "src/click/core.py", "old": OLD, "new": FIX, "reason": "fix"})),
+            reply(("give_up", {"reason": "defect not in the regions shown"})),
+        ], env={"PROOFPATCH_AGENT_TOPK": "3"})
+        self.assertEqual(result["status"], "abstained")
+        self.assertEqual(result["attempts"], 0)
+        self.assertEqual(result["agent"]["context"]["mode"], "top3")
+        self.assertNotIn("src/click/core.py::Option.get_help_record", result["agent"]["context"]["ids"])
+        blocked = [e["detail"] for e in result["events"] if e["step"] == "Agent blocked"]
+        self.assertEqual(len(blocked), 2)
+
+    def test_fixed_context_allows_edits_in_ranked_region(self):
+        target = "src/click/core.py::Option.get_help_record"
+        fake = [{"id": target, "score": 1.0}]
+        with mock.patch.object(agent, "rank", lambda q, c, mode: fake):
+            result = self.run_script([
+                reply(("propose_patch", {"path": "src/click/core.py", "old": OLD, "new": FIX, "reason": "fix"})),
+            ], env={"PROOFPATCH_AGENT_TOPK": "1"})
+        self.assertEqual(result["status"], "verified", result["reason"])
 
     def test_requires_container_or_docker(self):
         with mock.patch.dict(os.environ, {"PROOFPATCH_CONTAINER": "0"}):
