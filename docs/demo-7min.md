@@ -24,7 +24,7 @@ Point at: failure log, **Decision: Hold for review**, **Upstream tests: 269 → 
 
 Metrics: "SIE's Qwen3 reranker ranks the code. It put the right function first 7 of 16 held-out questions, against 5 for keyword search."
 
-**Analyze a CI log** → **Use sample log** → mode SIE → **Analyze log**: "SIE's Qwen3.5 pulls the failing test, frame and exception out of a raw log, and cites the line for each. And SIE's Qwen3Guard checks every message before it leaves; it blocked an injected rm -rf."
+**Analyze a CI log** → Source format **PR check JSON** → **Use sample log** → mode SIE → **Analyze log** (the plain-log sample has three failures, so SIE correctly asks you to pick one): "SIE's Qwen3.5 pulls the failing test, frame and exception out of a raw log, and cites the line for each. And SIE's Qwen3Guard checks every message before it leaves; it blocked an injected rm -rf."
 
 ## 3:30 to 5:30 · Back to Break it (select the planted case)
 
