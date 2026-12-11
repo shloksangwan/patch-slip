@@ -9,6 +9,8 @@ Proof: The review record shows the tests and actions actually observed, includin
 
 [View the five-slide judge deck](demo/patch-slip.pdf) or [download the PowerPoint](demo/patch-slip.pptx).
 
+**Try it online:** [recorded evidence report](https://shloksangwan.github.io/patch-slip/) (static, always available).
+
 Watch the [one-minute narrated evidence walkthrough](demo/walkthrough.mp4), or follow the [live demo notes](DEMO.md).
 
 [Open the interactive evidence report](evidence/index.html) after downloading the project. It runs offline in a browser. Select a case, switch between SIE and the baseline, expand the test output, and download a diff. On GitHub, the same results are available in [JSON](evidence/evidence.json) and the [upstream test audit](evaluation/upstream.md).
