@@ -13,7 +13,7 @@ services:
         value: /var/lib/proofpatch
       - key: PROOFPATCH_CONTAINER
         value: "1"
-      - key: ANTHROPIC_API_KEY
+      - key: LLM_API_KEY
         sync: false
       - key: SIE_API_KEY
         sync: false

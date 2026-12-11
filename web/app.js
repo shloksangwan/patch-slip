@@ -532,7 +532,7 @@ async function loadJob(id){
     S.tab='trace';render();stream(id);
   }catch(err){notice(err.message,true);}
 }
-// The agent repairs with Claude; SIE ranks its code context when a key is set.
+// The agent repairs with an LLM; SIE ranks its code context when a key is set.
 const liveMode=()=>S.agent?'agent':S.sie?'sie':'lexical';
 async function start(caseId,mode,paused=false){
   if(S.busy||!terminal(S.job))return;S.busy=true;notice('');render();

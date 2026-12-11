@@ -1,4 +1,4 @@
-"""Tool-using repair agent. Claude plans and edits; the trusted runner owns every write and test.
+"""Tool-using repair agent. An LLM plans and edits; the trusted runner owns every write and test.
 
 The model never touches the filesystem directly. Each tool call is validated by the
 controller: searches go through the configured ranker (BM25 or SIE), reads are limited
@@ -18,8 +18,9 @@ from urllib.request import Request, urlopen
 from . import engine
 from .retrieval import rank
 
-API_URL = "https://api.anthropic.com/v1/messages"
-DEFAULT_MODEL = "claude-sonnet-5-5"
+# Any OpenAI-compatible chat endpoint with tool calling. Default: Google Gemini's free tier.
+DEFAULT_BASE = "https://generativelanguage.googleapis.com/v1beta/openai"
+DEFAULT_MODEL = "gemini-2.5-flash"
 MAX_TURNS = 14
 READ_LIMIT = 160  # lines per read_source call
 
@@ -38,23 +39,23 @@ SYSTEM = (
 TOOLS = [
     {"name": "search_code",
      "description": "Rank library functions and source regions against a natural-language or log query. Returns ids with file and line range.",
-     "input_schema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}},
+     "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}},
     {"name": "read_source",
      "description": f"Read lines of a file under src/ (max {READ_LIMIT} lines per call). Pass a search result id or a path with start/end lines.",
-     "input_schema": {"type": "object", "properties": {
+     "parameters": {"type": "object", "properties": {
          "id": {"type": "string"}, "path": {"type": "string"},
          "start": {"type": "integer"}, "end": {"type": "integer"}}}},
     {"name": "history_diff",
      "description": "Unified diff of one src/ file between the earlier snapshot and the current failing revision, if an earlier snapshot exists.",
-     "input_schema": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}},
+     "parameters": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}},
     {"name": "propose_patch",
      "description": "Replace exactly one unique occurrence of `old` with `new` in a src/ file, then run the frozen tests.",
-     "input_schema": {"type": "object", "properties": {
+     "parameters": {"type": "object", "properties": {
          "path": {"type": "string"}, "old": {"type": "string"}, "new": {"type": "string"},
          "reason": {"type": "string"}}, "required": ["path", "old", "new", "reason"]}},
     {"name": "give_up",
      "description": "Stop without a patch and explain what evidence is missing.",
-     "input_schema": {"type": "object", "properties": {"reason": {"type": "string"}}, "required": ["reason"]}},
+     "parameters": {"type": "object", "properties": {"reason": {"type": "string"}}, "required": ["reason"]}},
 ]
 
 
@@ -63,24 +64,28 @@ class AgentError(RuntimeError):
 
 
 def configured() -> bool:
-    return bool(os.getenv("ANTHROPIC_API_KEY"))
+    return bool(os.getenv("LLM_API_KEY"))
 
 
-def call_claude(messages: list, model: str) -> dict:
-    key = os.getenv("ANTHROPIC_API_KEY")
+def call_llm(messages: list, model: str) -> dict:
+    key = os.getenv("LLM_API_KEY")
     if not key:
-        raise AgentError("Set ANTHROPIC_API_KEY to run the model repair agent.")
-    body = json.dumps({"model": model, "max_tokens": 4096, "system": SYSTEM,
-                       "tools": TOOLS, "messages": messages}).encode()
-    request = Request(API_URL, data=body, headers={
-        "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01"})
+        raise AgentError("Set LLM_API_KEY to run the model repair agent.")
+    base = (os.getenv("LLM_BASE_URL") or DEFAULT_BASE).rstrip("/")
+    if not base.startswith("https://"):
+        raise AgentError("LLM_BASE_URL must use HTTPS.")
+    body = json.dumps({"model": model, "temperature": 0, "max_tokens": 4096,
+                       "messages": [{"role": "system", "content": SYSTEM}, *messages],
+                       "tools": [{"type": "function", "function": t} for t in TOOLS]}).encode()
+    request = Request(base + "/chat/completions", data=body, headers={
+        "content-type": "application/json", "authorization": f"Bearer {key}"})
     for attempt in range(3):
         try:
             with urlopen(request, timeout=120) as response:
                 return json.loads(response.read())
         except HTTPError as err:
             if err.code in (429, 500, 502, 503, 529) and attempt < 2:
-                time.sleep(2 * (attempt + 1))
+                time.sleep(15 if err.code == 429 else 2 * (attempt + 1))  # free tiers rate-limit per minute
                 continue
             raise AgentError(f"Model API returned HTTP {err.code}.") from None
         except (URLError, TimeoutError):
@@ -101,7 +106,7 @@ def _lines(path: Path, start: int, end: int) -> str:
 def repair(tree: Path, failure: str, issue: str, candidates: dict, spans: dict, ranker: str,
            trial, event, history: Path | None = None, budget: int = 6, model: str | None = None) -> dict:
     """Run the agent loop. `trial(rel, new, label)` applies, tests and returns (check, accepted)."""
-    model = model or os.getenv("PROOFPATCH_REPAIR_MODEL") or DEFAULT_MODEL
+    model = model or os.getenv("LLM_MODEL") or DEFAULT_MODEL
     usage = {"input_tokens": 0, "output_tokens": 0, "turns": 0, "tool_calls": 0, "model": model}
     attempts = 0
     outcome = {"status": "abstained", "reason": "The agent stopped without a verified patch.", "usage": usage}
@@ -163,31 +168,36 @@ def repair(tree: Path, failure: str, issue: str, candidates: dict, spans: dict, 
     messages = [{"role": "user", "content": first}]
     event("Agent start", f"{model} is planning the repair.", model=model)
     for _ in range(MAX_TURNS):
-        reply = call_claude(messages, model)
+        reply = call_llm(messages, model)
         usage["turns"] += 1
-        usage["input_tokens"] += reply.get("usage", {}).get("input_tokens", 0)
-        usage["output_tokens"] += reply.get("usage", {}).get("output_tokens", 0)
-        content = reply.get("content", [])
-        messages.append({"role": "assistant", "content": content})
-        for block in content:
-            if block.get("type") == "text" and block.get("text", "").strip():
-                event("Agent reasoning", block["text"].strip()[:600])
-        calls = [b for b in content if b.get("type") == "tool_use"]
+        usage["input_tokens"] += (reply.get("usage") or {}).get("prompt_tokens", 0)
+        usage["output_tokens"] += (reply.get("usage") or {}).get("completion_tokens", 0)
+        try:
+            message = reply["choices"][0]["message"]
+        except (KeyError, IndexError, TypeError):
+            raise AgentError("The model returned no message.") from None
+        calls = message.get("tool_calls") or []
+        messages.append({"role": "assistant", "content": message.get("content") or "",
+                         **({"tool_calls": calls} if calls else {})})
+        if (message.get("content") or "").strip():
+            event("Agent reasoning", message["content"].strip()[:600])
         if not calls:
             break
-        results = []
+        names = []
         for call in calls:
             usage["tool_calls"] += 1
+            name = call.get("function", {}).get("name", "")
+            names.append(name)
             try:
-                text = run_tool(call["name"], call.get("input") or {})
+                args = json.loads(call["function"].get("arguments") or "{}")
+                text = run_tool(name, args if isinstance(args, dict) else {})
             except engine.Refused as err:
-                event("Agent blocked", f'{call["name"]} refused: {err}', tool=call["name"])
+                event("Agent blocked", f"{name} refused: {err}", tool=name)
                 text = f"REFUSED by policy: {err}"
-            except (KeyError, ValueError, SyntaxError) as err:
+            except (KeyError, ValueError, SyntaxError, TypeError) as err:
                 text = f"Invalid request: {err}"
-            results.append({"type": "tool_result", "tool_use_id": call["id"], "content": text})
-        messages.append({"role": "user", "content": results})
-        if outcome["status"] == "patched" or any(c["name"] == "give_up" for c in calls):
+            messages.append({"role": "tool", "tool_call_id": call.get("id", ""), "content": text})
+        if outcome["status"] == "patched" or "give_up" in names:
             break
     outcome["attempts"] = attempts
     return outcome

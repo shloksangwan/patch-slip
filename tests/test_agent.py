@@ -1,4 +1,5 @@
 """The agent loop, driven by scripted model replies, through the real verifier."""
+import json
 import os
 import unittest
 from unittest import mock
@@ -12,15 +13,17 @@ FIX = '            elif default_value == "":\n                default_string = \
 
 
 def reply(*calls):
-    return {"content": [{"type": "tool_use", "id": f"t{i}", "name": n, "input": a} for i, (n, a) in enumerate(calls)],
-            "usage": {"input_tokens": 100, "output_tokens": 20}}
+    return {"choices": [{"message": {"content": "", "tool_calls": [
+                {"id": f"t{i}", "type": "function", "function": {"name": n, "arguments": json.dumps(a)}}
+                for i, (n, a) in enumerate(calls)]}}],
+            "usage": {"prompt_tokens": 100, "completion_tokens": 20}}
 
 
 class AgentLoop(unittest.TestCase):
     def run_script(self, script):
         replies = iter(script)
-        with mock.patch.dict(os.environ, {"PROOFPATCH_CONTAINER": "1", "ANTHROPIC_API_KEY": "test"}), \
-                mock.patch.object(agent, "call_claude", lambda messages, model: next(replies)):
+        with mock.patch.dict(os.environ, {"PROOFPATCH_CONTAINER": "1", "LLM_API_KEY": "test"}), \
+                mock.patch.object(agent, "call_llm", lambda messages, model: next(replies)):
             return run(ROOT / "cases" / "empty-default", "lexical", "agent")
 
     def test_failed_patch_is_rolled_back_then_fix_verified(self):
