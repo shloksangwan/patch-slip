@@ -9,7 +9,7 @@ Proof: The review record shows the tests and actions actually observed, includin
 
 [View the five-slide judge deck](demo/patch-slip.pdf) or [download the PowerPoint](demo/patch-slip.pptx).
 
-**Try it online:** [recorded evidence report](https://shloksangwan.github.io/patch-slip/) (static, always available).
+**Try it online:** [live Command Center](https://proofpatch-review.onrender.com) (click *Run judge demo*; free host, first load can take about a minute to wake) · [recorded evidence report](https://shloksangwan.github.io/patch-slip/) (static, always available).
 
 Watch the [one-minute narrated evidence walkthrough](demo/walkthrough.mp4), or follow the [live demo notes](DEMO.md).
 
