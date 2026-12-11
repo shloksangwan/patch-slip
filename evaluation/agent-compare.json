@@ -1,0 +1,160 @@
+{
+  "summary": {
+    "lexical": {
+      "runs": 5,
+      "reached_decision": 4,
+      "median_tokens": 9452,
+      "median_seconds": 65.4679,
+      "median_trials": 1
+    },
+    "sie": {
+      "runs": 5,
+      "reached_decision": 4,
+      "median_tokens": 50489,
+      "median_seconds": 71.8863,
+      "median_trials": 1
+    }
+  },
+  "runs": [
+    {
+      "case": "boolean-option",
+      "ranker": "lexical",
+      "repeat": 0,
+      "status": "verified",
+      "reason": "Agent: Ensure that is_bool_flag is only True if is_flag is also True, preventing a value-taking boolean option from being marked as a boolean flag/switch.",
+      "attempts": 1,
+      "turns": 9,
+      "tool_calls": 9,
+      "tokens": 37676,
+      "seconds": 65.4679,
+      "model": "gemini-3.5-flash-lite",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2511,7 +2511,7 @@\n             self.type = types.convert_type(None, flag_value)\n \n         self.is_flag: bool = is_flag\n-        self.is_bool_flag = isinstance(self.type, types.BoolParamType)\n+        self.is_bool_flag = self.is_flag and isinstance(self.type, types.BoolParamType)\n         self.flag_value: t.Any = flag_value\n \n         # Counting\n"
+    },
+    {
+      "case": "completion-name",
+      "ranker": "lexical",
+      "repeat": 0,
+      "status": "verified",
+      "reason": "Agent: Pass re.ASCII as flags keyword argument instead of count argument to re.sub",
+      "attempts": 1,
+      "turns": 4,
+      "tool_calls": 4,
+      "tokens": 8574,
+      "seconds": 53.7312,
+      "model": "gemini-3.5-flash-lite",
+      "diff": "--- a/src/click/shell_completion.py\n+++ b/src/click/shell_completion.py\n@@ -230,7 +230,7 @@\n         \"\"\"The name of the shell function defined by the completion\n         script.\n         \"\"\"\n-        safe_name = re.sub(r\"\\W*\", \"\", self.prog_name.replace(\"-\", \"_\"), re.ASCII)\n+        safe_name = re.sub(r\"\\W*\", \"\", self.prog_name.replace(\"-\", \"_\"), flags=re.ASCII)\n         return f\"_{safe_name}_completion\"\n \n     def source_vars(self) -> t.Dict[str, t.Any]:\n"
+    },
+    {
+      "case": "empty-default",
+      "ranker": "lexical",
+      "repeat": 0,
+      "status": "abstained",
+      "reason": "The agent stopped without a verified patch.",
+      "attempts": 0,
+      "turns": 14,
+      "tool_calls": 14,
+      "tokens": 116834,
+      "seconds": 299.3404,
+      "model": "gemini-3.5-flash-lite",
+      "diff": ""
+    },
+    {
+      "case": "path-diagnostic",
+      "ranker": "lexical",
+      "repeat": 0,
+      "status": "verified",
+      "reason": "Agent: Fix self.readable error message to report 'is not readable' instead of 'is not executable'.",
+      "attempts": 1,
+      "turns": 4,
+      "tool_calls": 4,
+      "tokens": 9216,
+      "seconds": 62.7608,
+      "model": "gemini-3.5-flash-lite",
+      "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -884,7 +884,7 @@\n \n             if self.readable and not os.access(rv, os.R_OK):\n                 self.fail(\n-                    _(\"{name} {filename!r} is not executable.\").format(\n+                    _(\"{name} {filename!r} is not readable.\").format(\n                         name=self.name.title(), filename=os.fsdecode(value)\n                     ),\n                     param,\n"
+    },
+    {
+      "case": "wrapped-help",
+      "ranker": "lexical",
+      "repeat": 0,
+      "status": "needs_review",
+      "reason": "Requested behavior conflicts with a previously passing upstream test.",
+      "attempts": 1,
+      "turns": 5,
+      "tool_calls": 5,
+      "tokens": 9452,
+      "seconds": 79.6349,
+      "model": "gemini-3.5-flash-lite",
+      "diff": "--- a/src/click/formatting.py\n+++ b/src/click/formatting.py\n@@ -207,9 +207,7 @@\n                 for line in lines[1:]:\n                     self.write('%*s%s\\n' % (first_col + self.current_indent, '', line))\n \n-                if len(lines) > 1:\n-                    # separate long help from next option\n-                    self.write(\"\\n\")\n+\n             else:\n                 self.write('\\n')\n \n"
+    },
+    {
+      "case": "boolean-option",
+      "ranker": "sie",
+      "repeat": 0,
+      "status": "verified",
+      "reason": "Agent: Only set is_bool_flag to True if is_flag is True.",
+      "attempts": 1,
+      "turns": 13,
+      "tool_calls": 13,
+      "tokens": 71799,
+      "seconds": 70.7413,
+      "model": "gemini-3.5-flash-lite",
+      "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2511,7 +2511,7 @@\n             self.type = types.convert_type(None, flag_value)\n \n         self.is_flag: bool = is_flag\n-        self.is_bool_flag = isinstance(self.type, types.BoolParamType)\n+        self.is_bool_flag = self.is_flag and isinstance(self.type, types.BoolParamType)\n         self.flag_value: t.Any = flag_value\n \n         # Counting\n"
+    },
+    {
+      "case": "completion-name",
+      "ranker": "sie",
+      "repeat": 0,
+      "status": "verified",
+      "reason": "Agent: Pass re.ASCII as the flags argument rather than the count argument to re.sub",
+      "attempts": 1,
+      "turns": 6,
+      "tool_calls": 6,
+      "tokens": 18328,
+      "seconds": 69.9976,
+      "model": "gemini-3.5-flash-lite",
+      "diff": "--- a/src/click/shell_completion.py\n+++ b/src/click/shell_completion.py\n@@ -230,7 +230,7 @@\n         \"\"\"The name of the shell function defined by the completion\n         script.\n         \"\"\"\n-        safe_name = re.sub(r\"\\W*\", \"\", self.prog_name.replace(\"-\", \"_\"), re.ASCII)\n+        safe_name = re.sub(r\"\\W*\", \"\", self.prog_name.replace(\"-\", \"_\"), flags=re.ASCII)\n         return f\"_{safe_name}_completion\"\n \n     def source_vars(self) -> t.Dict[str, t.Any]:\n"
+    },
+    {
+      "case": "empty-default",
+      "ranker": "sie",
+      "repeat": 0,
+      "status": "abstained",
+      "reason": "The agent stopped without a verified patch.",
+      "attempts": 1,
+      "turns": 14,
+      "tool_calls": 14,
+      "tokens": 111817,
+      "seconds": 103.2497,
+      "model": "gemini-3.5-flash-lite",
+      "diff": ""
+    },
+    {
+      "case": "path-diagnostic",
+      "ranker": "sie",
+      "repeat": 0,
+      "status": "verified",
+      "reason": "Agent: Fix readable check failure message to say 'is not readable' instead of 'is not executable'.",
+      "attempts": 1,
+      "turns": 4,
+      "tool_calls": 4,
+      "tokens": 9902,
+      "seconds": 71.8863,
+      "model": "gemini-3.5-flash-lite",
+      "diff": "--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -884,7 +884,7 @@\n \n             if self.readable and not os.access(rv, os.R_OK):\n                 self.fail(\n-                    _(\"{name} {filename!r} is not executable.\").format(\n+                    _(\"{name} {filename!r} is not readable.\").format(\n                         name=self.name.title(), filename=os.fsdecode(value)\n                     ),\n                     param,\n"
+    },
+    {
+      "case": "wrapped-help",
+      "ranker": "sie",
+      "repeat": 0,
+      "status": "needs_review",
+      "reason": "Requested behavior conflicts with a previously passing upstream test.",
+      "attempts": 1,
+      "turns": 14,
+      "tool_calls": 14,
+      "tokens": 50489,
+      "seconds": 130.6913,
+      "model": "gemini-3.5-flash-lite",
+      "diff": "--- a/src/click/formatting.py\n+++ b/src/click/formatting.py\n@@ -207,9 +207,7 @@\n                 for line in lines[1:]:\n                     self.write('%*s%s\\n' % (first_col + self.current_indent, '', line))\n \n-                if len(lines) > 1:\n-                    # separate long help from next option\n-                    self.write(\"\\n\")\n+\n             else:\n                 self.write('\\n')\n \n"
+    }
+  ]
+}
