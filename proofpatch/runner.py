@@ -19,6 +19,8 @@ def run(case: Path, ranker="lexical", strategy="history", backend="local", budge
     metadata = json.loads((case / "case.json").read_text())
     start = time.perf_counter()
     result = {key:metadata.get(key, "") for key in ("id","title","summary","issue_url","base_sha","fix_sha","previous_sha")}
+    if metadata.get("planted"):
+        result["planted"] = metadata["planted"]  # shown to reviewers only; never passed to the agent
     result.update(controller_python=platform.python_version(), mode=strategy, retrieval_mode=ranker, backend=backend, status="failed", reason="", diff="",
                   checks=[], ranking=[], events=[], source_rank=None, attempts=0)
     def event(step, detail, **data):
@@ -39,7 +41,7 @@ def run(case: Path, ranker="lexical", strategy="history", backend="local", budge
             before = engine.execute_tests(tree, backend, "before")
             result["checks"].append(before)
             event("Baseline test", "Ran the frozen regression tests on the broken revision.", check=before)
-            if before["returncode"] != 1 or before["tests"] < 1 or "FAIL:" not in before["output"] and "ERROR:" not in before["output"]:
+            if before["returncode"] != 1 or before["tests"] < 1 or not any(m in before["output"] for m in ("FAIL:", "ERROR:", "FAILED ")):
                 raise ValueError("The baseline did not reproduce a test failure. Inspect its output.")
             event("Reproduced",f'{before["tests"]} tests ran against the failing revision.')
             compatibility = (tree / "compatibility").is_dir()

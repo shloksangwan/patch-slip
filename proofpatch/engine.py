@@ -114,8 +114,13 @@ def reverse_candidates(tree, history, ranked, spans):
         yield rel, new, label
 
 
+PYTEST_ARGS = ["-B", "-m", "pytest", "--tb=short"]
+
+
 def execute_tests(tree, backend, stage):
-    test_args = ["compatibility" if value == "tests" and stage.startswith("compat_") else value for value in TEST_ARGS]
+    pytest = (tree / "pytest.ini").is_file()  # the Break-it playground runs Click's own pytest suite
+    test_args = PYTEST_ARGS if pytest else [
+        "compatibility" if value == "tests" and stage.startswith("compat_") else value for value in TEST_ARGS]
     if backend == "docker":
         command = ["docker", "run", "--rm", "--pull=never", "--network=none",
                    "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
@@ -136,11 +141,17 @@ def execute_tests(tree, backend, stage):
     except (OSError,subprocess.TimeoutExpired) as err:
         output, code = str(err), 125
     output = output.replace(str(tree.resolve()), "<case>").replace(str(tree), "<case>")
-    matches = re.findall(r"^Ran (\d+) tests? in ", output, re.M)
-    passed = bool(code == 0 and matches and re.search(r"^OK\s*$",output,re.M))
+    if pytest:
+        summary = re.findall(r"(\d+) (passed|failed|error)", output.splitlines()[-1] if output.strip() else "")
+        count = sum(int(n) for n, _ in summary)
+        passed = bool(code == 0 and count)
+    else:
+        matches = re.findall(r"^Ran (\d+) tests? in ", output, re.M)
+        count = int(matches[-1]) if matches else 0
+        passed = bool(code == 0 and matches and re.search(r"^OK\s*$",output,re.M))
     return dict(stage=stage,command="python " + " ".join(test_args), returncode=code,
                 output=output[-18000:], seconds=round(time.perf_counter()-start,4),
-                tests=int(matches[-1]) if matches else 0,passed=passed)
+                tests=count,passed=passed)
 
 
 def preflight_case(case):
@@ -158,6 +169,8 @@ def copy_case(case, tree):
         if name == "compatibility" and not (case / name).exists():
             continue
         shutil.copytree(case / name, tree / name)
+    if (case / "pytest.ini").is_file() and not (case / "pytest.ini").is_symlink():
+        shutil.copyfile(case / "pytest.ini", tree / "pytest.ini")
 
 
 def make_edit(tree, edit, allowed_files):

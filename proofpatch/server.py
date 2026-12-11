@@ -15,6 +15,8 @@ from urllib.parse import urlsplit, parse_qs
 
 from pydantic import ValidationError
 from .intake import sie_model
+from .breakit import public_catalog
+from .github_pr import pr_repo
 from .schemas import RunRequest, Review, Incident, IntakeRequest, Control
 from .decisions import adjudicate, patch_hash
 from .engine import ROOT
@@ -176,7 +178,8 @@ class Handler(BaseHTTPRequestHandler):
         else:
             if path=="/api/bootstrap":
                 records=[{**r,"case_mode":"replay","decision":adjudicate(r),"patch_sha256":patch_hash(r)} for r in jobs.archive.values()]
-                return self.send_json(dict(cases=case_list(jobs),recordings=records,runs=jobs.summaries(self.owner),metrics=metrics(),sie_configured=sie_configured(),agent_configured=agent_configured()))
+                return self.send_json(dict(cases=case_list(jobs),recordings=records,runs=jobs.summaries(self.owner),metrics=metrics(),sie_configured=sie_configured(),agent_configured=agent_configured(),
+                                           mutants=public_catalog(),pr_repo=pr_repo()))
             if path=="/api/metrics":
                 return self.send_json(metrics())
             if path=="/healthz":

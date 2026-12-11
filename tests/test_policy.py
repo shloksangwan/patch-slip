@@ -1,7 +1,9 @@
 """Release decisions should fail closed even when the requested behavior passes."""
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from proofpatch import engine
 from proofpatch.runner import run
@@ -30,6 +32,7 @@ class PolicyTests(unittest.TestCase):
         self.assertTrue(result["diff"])
 
     def test_untrusted_model_output_requires_isolated_backend(self):
-        result = run(engine.ROOT/"cases/boolean-option",strategy="model",backend="local")
+        with mock.patch.dict(os.environ, {"PROOFPATCH_CONTAINER": "0"}):
+            result = run(engine.ROOT/"cases/boolean-option",strategy="model",backend="local")
         self.assertEqual(result["status"], "blocked")
         self.assertEqual(result["checks"], [])

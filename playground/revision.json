@@ -1,0 +1,6 @@
+{
+  "upstream": "https://github.com/pallets/click",
+  "sha": "61f8101f4e0d02cb902ef17853fa35ad88185265",
+  "path": "src/click/",
+  "note": "Healthy Click source and its own pytest suite. Break-it mutations are applied to copies of this tree."
+}

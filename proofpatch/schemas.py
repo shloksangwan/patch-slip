@@ -7,8 +7,11 @@ class Record(BaseModel):
     model_config = ConfigDict(extra="forbid",strict=True)
 
 
+CASES = r"^(all|boolean-option|path-diagnostic|wrapped-help|empty-default|completion-name|break-[a-f0-9]{10})$"
+
+
 class RunRequest(Record):
-    case_id: Literal["all","boolean-option","path-diagnostic","wrapped-help","empty-default","completion-name"]="all"
+    case_id: str=Field(default="all",pattern=CASES)
     mode: Literal["lexical","sie","replay","agent"]="sie"
     paused: bool=False
 
@@ -18,7 +21,7 @@ class Control(Record):
 
 
 class Review(Record):
-    case_id: Literal["boolean-option","path-diagnostic","wrapped-help","empty-default","completion-name"]
+    case_id: str=Field(pattern=CASES)
     decision: Literal["approve","reject"]
     patch_sha256: str=Field(pattern=r"^[a-f0-9]{64}$")
     note: str=Field(default="",max_length=800)

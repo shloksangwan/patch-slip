@@ -74,3 +74,9 @@
  .demo-intake{padding-inline:var(--s3)}
  .demo-intake>summary>span{display:block;padding-inline-start:var(--s4)}
 }
+
+/* Break it */
+.heading-actions{display:flex;gap:8px;flex-wrap:wrap}
+.break-preview{margin:12px 0}
+.break-preview .diff{margin-top:6px}
+#break-select{width:100%}

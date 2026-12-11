@@ -18,6 +18,8 @@ from .decisions import adjudicate, patch_hash
 from .engine import ROOT, copy_case, edit_target
 from .retrieval import HTTP_TIMEOUT, HTTP_TRACE
 from .runner import run
+from .breakit import is_break, materialize, mutant_for
+from .github_pr import PRError, open_pr, pr_repo
 
 CASE_IDS = ("boolean-option", "path-diagnostic", "wrapped-help", "empty-default", "completion-name")
 
@@ -111,7 +113,14 @@ class Jobs:
             return {**self._summary(row),"events":self.events(rid),"results":items("results"),"reviews":items("reviews")}
 
     def create(self,owner,cid,mode,paused):
-        if cid not in ("all",*CASE_IDS) or mode not in ("sie","lexical","replay","agent") or type(paused) is not bool:
+        if is_break(cid):
+            try:
+                mutant_for(cid)
+            except KeyError:
+                raise Problem(400,"Choose a bug from the Break-it catalog.") from None
+            if mode!="agent":
+                raise Problem(400,"Planted bugs are repaired by the agent.")
+        elif cid not in ("all",*CASE_IDS) or mode not in ("sie","lexical","replay","agent") or type(paused) is not bool:
             raise Problem(400,"Choose a bundled case, execution mode and Boolean pause setting.")
         rid=secrets.token_hex(12)
         with self.changed:
@@ -169,7 +178,11 @@ class Jobs:
                     observe("fallback","The repair agent is unconfigured. Opening the recorded run.",{"reason":"no_model_key"})
                 if active=="agent":
                     ranker="sie" if sie_configured() else "lexical"
-                    record=run(ROOT/"cases"/case,ranker,"agent",observer=observe)
+                    if is_break(case):
+                        with tempfile.TemporaryDirectory(prefix="patch-slip-break-") as tmp:
+                            record=run(materialize(case,Path(tmp)),ranker,"agent",observer=observe)
+                    else:
+                        record=run(ROOT/"cases"/case,ranker,"agent",observer=observe)
                 elif active=="sie" and not sie_configured():
                     active="replay"
                     observe("fallback","SIE is unconfigured. Opening the recorded SIE run.",{"reason":"no_endpoint"})
@@ -236,8 +249,26 @@ class Jobs:
                 self.stepping.pop(rid,None)
                 self.changed.notify_all()
 
+    PR_DAILY_CAP=int(os.getenv("PROOFPATCH_PR_DAILY_CAP","20"))
+
+    def pull_request(self,db,meta,result,base_content,source,signature,note):
+        """Open (or reuse) the pull request for an approved patch. Failures never block the approval."""
+        for (body,) in db.execute("SELECT body FROM reviews"):
+            earlier=json.loads(body).get("pull_request") or {}
+            if json.loads(body).get("patch_sha256")==signature and earlier.get("url"):
+                return {**earlier,"reused":True}
+        today=now()[:10]
+        opened=sum(1 for (body,) in db.execute("SELECT body FROM reviews")
+                   if json.loads(body).get("at","").startswith(today) and (json.loads(body).get("pull_request") or {}).get("url"))
+        if opened>=self.PR_DAILY_CAP:
+            return {"error":"Daily pull request limit reached."}
+        try:
+            return open_pr(meta,result,base_content,source,signature,note)
+        except PRError as err:
+            return {"error":str(err)}
+
     def review(self,rid,owner,cid,decision,signature,note=""):
-        if cid not in CASE_IDS or decision not in ("approve","reject") or not isinstance(signature,str):
+        if (cid not in CASE_IDS and not is_break(cid)) or decision not in ("approve","reject") or not isinstance(signature,str):
             raise Problem(400,"Supply a case, decision and patch hash.")
         with self.changed:
             with self.db() as db:
@@ -255,20 +286,26 @@ class Jobs:
                 if decision=="approve" and not result["decision"]["approval_required"]:
                     raise Problem(409,"Resolve the compatibility hold before approving this candidate.")
                 source=None
+                pr=None
                 action="Rejected"
                 if decision=="approve":
                     if result["case_mode"]=="replay":
                         action="Rehearsal approval recorded"
                     else:
                         with tempfile.TemporaryDirectory() as tmp:
-                            tree=Path(tmp)
-                            copy_case(ROOT/"cases"/cid,tree)
+                            tree=Path(tmp)/"review"
+                            origin=materialize(cid,Path(tmp)) if is_break(cid) else ROOT/"cases"/cid
+                            meta=json.loads((origin/"case.json").read_text())
+                            copy_case(origin,tree)
+                            base_content=edit_target(tree,result["repaired_file"]).read_bytes()
                             subprocess.run(["git","apply","--no-index","--whitespace=nowarn","-"],input=result["diff"],text=True,
                                            cwd=tree,check=True,capture_output=True,timeout=8)
                             source=edit_target(tree,result["repaired_file"]).read_bytes()
                         action="Applied to isolated review copy"
+                        if pr_repo():
+                            pr=self.pull_request(db,meta,result,base_content,source,signature,note)
                 record=dict(case_id=cid,decision=decision,patch_sha256=signature,action=action,at=now(),note=note,
-                            source_sha256=hashlib.sha256(source).hexdigest() if source else None)
+                            source_sha256=hashlib.sha256(source).hexdigest() if source else None,pull_request=pr)
                 db.execute("INSERT INTO reviews VALUES(?,?,?,?)",(rid,cid,json.dumps(record),source))
                 self._log(db,rid,cid,"review",action,record,result["case_mode"])
             self.changed.notify_all()

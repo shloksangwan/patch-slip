@@ -75,7 +75,11 @@ function dateTime(date) {
   return new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'}).format(d) + ' · ' + formatTime(date);
 }
 const channelOf = c => c.issue_url?.includes('/pull/') ? 'pull' : 'issue';
-const refOf = c => (channelOf(c)==='pull'?'PR':'Issue') + ' #' + c.issue_url.split('/').at(-1);
+const refOf = c => c.planted ? 'Planted bug' : (channelOf(c)==='pull'?'PR':'Issue') + ' #' + c.issue_url.split('/').at(-1);
+// A planted bug shown as a case. Judges see where it is; the agent is not told.
+const breakCase = m => ({id:m.case_id,title:'Planted: '+m.description+' in '+m.function,summary:m.file+' line '+m.line,issue_url:'',
+  base_sha:'61f8101f4e0d02cb902ef17853fa35ad88185265',planted:m,sample_log:''});
+function ensureCase(id){if(S.cases.some(c=>c.id===id))return;const m=(S.mutants||[]).find(x=>x.case_id===id);if(m)S.cases.push(breakCase(m));}
 function caseStatus(c) {
   const review = S.preview ? null : reviewFor(c.id);
   if (review) return review.decision==='approve'?'approved':'rejected';
@@ -102,7 +106,7 @@ function renderCases(){
   if(S.cases.length && !visible.some(c=>c.id===S.active))S.active=visible[0]?.id;
   const focused=target.contains(document.activeElement);
   target.replaceChildren();$('case-count').textContent=count;
-  $('inbox-summary').textContent=S.cases.length+' historical Click regressions · Python test failures';
+  $('inbox-summary').textContent=S.cases.filter(c=>!c.planted).length+' historical Click regressions'+(S.cases.some(c=>c.planted)?' · '+S.cases.filter(c=>c.planted).length+' planted live':'')+' · Python test failures';
   for(const c of visible){
     const status=caseStatus(c), node=el('button','case');node.type='button';node.dataset.case=c.id;
     node.setAttribute('aria-pressed',String(S.active===c.id));
@@ -216,13 +220,14 @@ function failingInput(c,r,events){
   const chart=el('div','log-body');chart.setAttribute('aria-label','Excerpt from the baseline test output');
   for(const n of excerpt)add(chart,add(el('div','log-line'+(ai===n?' failure':'')),el('span','line-no',n+1),el('code','',lines[n].trimStart())));
   const label=recorded||observed?'Baseline output':'Bundled baseline';
-  add(frame,add(el('div','log-cap'),el('strong','','Failure before repair'),el('span','',label+' · unittest')),chart,
+  add(frame,add(el('div','log-cap'),el('strong','','Failure before repair'),el('span','',label+(c.planted?' · pytest':' · unittest'))),chart,
     taggedDetails('original:'+c.id,el('summary','','View full output'),el('pre','terminal',raw),'full-log'));
   return frame;
 }
 function facts(c,r){
   const out=el('dl','facts');
   const fields=[['Repository','pallets/click'],['Base commit',c.base_sha?.slice(0,10)],['Candidate file',r?.repaired_file],['Reference',refOf(c)]];
+  if(c.planted)fields.push(['Planted at',c.planted.file+':'+c.planted.line],['Original line',c.planted.old.trim()],['Planted line',c.planted.new.trim()]);
   for(const [label,value] of fields)if(value)add(out,add(el('div'),el('dt','',label),el('dd','',value)));
   return out;
 }
@@ -370,7 +375,7 @@ function renderReviews(){
     add(item,header,file,el('p','review-reason',r.reason),
       taggedDetails('review:'+S.job.id+':'+r.id,el('summary','','Inspect patch'),body,'ledger-details'));
     const foot = el('div','review-actions');
-    const consequence = allowed ? (r.case_mode==='replay'?'Approval records a rehearsal.':'Approval applies the patch to an isolated review copy.') :
+    const consequence = allowed ? (r.case_mode==='replay'?'Approval records a rehearsal.':'Approval applies the patch to an isolated review copy'+(S.prRepo?' and opens a pull request in '+S.prRepo+'.':'.')) :
       (r.status==='needs_review'?'Compatibility checks block approval.':'Verification blocks approval.');
     add(foot,el('p','',consequence),add(el('div','actions'),action('Approve',()=>openDecision(r,'approve'),'primary tiny',!allowed),
       action('Reject',()=>openDecision(r,'reject'),'tiny danger')));
@@ -391,6 +396,8 @@ function renderReviews(){
     add(item,add(el('div','ledger-rowhead'),el('h3','',r.title),statusPill(receipt.decision==='approve'?'approved':'rejected')),
       el('p','review-reason',receipt.action), el('p','ledger-meta','Reviewer in this session · '+time),
       receipt.note ? el('blockquote','ledger-note',receipt.note) : null,
+      receipt.pull_request?.url ? add(el('p','ledger-meta'),document.createTextNode('Pull request · '),Object.assign(link(receipt.pull_request.url.replace('https://github.com/',''),receipt.pull_request.url),{target:'_blank',rel:'noreferrer noopener'})) :
+        receipt.pull_request?.error ? el('p','ledger-meta','Pull request not opened · '+receipt.pull_request.error) : null,
       taggedDetails('receipt:'+S.job.id+':'+r.id,el('summary','','Inspect receipt and diff'),body,'ledger-details'));
     list.append(item);
   }
@@ -404,7 +411,7 @@ function renderReviews(){
 function openDecision(r,decision){
   S.pendingReview={case_id:r.id,patch_sha256:r.patch_sha256,decision,run_id:S.job.id};
   $('decision-title').textContent=decision==='approve'?'Approve this patch?':'Reject this patch?';
-  $('decision-summary').textContent=r.title+' · '+(decision==='approve'?(r.case_mode==='replay'?'This records a replay rehearsal.':'This applies the patch to an isolated review copy.'):'The rejection is recorded in the audit log.');
+  $('decision-summary').textContent=r.title+' · '+(decision==='approve'?(r.case_mode==='replay'?'This records a replay rehearsal.':'This applies the patch to an isolated review copy'+(S.prRepo?' and opens a pull request in '+S.prRepo+'.':'.')):'The rejection is recorded in the audit log.');
   $('decision-note').value='';$('decision-error').textContent='';$('confirm-decision').disabled=false;$('decision-dialog').showModal();
 }
 function metricTable(headers,rows){
@@ -494,6 +501,8 @@ function render(){
   $('queue-count').textContent=(S.job?.results||[]).filter(r=>r.diff&&!reviewFor(r.id)).length || '';
   $('run-demo').disabled=!terminal(S.job)||S.busy||!S.cases.length;
   $('try-log').disabled=!S.cases.length;
+  $('break-open').disabled=!S.agent||!S.mutants?.length||!terminal(S.job)||S.busy;
+  $('break-open').title=S.agent?'Plant a bug and watch the agent repair it':'Needs a model key on the server';
   $('start-paused').disabled=!terminal(S.job)||S.busy;
 }
 function scheduleRender(){if(S.lastTick)return;S.lastTick=requestAnimationFrame(()=>{S.lastTick=0;render();});}
@@ -527,7 +536,7 @@ function stream(id){
   source.onerror=()=>{if(terminal(S.job)){source.close();return;}refreshJob(id).catch(()=>notice('Reconnecting to the event stream…'));};
 }
 async function loadJob(id){
-  try{S.stream?.close();const job=await api('/api/runs/'+id);S.job=job;S.preview=false;S.manualSelection=false;notice('');
+  try{S.stream?.close();const job=await api('/api/runs/'+id);ensureCase(job.case_id);S.job=job;S.preview=false;S.manualSelection=false;notice('');
     S.active=job.case_id==='all'?(job.events.filter(e=>e.case_id).at(-1)?.case_id||S.cases[0]?.id):job.case_id;
     S.tab='trace';render();stream(id);
   }catch(err){notice(err.message,true);}
@@ -535,6 +544,7 @@ async function loadJob(id){
 // The agent repairs with an LLM; SIE ranks its code context when a key is set.
 const liveMode=()=>S.agent?'agent':S.sie?'sie':'lexical';
 async function start(caseId,mode,paused=false){
+  ensureCase(caseId);
   if(S.busy||!terminal(S.job))return;S.busy=true;notice('');render();
   try{
     S.stream?.close();const job=await api('/api/runs',{case_id:caseId,mode,paused});
@@ -644,6 +654,18 @@ async function init(){
   };
   $('try-log').onclick=()=>{$('log-error').textContent='';$('log-dialog').showModal();};
   $('close-log').onclick=()=>$('log-dialog').close();
+  const breakPreview=()=>{const m=S.mutants.find(x=>x.case_id===$('break-select').value);const box=$('break-preview');box.replaceChildren();
+    if(!m)return;add(box,el('p','ledger-meta',m.file+' line '+m.line+' · '+m.function+' · Click tests failing: '+m.failing_tests),
+      diffBlock('- '+m.old.trim()+'\n+ '+m.new.trim()));};
+  $('break-open').onclick=()=>{const sel=$('break-select');if(!sel.options.length){
+      for(const m of [...S.mutants].sort((a,b)=>a.function.localeCompare(b.function))){const o=document.createElement('option');o.value=m.case_id;o.textContent=m.function+' · '+m.description;sel.append(o);}}
+    $('break-error').textContent='';breakPreview();$('break-dialog').showModal();};
+  $('break-select').onchange=breakPreview;
+  $('break-random').onclick=()=>{const sel=$('break-select');sel.selectedIndex=Math.floor(Math.random()*sel.options.length);breakPreview();};
+  $('close-break').onclick=()=>$('break-dialog').close();
+  $('break-form').onsubmit=async event=>{event.preventDefault();const id=$('break-select').value;if(!id)return;
+    $('break-submit').disabled=true;try{await start(id,'agent');$('break-dialog').close();location.hash='inbox';}
+    catch(err){$('break-error').textContent=err.message;}finally{$('break-submit').disabled=false;}};
   $('source-format').onchange=()=>{fileRead++;updateFormat();};
   $('log-text').oninput=()=>{fileRead++;clearOrigin();$('log-error').textContent='';};
   $('use-log').onclick=()=>{
@@ -688,10 +710,10 @@ async function init(){
   for(const id of ['close-decision','cancel-decision'])$(id).onclick=()=>$('decision-dialog').close();
   $('decision-form').onsubmit=async event=>{
     event.preventDefault();const p=S.pendingReview;if(!p)return;$('confirm-decision').disabled=true;
-    try{const review=await api('/api/runs/'+p.run_id+'/reviews',{case_id:p.case_id,decision:p.decision,patch_sha256:p.patch_sha256,note:$('decision-note').value});await refreshJob(p.run_id);$('decision-dialog').close();notice(review.action||'Decision recorded.');}
+    try{const review=await api('/api/runs/'+p.run_id+'/reviews',{case_id:p.case_id,decision:p.decision,patch_sha256:p.patch_sha256,note:$('decision-note').value});await refreshJob(p.run_id);$('decision-dialog').close();notice((review.action||'Decision recorded.')+(review.pull_request?.url?' Pull request: '+review.pull_request.url:review.pull_request?.error?' Pull request not opened: '+review.pull_request.error:''));}
     catch(err){$('decision-error').textContent=err.message;}finally{$('confirm-decision').disabled=false;}
   };
-  try{const boot=await api('/api/bootstrap');S.cases=boot.cases||[];S.recordings=boot.recordings||[];S.runList=boot.runs||[];S.metrics=boot.metrics;S.sie=!!boot.sie_configured;S.agent=!!boot.agent_configured;S.active=S.cases.find(c=>c.id==='wrapped-help')?.id||S.cases[0]?.id;
+  try{const boot=await api('/api/bootstrap');S.cases=boot.cases||[];S.recordings=boot.recordings||[];S.runList=boot.runs||[];S.metrics=boot.metrics;S.sie=!!boot.sie_configured;S.agent=!!boot.agent_configured;S.mutants=boot.mutants||[];S.prRepo=boot.pr_repo||'';for(const r of S.runList)if(r.case_id?.startsWith('break-'))ensureCase(r.case_id);S.active=S.cases.find(c=>c.id==='wrapped-help')?.id||S.cases[0]?.id;
     $('server').replaceChildren(el('i'),document.createTextNode(S.sie?'SIE configured':'SIE offline'));$('server').classList.toggle('offline',!S.sie);
     if(S.runList.length)await loadJob(S.runList[0].id);else render();
   }catch(err){$('server').textContent='Server unavailable';$('cases').replaceChildren(el('p','empty','The workspace could not load.'));$('try-log').disabled=true;$('run-demo').disabled=true;
