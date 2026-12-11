@@ -17,3 +17,9 @@ services:
         sync: false
       - key: SIE_API_KEY
         sync: false
+      - key: SIE_INTAKE_MODEL
+        value: Qwen/Qwen3.5-4B
+      - key: SIE_GUARD_MODEL
+        value: Qwen/Qwen3Guard-Gen-4B
+      - key: LLM_MODEL
+        value: gemini-3.8-flash,gemini-3-flash-preview,gemini-3.5-flash-lite
