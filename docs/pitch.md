@@ -1,23 +1,35 @@
-# Two-minute pitch
+# Two-minute pitch (finals, December 20)
 
-A maintainer gets a failing test. The bug might be one line. The expensive decision is whether changing that line breaks a promise elsewhere. We built Patch Slip for that decision.
+**Open on the hold (first 30 seconds).** In Click issue #1831 a user asked for less whitespace in command help. Our agent made the change, and all four tests for the request passed. Then Patch Slip ran an existing upstream test, and it failed: that test promises the exact blank line the user wanted removed. Patch Slip held the patch and put both expectations in front of a maintainer. A green test run alone could not have made that call.
 
-Take Click, a real Python library. When a command couldn't read a file, it told the user the file wasn't executable. A maintainer could see the mistake immediately. Finding the right branch, preserving the actual execute-permission error, and verifying the change took more work. Patch Slip reproduces the original failure, ranks candidate functions with SIE, searches an earlier revision, and tests each edit. Its successful diff changes the read error. All four focused checks pass. In our independent replay, 573 upstream tests pass too.
+**What Patch Slip is.** A repair agent for real Python regressions. An LLM plans: it searches the code (ranked by Superlinked SIE), reads source, compares history, and proposes a patch. Patch Slip proves: every patch runs against frozen tests, a compatibility suite and a checksum of the test files, in a disposable copy, and is rolled back unless it passes. A human approves anything that ships. The LLM proposes; Patch Slip proves.
 
-A second case shows why a green test can't decide whether to ship. The user wanted less whitespace in the command help. Removing one blank row satisfied all four focused tests. But an existing upstream assertion explicitly promised that row. Patch Slip held the patch. A maintainer could see both expectations and choose whose behavior to change.
+**Five real Click bugs.** Three from the original build, plus two added because an earlier good version of the code never existed: #2500 (an empty-string default vanishes from help) and #2581 (shell completion names keep non-ASCII characters). Our earlier rule-based search could not fix those two: it tried 24 candidate edits on each and gave up. The agent fixed #2581 in every completed run, with the same one-line change Click's maintainers shipped.
 
-We measured three cases from real project history. Two candidate patches passed their original upstream suites. We also measured SIE against a lexical baseline. Both reached the same decisions, and the general-purpose reranker placed the target function lower twice. In a separate test on sixteen held-out diagnostic questions, SIE ranked the correct function first seven times, versus five for lexical search. These are retrieval results; the three historical regressions are our repair evidence.
+**Numbers we measured** (free-tier Gemini 3.5 Flash Lite, pinned, 3 repeats × 5 cases × 2 retrieval modes, two rounds):
 
-Our deliverable is a review record a developer can examine and reproduce. It contains the failure, the attempted edits, the test results, and the exact patch a human is being asked to approve.
+- 44 of 51 completed runs reached the correct decision: verified fix, or hold on the conflicting patch.
+- The other 7 gave up and said so. No run produced a wrong verdict. No edit to a test file was ever accepted.
+- Per case: boolean option 11/11, path diagnostic 11/11, completion name 12/12, wrapped help held 6/6, empty default 4/11. With stronger free models, empty default was fixed 2 of 2 times.
+- 9 further runs could not start because the free tier's daily quota ran out. We report them as not run, not as failures.
+
+**Where SIE fits, honestly.**
+
+- Retrieval: on 16 held-out diagnostic questions, the SIE reranker put the right function first 7 times vs 5 for keyword search, at about 280 ms vs 25 ms.
+- Extraction: SIE's Qwen3.5-4B pulls the failing test, frame and exception out of a pasted CI log, and every field is tied to the log line it came from.
+- Guard: SIE's Qwen3Guard checks every reviewer message before release. It passed real English and Hindi summaries and blocked an injected "run rm -rf /" message.
+- At the repair level, SIE context and keyword context reached the same success rate (22/25 vs 22/26). We do not claim SIE saved tokens: in our runs the difference was within noise.
+
+**Close.** Patch Slip is useful because it can say no. It fixes what it can prove, holds what conflicts, and gives up when it does not know.
 
 ## Five questions judges may ask
 
-**How do we know you didn't hardcode Click's repairs?** The historical search reads a supplied ancestor, compares source structures and tries candidates. It does not receive the later repair or symbol label. The operator set is deliberately narrow and the cases were selected for it. Inspect the search code, run it on a local Git repository, or change a test and observe the outcome. [Search implementation](../proofpatch/history.py) · [Custom Git verification](../evaluation/custom-docker.json)
+**Is the LLM just reverting code?** No. The two newest cases have no earlier good version to revert to. The rule-based search gave up on both; the agent wrote new code. [Agent](../proofpatch/agent.py) · [Results](../evaluation/agent-compare-v1-ids-only.json), [round 2](../evaluation/agent-compare-v2-code-previews.json)
 
-**What did SIE contribute if BM25 sometimes ranked better?** BM25 selected up to 12 functions. The local SIE model scored the same shortlist and controlled the search order. The measured trials and repairs were equal for both rankers, and SIE ranked the target lower twice. On a separate set of 16 held-out authored questions the top-one result was 7/16 versus 5/16, at a median latency of 264 milliseconds versus 29. Neither small sample establishes performance across other repositories. [Individual held-out results](../eval/metrics.json). [Measurement](../evaluation/sie.md)
+**Why a free model?** To show the verifier, not the model, carries the trust. Any OpenAI-compatible model can be plugged in with `LLM_MODEL` and `LLM_BASE_URL`. A stronger model should lift the empty-default rate; the safety numbers do not depend on it.
 
-**How did you stop the agent from deleting the failing test?** The controller restricts writes to existing Python source under the case's source directory. It hashes the test files and checks their identity and test counts again after execution. It demonstrates the restriction with a deliberate blocked edit. Custom code and generated candidates use Docker. Test execution remains evidence of the observed behavior, not a formal proof of all possible behavior. [Tool policy and verification](../proofpatch/engine.py)
+**How do you stop the agent cheating?** Writes are limited to existing `src/*.py` files. Test files are hashed before and after every trial. The agent's attempt to edit a test is refused and logged. Generated code runs in Docker or an isolated container with no access to the controller. [Policy](../proofpatch/engine.py) · [Agent tests](../tests/test_agent.py)
 
-**Did all three full suites pass?** Two did. The help patch adds one failure to a historical suite that passed before the edit. Its assertion directly contradicts the requested layout. Both retrieval modes held that patch for review. The later upstream fix changed the intended contract too. [Logs and upstream fix](../evaluation/upstream.md)
+**What did SIE actually change?** Ranking quality on held-out questions, grounded extraction of CI logs, and a guard on outgoing messages. Repair success was equal with or without SIE ranking on these five cases.
 
-**What can another team run on a new project?** Supply a local Git checkout, a failing revision, a strict ancestor, a dependency-free Python package and a frozen unittest suite. The CLI imports both source trees and runs the tests inside Docker. The published evidence covers a real Click clone. Projects requiring a database, compiled extension or bespoke build need a corresponding verifier. [Custom project instructions](../README.md#try-another-python-project)
+**What would you do with more time?** Run the agent on other repositories' CI histories, and test whether SIE embeddings plus the reranker beat keyword search before the shortlist, where the reranker cannot help today.
