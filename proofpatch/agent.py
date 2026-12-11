@@ -39,7 +39,7 @@ SYSTEM = (
 
 TOOLS = [
     {"name": "search_code",
-     "description": "Rank library functions and source regions against a natural-language or log query. Returns ids with file and line range.",
+     "description": "Rank library functions and source regions against a natural-language or log query. Returns the top hits with file, line range and code (full for the best two).",
      "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}},
     {"name": "read_source",
      "description": f"Read lines of a file under src/ (max {READ_LIMIT} lines per call). Pass a search result id or a path with start/end lines.",
@@ -133,14 +133,23 @@ def repair(tree: Path, failure: str, issue: str, candidates: dict, spans: dict, 
         return {"id": unit_id, "file": rel, "lines": f"{start}-{end}"}
 
     def search(query):
-        ranking = rank(query, candidates, mode=ranker)
-        return [where(r["id"]) for r in ranking[:8]]
+        """Top hits with code: the best two in full (capped), the rest as their first lines.
+
+        Showing code lets a better ranking save the agent a read_source turn.
+        """
+        ranking = rank(query, candidates, mode=ranker)[:6]
+        hits = []
+        for i, r in enumerate(ranking):
+            lines = candidates[r["id"]].splitlines()
+            keep = 60 if i < 2 else 3
+            hits.append({**where(r["id"]), "code": "\n".join(lines[:keep]) + ("\n..." if len(lines) > keep else "")})
+        return hits
 
     def run_tool(name, args):
         nonlocal attempts
         if name == "search_code":
             hits = search(str(args.get("query", ""))[:2000])
-            event("Agent search", f'{ranker} search: {args.get("query", "")[:120]}', results=hits)
+            event("Agent search", f'{ranker} search: {args.get("query", "")[:120]}', results=[{k: h[k] for k in ("id", "file", "lines")} for h in hits])
             return json.dumps(hits)
         if name == "read_source":
             if args.get("id") in spans:
