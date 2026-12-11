@@ -77,7 +77,11 @@ def call_llm(messages: list, models: list, tools: list | None = None) -> dict:
     if not base.startswith("https://"):
         raise AgentError("LLM_BASE_URL must use HTTPS.")
     last = "no model configured"
-    for _ in range(len(models)):
+    # Free tiers limit requests per minute: cycle the models for up to three rounds,
+    # pausing between rounds, before giving up.
+    for turn in range(3 * len(models)):
+        if turn and turn % len(models) == 0:
+            time.sleep(30)
         model = models[0]
         body = json.dumps({"model": model, "temperature": 0, "max_tokens": 4096,
                            "messages": [{"role": "system", "content": SYSTEM}, *messages],
