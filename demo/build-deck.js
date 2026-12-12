@@ -8,6 +8,10 @@ const THEME = { name: "Patch Slip", headFontFace: "Arial", bodyFontFace: "Arial"
   colors: { dk1: INK, lt1: CARD, dk2: MUTE, lt2: TINT, accent1: CORAL, accent2: GREEN, accent3: INK, accent4: "8A9099",
     accent5: SOFT, accent6: "D3EFE5", hlink: CORAL, folHlink: MUTE } };
 const SHOTS = path.join(__dirname, "shots");
+// Head-to-head numbers come from the evaluation itself, so the deck cannot drift from the data.
+const fs = require("fs");
+const DUEL = ["head-to-head", "head-to-head-v1"].map(d => path.join(__dirname, "..", "evaluation", d, "summary.json")).find(f => fs.existsSync(f));
+const duel = DUEL ? JSON.parse(fs.readFileSync(DUEL, "utf8")) : null;
 
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE"; // 13.33 x 7.5
@@ -65,6 +69,23 @@ points(s, [["A patch can pass and still break a promise", "Behaviour other users
            ["Today that call lives in a maintainer's head", "Patch Slip makes it explicit, with evidence a reviewer can check"]], 0.9, 4.5, 11.5);
 s.addNotes("Here's the problem. A bug comes in, someone writes a fix, the tests go green, and everyone assumes it's safe to ship. But a patch can turn your red test green and quietly break a promise somewhere else, a behaviour other users depend on, guarded by a test the fix never touched. Today that judgment lives in a maintainer's head. Patch Slip turns it into evidence a reviewer can check in seconds.");
 
+// 2b Test first
+s = content("CI was green. The bug was real.");
+const flow = [["Issue", "A user reports a bug the suite never tested", CORAL], ["Test first", "The agent turns the issue into one new test", INK],
+  ["Must fail", "Fails today by an assertion; every existing test still passes", INK], ["Frozen", "Checksummed. The agent cannot edit it again", GREEN],
+  ["Prove", "The LLM repairs; the frozen test and the whole suite must pass", GREEN]];
+flow.forEach(([h, b, c], i) => {
+  const x = 0.8 + i * 2.42;
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.95, w: 2.22, h: 2.6, fill: { color: CARD }, line: { color: CARD }, rectRadius: 0.12, shadow: shadow(), objectName: h + " step" });
+  dot(s, x + 0.25, 2.2, 0.62, c, h + " step marker");
+  T(s, String(i + 1), { x: x + 0.25, y: 2.2, w: 0.62, h: 0.62, fontSize: 20, bold: true, color: "FFFFFF", align: "center", valign: "middle" });
+  T(s, h, { x: x + 0.25, y: 3.0, w: 1.9, h: 0.5, fontSize: 22, bold: true });
+  T(s, b, { x: x + 0.25, y: 3.5, w: 1.85, h: 0.95, fontSize: 14, color: MUTE, valign: "top" });
+});
+points(s, [["A human approves the test and the fix together", "One hash covers both. The test is the spec of what the user meant"],
+           ["The pull request ships both", "From then on your own CI guards that bug"]], 0.9, 4.95, 11.5);
+s.addNotes("Last round a judge pointed out that teams already run a fixed test suite in CI. That's true, and it's exactly the gap: when a user reports a bug, CI was green. Nobody had written the test for it. So Patch Slip now writes the missing test first. The controller only accepts it if it fails on today's code by an assertion, or by a crash inside the library, while every existing test still passes. Then it's frozen, and the agent can't touch it again. Only then does the model repair the code, and the fix counts only when the frozen test and the whole suite pass. A human approves the test and the fix together, and the pull request ships both, so your own CI guards that bug from then on.");
+
 // 3 Meet Patch Slip
 s = content("A review desk for real regressions");
 shot(s, "inbox-hold.png", 5.0, 1.85, 7.6, 800 / 477, "Inbox with Click issue 1831 held");
@@ -102,7 +123,7 @@ steps.forEach(([h, b, c], i) => {
 });
 T(s, "Agent tools", { x: 0.8, y: 4.95, w: 3, h: 0.4, fontSize: 18, bold: true });
 let px = 0.8;
-["search_code", "read_source", "history_diff", "propose_patch", "give_up"].forEach((t, i) => { pill(s, t, px, 5.45, i === 4 ? MUTE : INK); px += 0.45 + t.length * 0.11; });
+["write_test", "search_code", "read_source", "history_diff", "propose_patch", "give_up"].forEach((t, i) => { pill(s, t, px, 5.45, i === 5 ? MUTE : i === 0 ? CORAL : INK); px += 0.45 + t.length * 0.11; });
 T(s, "Fails a check? The patch is rolled back and the agent sees the test output. Any model with tool calling plugs in.", { x: 0.8, y: 6.1, w: 11.7, h: 0.5, fontSize: 16, color: MUTE });
 s.addNotes("Here's the loop. One: reproduce the failure in a disposable copy. Two: Superlinked's SIE reranks the code most related to the failure. Three: a language model plans with five tools: it searches, reads source, compares history, proposes a patch, or gives up. Four, the important part: Patch Slip applies the patch, runs the frozen tests, checks the test files weren't touched, and runs the compatibility suite. If anything fails, the patch is rolled back and the agent sees why. Five: a human approves the exact patch hash. The model is replaceable; the trust comes from the verifier.");
 
@@ -147,6 +168,25 @@ s.addTable(rows.map((r, i) => r.map(t => ({ text: t, options: { bold: i === 0, c
   { x: 0.8, y: 4.2, w: 11.7, colW: [1.3, 6.6, 3.8], fontSize: 14, fontFace: "Arial", border: { type: "solid", color: TINT, pt: 1 }, rowH: 0.36 });
 s.addNotes("We measured, and we report what we got. Across two rounds of three repeats on all five cases, using a free Gemini model on purpose, 44 of 51 completed runs reached the right decision: a verified fix, or a hold on the conflicting patch. The other seven gave up and said so. Zero wrong verdicts. Zero test edits accepted. Two bugs never had a good version to roll back to; our older rule-based search gave up on both, and the agent wrote new fixes. The hard one, issue 2500, is where a stronger model would help most.");
 
+// 9b Head to head
+if (duel) {
+  const p = duel.table.patchslip, b = duel.table.baseline, n = p.cases;
+  s = content("Same model. A different referee.");
+  const big = [[String(p.wrong), "wrong fixes shipped by Patch Slip", GREEN], [String(b.wrong), "by the same model grading itself", CORAL],
+               [p.intent_match + " / " + p.intent_checked, "agent tests that match the maintainers' own fix", INK]];
+  [0.8, 4.9, 9.0].forEach((x, i) => {
+    T(s, big[i][0], { x, y: 1.85, w: 3.6, h: 1.3, fontSize: 60, bold: true, color: big[i][2] });
+    T(s, big[i][1], { x, y: 3.15, w: 3.5, h: 0.8, fontSize: 16, color: MUTE, valign: "top" });
+  });
+  const head = ["Outcome on " + n + " real Click bugs", "Patch Slip, test first", "Self-graded agent"];
+  const body = [["Correct fix", p.correct, b.correct], ["Wrong fix shipped", p.wrong, b.wrong], ["Held for a human", p.held, b.held]];
+  s.addTable([head, ...body.map(r => [r[0], r[1] + " / " + n, r[2] + " / " + n])].map((r, i) => r.map(t => ({ text: String(t), options: { bold: i === 0, color: i === 0 ? "FFFFFF" : INK, fill: { color: i === 0 ? INK : CARD } } }))),
+    { x: 0.8, y: 4.2, w: 11.7, colW: [5.1, 3.3, 3.3], fontSize: 15, fontFace: "Arial", border: { type: "solid", color: TINT, pt: 1 }, rowH: 0.4 });
+  T(s, "Bugs harvested from Click's history; scored on the maintainers' regression tests, which neither system saw. Same free model (" + ((duel.models || []).join(", ") || "gemini-3.5-flash-lite") + "), same tools, same issue text.",
+    { x: 0.8, y: 5.95, w: 11.7, h: 0.7, fontSize: 13, color: MUTE, valign: "top" });
+  s.addNotes("To test that properly, we harvested " + n + " real bugs from Click's history automatically. Each one has an issue, a green test suite, and the regression test the maintainers wrote with their fix, which we hold back. Then we ran the same free model twice: once as a normal coding agent that writes a test and a fix and grades itself, and once inside Patch Slip. The self-graded agent shipped " + b.wrong + " wrong fixes. Patch Slip shipped " + p.wrong + ". And the test Patch Slip wrote matched what the maintainers actually decided in " + p.intent_match + " of " + p.intent_checked + " cases. When it can't prove a fix, it holds and asks a human.");
+}
+
 // 10 SIE
 s = content("Superlinked SIE in three places");
 shot(s, "metrics.png", 6.0, 1.85, 6.6, 1366 / 768, "Retrieval metrics");
@@ -159,11 +199,11 @@ s.addNotes("SIE does three jobs, all live. Ranking: Qwen3-Reranker put the right
 // 11 Close
 s = pres.addSlide({ masterName: "Cover" });
 s.addText("It can say no", { placeholder: "title" });
-s.addText("Fixes what it proves. Holds what conflicts. Gives up when it doesn't know.", { placeholder: "body" });
+s.addText("CI checks a fix. Patch Slip writes the test CI was missing, then a fix it can prove.", { placeholder: "body" });
 dot(s, 0.8, 1.35, 0.42, "FFFFFF", "white dot"); dot(s, 1.35, 1.35, 0.42, INK, "ink dot");
 T(s, "Try it: proofpatch-review.onrender.com\nCode: github.com/shloksangwan/patch-slip", { x: 0.8, y: 5.9, w: 6.5, h: 0.9, fontSize: 16, color: "FFFFFF" });
 shot(s, "pr-body.png", 7.6, 1.6, 5.1, 800 / 478, "Pull request with evidence");
-s.addNotes("Most coding agents are judged by how often they say fixed. Patch Slip is useful because it can say no. It fixes what it can prove, holds what conflicts, and gives up when it doesn't know. Real repository, real bugs, real tests, a real pull request, and a human approves every change. Thank you. I'm happy to plant another bug if you'd like to pick one.");
+s.addNotes("CI checks a fix. Patch Slip writes the test CI was missing, then a fix it can prove. Most coding agents are judged by how often they say fixed. Patch Slip is useful because it can say no. It fixes what it can prove, holds what conflicts, and gives up when it doesn't know. Real repository, real bugs, real tests, a real pull request, and a human approves every change. Thank you. I'm happy to plant another bug if you'd like to pick one.");
 
 (async () => {
   const out = process.argv[2];

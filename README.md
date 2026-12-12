@@ -7,6 +7,23 @@ Proof: The review record shows the tests and actions actually observed, includin
 
 **Can a patch fix the reported bug and still be wrong to ship?** In Click issue #1831, a developer wanted an unwanted blank line removed from command help. Patch Slip repairs the output. Four focused checks turn green. An existing upstream test then fails because it explicitly requires that blank line. Patch Slip holds the change and shows the maintainer both expectations.
 
+## Finals update 2: the missing test, written first
+
+A semifinal judge pointed out that teams already run a fixed test suite in CI. True, and when a user reports a bug, that suite was green. Patch Slip now starts there.
+
+- **Test first.** With the existing suite green, the agent turns the issue text into one new test. The controller accepts it only if it fails on today's code by an assertion, or by a crash inside the library, while every existing test still passes. Then it is frozen and checksummed, and only then does the repair agent run. The reviewer approves the test and the fix under one hash, and the pull request ships both. Try *Write test first* on a bundled case in the [live app](https://proofpatch-review.onrender.com).
+- **Head-to-head on 12 real Click bugs.** [harvest_cases.py](evaluation/harvest_cases.py) built them from Click's history with no model: the parent commit's source and full suite (green), the issue from GitHub, and the maintainers' own regression test held back for scoring. The same free model (gemini-3.5-flash-lite) and tools ran each issue twice: as a self-graded agent that writes its own test and fix and decides when it is done, and inside Patch Slip. [head_to_head.py](evaluation/head_to_head.py)
+
+| Outcome on 12 bugs | Patch Slip, test first | Self-graded agent |
+|---|---|---|
+| Correct fix | 5 | 3 |
+| **Wrong fix shipped** | **0** | **2** |
+| Held for a human | 7 | 7 |
+
+Patch Slip's frozen test also passed against the maintainers' own fix in 8 of 10 cases, so it asked for the behavior they chose. [Results](evaluation/head-to-head-v1/summary.json)
+
+- **Hardening.** On the hosted demo, code the agent writes cannot read the controller's API keys: the controller marks itself non-dumpable on Linux, and a test proves the difference. Timed-out sandbox containers are now removed. pytest is upgraded to 9.0.3 (pip-audit clean).
+
 ## Finals update: a live repair agent
 
 The original submission is tagged [`submission-2026-12-07`](https://github.com/shloksangwan/patch-slip/tree/submission-2026-12-07). Since then:
@@ -19,7 +36,7 @@ The original submission is tagged [`submission-2026-12-07`](https://github.com/s
 
 **Measured** (gemini-3.5-flash-lite pinned, two rounds, 51 completed agent runs): 44 reached the right decision and 7 gave up and said so. **0 wrong verdicts, 0 test edits accepted.** Per case: #1925 11/11 verified, #2236 11/11, #2581 12/12, #1831 6/6 held (correct), #2500 4/11 verified and the rest abstained. With the agent free to search, repair success was the same with SIE or BM25 ranking (22/25 vs 22/26); SIE's gain shows in ranking (7 of 16 held-out queries first, vs 5). [Raw results](evaluation/agent-compare-v2-code-previews.json) · [Finals pitch](docs/pitch.md)
 
-[View the five-slide judge deck](demo/patch-slip.pdf) or [download the PowerPoint](demo/patch-slip.pptx).
+[View the finals deck](demo/patch-slip-finals.pdf) ([PowerPoint](demo/patch-slip-finals.pptx)) or the [original five-slide deck](demo/patch-slip.pdf).
 
 **Try it online:** [live Command Center](https://proofpatch-review.onrender.com) (click *Run judge demo*; free host, first load can take about a minute to wake) · [recorded evidence report](https://shloksangwan.github.io/patch-slip/) (static, always available).
 
