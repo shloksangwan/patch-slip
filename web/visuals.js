@@ -48,7 +48,7 @@
       ['Load',caseStarted?'Loaded':'Waiting',source?.slice(0,7)||'Git source'],
       ['Reproduce',baseline ? (originalFailed?'Failed as expected':baseline.passed?'Did not fail':'Inconclusive') : 'Waiting',ms(baseline?.seconds)||'unittest'],
       ['Rank',rankState,ms(record?.retrieval_seconds ?? retrieval?.seconds ?? scoring?.seconds)||'Source index'],
-      ['Patch',patchObserved?'Proposed':'Waiting',record?.mode==='model'?'Model edit':'History search'],
+      ['Patch',patchObserved?'Proposed':'Waiting',({model:'Model edit',agent:'LLM agent'})[record?.mode]||'History search'],
       ['Verify',verifyFailed?'Failed':verifyHeld?'Held':verified?'Verified':asked?'Unverified':after.length?'Testing':'Waiting',ms(verificationSecs)||'unittest'],
       ['Guard',guard?.allow?'Passed':guard?(guard.status==='unavailable'?'Unavailable':'Withheld'):decided?'Unrecorded':'Waiting',guard?.status!=='unavailable'&&ms(guardEvent?.data?.seconds)||'Message check'],
       ['Review',review?.decision==='approve'?'Approved':review?.decision==='reject'?'Rejected':verifyHeld||verifyFailed?'Held':asked?'Asked':verified?'Awaiting review':'Waiting',review?.decision?'Receipt':'Maintainer']
