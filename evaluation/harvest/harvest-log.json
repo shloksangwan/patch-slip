@@ -1,0 +1,590 @@
+[
+  {
+    "issue": "3059",
+    "fix_sha": "665736bc85a19a7a2357c071394b4a545617faa3",
+    "kept": false,
+    "reason": "existing suite not green at the parent"
+  },
+  {
+    "issue": "3502",
+    "fix_sha": "ddf20d0673788ebe8ec28b6031a24a36cba92115",
+    "kept": false,
+    "reason": "existing suite not green at the parent"
+  },
+  {
+    "issue": "3449",
+    "fix_sha": "becbde5cf416441627f779e8dd34e57738ee1c1f",
+    "kept": false,
+    "reason": "existing suite not green at the parent"
+  },
+  {
+    "issue": "3487",
+    "fix_sha": "4d3db84b251518e97299a38a5ca4bab3d01873a2",
+    "kept": false,
+    "reason": "existing suite not green at the parent"
+  },
+  {
+    "issue": "3484",
+    "fix_sha": "0baa8db07736fc7ad3d3eed97d4c73b0059c63e1",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "3458",
+    "fix_sha": "7d05a59b9d46a415d85937630d1d812cf477f60a",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "3015",
+    "fix_sha": "32ae2acd3474a57d2450ea849545b2e1258bf76a",
+    "kept": false,
+    "reason": "existing suite not green at the parent"
+  },
+  {
+    "issue": "3277",
+    "fix_sha": "a3321c9ca14ddb951f04ac981f275b0de2f46208",
+    "kept": false,
+    "reason": "existing suite not green at the parent"
+  },
+  {
+    "issue": "3360",
+    "fix_sha": "0551bf53588ae87f462d336f24f853a156fefe3a",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "2809",
+    "fix_sha": "a09c1c655eef3d43181eb46036b66cf058d72df4",
+    "kept": false,
+    "reason": "existing suite not green at the parent"
+  },
+  {
+    "issue": "3105",
+    "fix_sha": "fc6c7c47edd6110b6bd5a1a5297b2035214b0cd1",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "3043",
+    "fix_sha": "19fd4d6e18bc9fce451f92f422696b11169faa57",
+    "kept": false,
+    "reason": "existing suite not green at the parent"
+  },
+  {
+    "issue": "2745",
+    "fix_sha": "3a3e0350b6a2ea3e799440d48e779acabcf44de9",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "2790",
+    "fix_sha": "1241abaed4e441582a21f4bf90c8482de02b92df",
+    "kept": false,
+    "reason": "existing suite not green at the parent"
+  },
+  {
+    "issue": "2012",
+    "fix_sha": "4e4c7a69b7953ccb8c14e92368ca65d9525f1d2b",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "2836",
+    "fix_sha": "39413d9b1d782317e72e82ec09d437bef8359078",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "3111",
+    "fix_sha": "c653ec820093ed1dda41aae8d35bff7834b0344a",
+    "kept": false,
+    "reason": "existing suite not green at the parent"
+  },
+  {
+    "issue": "3121",
+    "fix_sha": "546f2851f414b07413777ebcae89b2c21a685252",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "2993",
+    "fix_sha": "d8e987eae723fbb0ccc355d125d0e179a1bf5fd8",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "3136",
+    "fix_sha": "aaf99a3ee6935f321f755bc7c5717a91d321cd39",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "3084",
+    "fix_sha": "955ca492a6b9e8de0660dae1c415568ca6f9c4b3",
+    "kept": false,
+    "reason": "hidden tests do not fail on the parent"
+  },
+  {
+    "issue": "3065",
+    "fix_sha": "5fc3423ae54990cec5a8b41d2c7b489da41475b0",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "2514",
+    "fix_sha": "06847da9126a99c88bf347adf213d33bfe4e4af2",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "2703",
+    "fix_sha": "a1235aacb1be55dc66ddcfefbf64dec44b6ab54d",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "2911",
+    "fix_sha": "f2ae679984c3dfaa0c7639686cd793f59eb4d9b8",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "2971",
+    "fix_sha": "1b0e19f50595a07957bd96a600c37cd44b7e0cc3",
+    "kept": true,
+    "reason": "738 existing tests green; hidden tests fail then pass"
+  },
+  {
+    "issue": "2939",
+    "fix_sha": "93c6966eb3a575c2b600434d1cc9f4b3aee505ac",
+    "kept": true,
+    "reason": "738 existing tests green; hidden tests fail then pass"
+  },
+  {
+    "issue": "2787",
+    "fix_sha": "80efdf6c10c51884416d11b3b575f61157af77fa",
+    "kept": false,
+    "reason": "hidden tests do not fail on the parent"
+  },
+  {
+    "issue": "2682",
+    "fix_sha": "f3a4363d1e8383df496adb31f2a6ed037f85380c",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "2906",
+    "fix_sha": "ac6a2acfdb4550c35ce69ce54db502ba96c96324",
+    "kept": true,
+    "reason": "730 existing tests green; hidden tests fail then pass"
+  },
+  {
+    "issue": "2894",
+    "fix_sha": "4fd2fea0db423d242aedcae0a5f664efe0a93484",
+    "kept": true,
+    "reason": "719 existing tests green; hidden tests fail then pass"
+  },
+  {
+    "issue": "2817",
+    "fix_sha": "88328fc8743d43566081d9f17acad5f5552f5a87",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "2621",
+    "fix_sha": "4271fe283dc9365563aebb369ada8d20eee015a8",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "2746",
+    "fix_sha": "1787497713fa389435ed732c9b26274c3cdc458d",
+    "kept": true,
+    "reason": "611 existing tests green; hidden tests fail then pass"
+  },
+  {
+    "issue": "2396",
+    "fix_sha": "380008389b32ca2b7de7c73f670a9eee1562004e",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "2695",
+    "fix_sha": "1b524bb30d0bd39528369c7029b9296e7663cf19",
+    "kept": true,
+    "reason": "602 existing tests green; hidden tests fail then pass"
+  },
+  {
+    "issue": "2356",
+    "fix_sha": "1a4d8c1bb1e8f8e214ede7223bd2c05dc2ce006a",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "2606",
+    "fix_sha": "afc86c748c214939e2293ec00879d85293bcd9fa",
+    "kept": false,
+    "reason": "hidden tests do not pass with the maintainers' fix"
+  },
+  {
+    "issue": "2632",
+    "fix_sha": "bf1e8be90c46428f8bf8b45f295af80cfaf2e188",
+    "kept": true,
+    "reason": "590 existing tests green; hidden tests fail then pass"
+  },
+  {
+    "issue": "2705",
+    "fix_sha": "d83868aefcaffd876c0bfd67d32b9ec6a03d65d1",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "2500",
+    "fix_sha": "61f8101f4e0d02cb902ef17853fa35ad88185265",
+    "kept": true,
+    "reason": "589 existing tests green; hidden tests fail then pass"
+  },
+  {
+    "issue": "2697",
+    "fix_sha": "3f91d2154ebc47651f0cd9798250a03821473521",
+    "kept": true,
+    "reason": "588 existing tests green; hidden tests fail then pass"
+  },
+  {
+    "issue": "2558",
+    "fix_sha": "20280d4f76928db0617fbc4c0059fabb42b8d77e",
+    "kept": false,
+    "reason": "hidden tests do not fail on the parent"
+  },
+  {
+    "issue": "2416",
+    "fix_sha": "7ed114f89a5997736c372faa0fa3b12d2bba377a",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "2380",
+    "fix_sha": "422e211018e9ef8ff9a840878464d35c4c6519ac",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "2368",
+    "fix_sha": "589ca314ae8d200ff55263a2c49c8ae6341866f3",
+    "kept": true,
+    "reason": "579 existing tests green; hidden tests fail then pass"
+  },
+  {
+    "issue": "2332",
+    "fix_sha": "0de3704747c1399d019f1d94caeefe20123b6ef0",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "2246",
+    "fix_sha": "daa2d8e44332f66f09be83a9872218fde318bb8d",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "2146",
+    "fix_sha": "8d7f03dac8739afed890af0c0921965786c5e83c",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "2168",
+    "fix_sha": "e0033315510510acdba14e880a361ccca091fb4b",
+    "kept": true,
+    "reason": "559 existing tests green; hidden tests fail then pass"
+  },
+  {
+    "issue": "2124",
+    "fix_sha": "7d3a871eb71694e99438254686c139122bc4be64",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "2131",
+    "fix_sha": "46b78bcb80ac4f81e3248a83725c6f0adcc1089a",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "2195",
+    "fix_sha": "3699bcccbad2073e307837a8f8d389bf2530f871",
+    "kept": false,
+    "reason": "hidden tests do not pass with the maintainers' fix"
+  },
+  {
+    "issue": "2157",
+    "fix_sha": "4f7b255f70a4954077f282090e7059b8b7ead42d",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "2149",
+    "fix_sha": "39ee8b0580ee48c43801feaa0c9a5b454a3e0e19",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "1978",
+    "fix_sha": "40830087dd9e9023dbcf75befe0ca9056127a064",
+    "kept": true,
+    "reason": "555 existing tests green; hidden tests fail then pass"
+  },
+  {
+    "issue": "2099",
+    "fix_sha": "280827938a505b2a380ee96b16d2f431605bad83",
+    "kept": true,
+    "reason": "509 existing tests green; hidden tests fail then pass"
+  },
+  {
+    "issue": "2106",
+    "fix_sha": "df114b1eb791dfa1175d138f3a2108bba9bca080",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "2092",
+    "fix_sha": "f31d564ff26532151b6e45f2be163ceea247a440",
+    "kept": false,
+    "reason": "hidden tests do not pass with the maintainers' fix"
+  },
+  {
+    "issue": "2088",
+    "fix_sha": "c8ca29bd3581d3c5e36ea0254f6c8cf0bf6c40c4",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "2001",
+    "fix_sha": "aa6f36017e5132836ea8679a4143a08944fa5c8c",
+    "kept": true,
+    "reason": "508 existing tests green; hidden tests fail then pass"
+  },
+  {
+    "issue": "2085",
+    "fix_sha": "f82ee1ff81bd466493d8746a0146065c306da747",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "2072",
+    "fix_sha": "3d029e03eb2a793c64166cb1b690cd63e42461af",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "1921",
+    "fix_sha": "986f322e435fac5e1fb8505d3683c8a224c18b06",
+    "kept": false,
+    "reason": "hidden tests do not fail on the parent"
+  },
+  {
+    "issue": "1929",
+    "fix_sha": "91e388027d2270966e5a75e7a55b8cea3becc66b",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "1969",
+    "fix_sha": "8967b81b69958c4607a72769c38dbda80d6d7606",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "1925",
+    "fix_sha": "ee56925bc4f5451a125317e183f498e8bd1aecb3",
+    "kept": true,
+    "reason": "486 existing tests green; hidden tests fail then pass"
+  },
+  {
+    "issue": "1889",
+    "fix_sha": "985ca1651be08747ce713eb52568f8c8a932131f",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "1895",
+    "fix_sha": "0db91e220517c767e1e81fd37d1dd7ce83fa77b7",
+    "kept": true,
+    "reason": "484 existing tests green; hidden tests fail then pass"
+  },
+  {
+    "issue": "1903",
+    "fix_sha": "83af9bb52ef2d6865fb2d4543e45b59fd7108f0a",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "1871",
+    "fix_sha": "dcd991d986d43c4f12cc838c4008dfafc015c21d",
+    "kept": true,
+    "reason": "481 existing tests green; hidden tests fail then pass"
+  },
+  {
+    "issue": "1101",
+    "fix_sha": "0d01686fe6be5c335f50098a06b7e847a2753452",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "1568",
+    "fix_sha": "043511294a9eec59d08e64c351621e790ae74b76",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "665",
+    "fix_sha": "4aff02676c0d9628e095731c124b647ed256ee5a",
+    "kept": false,
+    "reason": "hidden tests do not pass with the maintainers' fix"
+  },
+  {
+    "issue": "848",
+    "fix_sha": "ad2482bf696df25025ee78fb81a8cf91256af6a5",
+    "kept": true,
+    "reason": "458 existing tests green; hidden tests fail then pass"
+  },
+  {
+    "issue": "1831",
+    "fix_sha": "bc21607df91d6c18f8c1054b82a59127cd17f0ea",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "1749",
+    "fix_sha": "1cb86096124299579156f2c983efe05585f1a01b",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "1597",
+    "fix_sha": "244d914364e447175549dab8c2414cdb73d86a3c",
+    "kept": true,
+    "reason": "447 existing tests green; hidden tests fail then pass"
+  },
+  {
+    "issue": "1271",
+    "fix_sha": "43d1bcf2011cd6b8a8004550ab9d86f7a51c61f1",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "395",
+    "fix_sha": "a9711c50be5ee37104068b309431c5ab02968b8f",
+    "kept": true,
+    "reason": "440 existing tests green; hidden tests fail then pass"
+  },
+  {
+    "issue": "1732",
+    "fix_sha": "32eec714347a47e15cd2f009674dc591d4064401",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "1692",
+    "fix_sha": "b964c1e2cba3915983a6e2f5fcb7f489acd9b33f",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "1082",
+    "fix_sha": "17a82fc9255ed52f42bb84d9a6649780d8438bdc",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "1548",
+    "fix_sha": "54102a439da9da4a2c84cd893b12020865b9afd3",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "472",
+    "fix_sha": "25a88794c10bb35e62802171af6346f9791da0f7",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "1605",
+    "fix_sha": "0c1f7f096a3399d50da22856890f1e42b365344a",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "1446",
+    "fix_sha": "27ec93877b7b93094dba967c636a290807b511b3",
+    "kept": true,
+    "reason": "361 existing tests green; hidden tests fail then pass"
+  },
+  {
+    "issue": "1339",
+    "fix_sha": "3f17cd89df636e897cba571f77afd6d80154d604",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "1100",
+    "fix_sha": "75b708a157b9de67e46d428795ad187097513f4e",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "1272",
+    "fix_sha": "73ed951779e12ab49480c730a13d7201a01c3ca0",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "1538",
+    "fix_sha": "f1a41de495c57cc85230aa6dbf15ee863220409f",
+    "kept": true,
+    "reason": "317 existing tests green; hidden tests fail then pass"
+  },
+  {
+    "issue": "1475",
+    "fix_sha": "190b86b37e4c76af638575c81671f670874265a3",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "1178",
+    "fix_sha": "32ddbb11f210dd679439241c6619cad8bcafca67",
+    "kept": true,
+    "reason": "299 existing tests green; hidden tests fail then pass"
+  },
+  {
+    "issue": "1629",
+    "fix_sha": "9537f4c17a1ba00184d7517b835c221715114e63",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "1422",
+    "fix_sha": "4a337ea913515e8e98e425d70701ea4fb091830e",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "1590",
+    "fix_sha": "ce23ce8e9ff407da7411b8d28555eb3004aa37ef",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  },
+  {
+    "issue": "1465",
+    "fix_sha": "7de47088cd87a14f0099bc5cae6b773f781a8c53",
+    "kept": true,
+    "reason": "285 existing tests green; hidden tests fail then pass"
+  },
+  {
+    "issue": "1525",
+    "fix_sha": "a0c73dc3b6ec02f734781bab5bb9647acceacb23",
+    "kept": false,
+    "reason": "changelog entry does not describe a bug fix"
+  }
+]

@@ -130,3 +130,26 @@ class WriteTestFirst(unittest.TestCase):
         result = self.run_script([reply(("give_up", {"reason": "no expected result stated"}))])
         self.assertEqual(result["status"], "abstained")
         self.assertNotIn("repro_test", result)
+
+
+class SelfGradedBaseline(unittest.TestCase):
+    def solve(self, script):
+        from proofpatch import baseline
+        replies = iter(script)
+        with mock.patch.dict(os.environ, {"PROOFPATCH_CONTAINER": "1", "LLM_API_KEY": "test"}), \
+                mock.patch.object(baseline, "call_llm", lambda messages, model, tools=None, system=None: next(replies)), \
+                mock.patch.object(baseline.engine, "execute_tests",
+                                  lambda tree, backend, stage, real=baseline.engine.execute_tests: real(tree, "local", stage)):
+            return baseline.solve(ROOT / "cases" / "empty-default", "lexical")
+
+    def test_real_fix_passes_hidden_tests(self):
+        r = self.solve([reply(("write_test", {"code": REPRO})),
+                        reply(("edit_source", {"path": "src/click/core.py", "old": OLD, "new": FIX})),
+                        reply(("run_tests", {})), reply(("done", {"summary": "fixed"}))])
+        self.assertTrue(r["claimed"] and r["existing"]["passed"] and r["heldout"]["passed"])
+
+    def test_claimed_fix_is_scored_by_hidden_tests_not_by_the_agent(self):
+        r = self.solve([reply(("write_test", {"code": REPRO.replace("assertIn", "assertNotIn")})),
+                        reply(("done", {"summary": "fixed"}))])
+        self.assertTrue(r["claimed"])
+        self.assertFalse(r["heldout"]["passed"])

@@ -1,0 +1,16 @@
+{
+  "id": "click-2971",
+  "title": "Error hint shows env var when one doesn't exist",
+  "summary": "#2696 added the environment variable to the error hint when `show_envvar` is set. However, it does not check to see if an `envvar` exists.\n\nclick-test.py\n```python\nimport click\n\n@click.command()\n@click.option(\"--foo\", envvar=\"FOO\", show_envvar=True, type=click.types.BOOL)\n@click.option(\"--bar\", show_envvar=True, type=click.types.INT)\ndef main(foo: bool, bar: int) -> None:\n    print(f\"{foo=} {bar=}\")\n\nif __name__ == '__main__':\n    main()\n```\n\nExamples of running this file where each argument is invalid. And one example of the help output.\n```\n$ python ./click-test.py --bar aaa\nUsage: click-test.py [OPTIONS]\nTry 'click-test.py --help' for help.\n\nError: Invalid value for '--bar' (env var: 'None'): 'aaa' is not a valid integer.\n$ python ./click-test.py --foo aaa\nUsage: click-test.py [OPTIONS]\nTry 'click-test.py --help' for help.\n\nError: Invalid value for '--foo' (env var: 'FOO'): 'aaa' is not a valid boolean.\n$ python ./click-test.py --help\nUsage: click-test.py [OPTIONS]\n\nOptions:\n  --foo BOOLEAN  [env var: FOO]\n  --bar INTEGER\n  --help         Show this message and exit.\n```\n\nI would expect the error hint for `--bar` to act like the help output by not displaying any information about an environment variable.\n\nEnvironment:\n\n- Python version: 3.10.12\n- Click version: 8.2.1",
+  "upstream": "https://github.com/pallets/click",
+  "issue_url": "https://github.com/pallets/click/issues/2971",
+  "base_sha": "499bbeea64fbc251ece62188bcee185bfcec2316",
+  "fix_sha": "1b0e19f50595a07957bd96a600c37cd44b7e0cc3",
+  "previous_sha": "",
+  "expected_files": [
+    "src/click/core.py"
+  ],
+  "upstream_package_path": "src/click/",
+  "license": "BSD-3-Clause",
+  "provenance": "Harvested by evaluation/harvest_cases.py: parent of the fix commit, Click's own tests."
+}

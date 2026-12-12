@@ -1,0 +1,16 @@
+{
+  "id": "click-2746",
+  "title": "`flag_value` is not taken into account with `envvar`",
+  "summary": "When using the ~~--debug option~~ `DEBUG` environment variable in the sample command, the debug value is not correctly set (`flag_value`). It is expected to be either `logging.DEBUG` or `None`, but it seems to be getting the integer value directly from the environment variable.\r\n\r\nSample:\r\n\r\n```python\r\nimport logging\r\nimport os\r\nimport sys\r\n\r\nimport click\r\n\r\n\r\n# Works as expected\r\n# sys.argv = ['', '--debug']\r\n\r\n# Does not work as expected\r\n# os.environ['DEBUG'] = '1'\r\n\r\n@click.command()\r\n@click.option('--debug', is_flag=True, flag_value=logging.DEBUG, envvar='DEBUG')\r\ndef sample(debug):\r\n    click.echo(f\"DEBUG: {debug}\")\r\n    assert debug in [logging.DEBUG, None], f\"Invalid debug value: {debug} - expected >{logging.DEBUG}< or None\"\r\n\r\n\r\nif __name__ == '__main__':\r\n    sample()\r\n\r\n```\r\n\r\nThere is no different in using `os.environ` or  `DEBUG=1 python cli.py`.\r\n\r\n`DEBUG=8 python cli.py` prints out: `8`\r\n\r\nEnvironment:\r\n\r\n- Python version: 3.12.4\r\n- Click version: 8.1.7",
+  "upstream": "https://github.com/pallets/click",
+  "issue_url": "https://github.com/pallets/click/issues/2746",
+  "base_sha": "380008389b32ca2b7de7c73f670a9eee1562004e",
+  "fix_sha": "1787497713fa389435ed732c9b26274c3cdc458d",
+  "previous_sha": "",
+  "expected_files": [
+    "src/click/core.py"
+  ],
+  "upstream_package_path": "src/click/",
+  "license": "BSD-3-Clause",
+  "provenance": "Harvested by evaluation/harvest_cases.py: parent of the fix commit, Click's own tests."
+}

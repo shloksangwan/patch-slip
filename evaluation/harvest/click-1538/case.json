@@ -1,0 +1,16 @@
+{
+  "id": "click-1538",
+  "title": "Improvement for show_default showing in case of a flag the name instead of True/False",
+  "summary": "First to say: It's not a bug ... it's (in my opinion) a reasonable improvement.\r\n\r\n### Expected Behavior\r\n\r\nThat's how the boolean flag is configured:\r\n\r\n```python\r\n@click.option('--cache/--no-cache', default=False, show_default=True,\r\n              help=\"Enable/Diable the cache.\")\r\n```\r\nUsing the --help you see following (just the line of interest):\r\n\r\n```\r\n--cache / --no-cache        Enable/Diable the cache.  [default: False]\r\n```\r\n\r\nbut preferable woud be:\r\n\r\n```\r\n--cache / --no-cache        Enable/Diable the cache.  [default: no-cache]\r\n```\r\n\r\nIt's clear to me that this works for --cache/--no-cache like flags only.\r\n\r\n### Actual Behavior\r\n\r\nThe output is as documented by the API the default **value** (*not the name*) which is for a boolean True or False.\r\n\r\n### Environment\r\n\r\n* Python version: 3.8.1\r\n* Click version: 7.0",
+  "upstream": "https://github.com/pallets/click",
+  "issue_url": "https://github.com/pallets/click/issues/1538",
+  "base_sha": "4e0dd2bf848bd7fc8ac4311d19e5fb81f5b84f7f",
+  "fix_sha": "f1a41de495c57cc85230aa6dbf15ee863220409f",
+  "previous_sha": "",
+  "expected_files": [
+    "src/click/core.py"
+  ],
+  "upstream_package_path": "src/click/",
+  "license": "BSD-3-Clause",
+  "provenance": "Harvested by evaluation/harvest_cases.py: parent of the fix commit, Click's own tests."
+}

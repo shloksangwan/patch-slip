@@ -1,0 +1,16 @@
+{
+  "id": "click-2695",
+  "title": "show envvar in error hint",
+  "summary": "```py\r\n@click.command()\r\n@click.option('--a', required=True, envvar=\"b\", show_envvar=True)\r\ndef f(a): ...\r\nf()\r\n```\r\nHere I would want the error message to show the env var.",
+  "upstream": "https://github.com/pallets/click",
+  "issue_url": "https://github.com/pallets/click/issues/2695",
+  "base_sha": "0e0c00324a5af35f8995c7ff88df67b0f5594a58",
+  "fix_sha": "1b524bb30d0bd39528369c7029b9296e7663cf19",
+  "previous_sha": "",
+  "expected_files": [
+    "src/click/core.py"
+  ],
+  "upstream_package_path": "src/click/",
+  "license": "BSD-3-Clause",
+  "provenance": "Harvested by evaluation/harvest_cases.py: parent of the fix commit, Click's own tests."
+}

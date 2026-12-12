@@ -1,0 +1,16 @@
+{
+  "id": "click-1178",
+  "title": "resultcallback is not being called when invoke_without_command=True",
+  "summary": "I have a group-command (called `groupcmd`) which I would like the user to be able to invoke without having to specify a subcommand. I also have a resultcallback (via `@groupcmd.resultcallback`) which I would like to call after the group-command finishes for processing errors and logging them to file. \r\n\r\nIf I set `invoke_without_command=True` inside of the `@click.group` definition, then the resultcallback does not get called. \r\n\r\nI am using click 6.6 on python 2.7.12",
+  "upstream": "https://github.com/pallets/click",
+  "issue_url": "https://github.com/pallets/click/issues/1178",
+  "base_sha": "28154558840b43864acc688ed9248db1c4007a12",
+  "fix_sha": "32ddbb11f210dd679439241c6619cad8bcafca67",
+  "previous_sha": "",
+  "expected_files": [
+    "src/click/core.py"
+  ],
+  "upstream_package_path": "src/click/",
+  "license": "BSD-3-Clause",
+  "provenance": "Harvested by evaluation/harvest_cases.py: parent of the fix commit, Click's own tests."
+}

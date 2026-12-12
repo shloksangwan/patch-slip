@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TEST_ARGS = ["-B", "-m", "unittest", "discover", "-s", "tests", "-v"]
-DOCKER_IMAGE = "python:3.11-slim"
+DOCKER_IMAGE = os.getenv("PROOFPATCH_TEST_IMAGE", "python:3.11-slim")
 
 
 class Refused(ValueError):
@@ -120,9 +120,11 @@ PYTEST_ARGS = ["-B", "-m", "pytest", "--tb=short"]
 def execute_tests(tree, backend, stage):
     pytest = (tree / "pytest.ini").is_file()  # the Break-it playground runs Click's own pytest suite
     folder = "compatibility" if stage.startswith("compat_") else "tests_heldout" if stage == "heldout" else "tests"
-    test_args = PYTEST_ARGS if pytest else [folder if value == "tests" else value for value in TEST_ARGS]
+    test_args = [*PYTEST_ARGS, folder] if pytest else [folder if value == "tests" else value for value in TEST_ARGS]
+    name = None
     if backend == "docker":
-        command = ["docker", "run", "--rm", "--pull=never", "--network=none",
+        name = "patchslip-" + hashlib.sha256(os.urandom(16)).hexdigest()[:16]
+        command = ["docker", "run", "--rm", "--name", name, "--pull=never", "--network=none",
                    "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
                    "--pids-limit=64", "--memory=512m", "--cpus=1",
                    "--tmpfs", "/tmp:rw,noexec,nosuid,size=32m", "--user", "65534:65534",
@@ -136,10 +138,12 @@ def execute_tests(tree, backend, stage):
     start = time.perf_counter()
     try:
         proc = subprocess.run(command, cwd=tree, env=env, stdout=subprocess.PIPE,
-                              stderr=subprocess.STDOUT, timeout=45, text=True, errors="replace")
+                              stderr=subprocess.STDOUT, timeout=int(os.getenv("PROOFPATCH_TEST_TIMEOUT", "45")), text=True, errors="replace")
         output, code = proc.stdout, proc.returncode
     except (OSError,subprocess.TimeoutExpired) as err:
         output, code = str(err), 125
+        if name:  # killing the docker client leaves the container running; remove it
+            subprocess.run(["docker", "rm", "-f", name], capture_output=True, timeout=30)
     output = output.replace(str(tree.resolve()), "<case>").replace(str(tree), "<case>")
     if pytest:
         summary = re.findall(r"(\d+) (passed|failed|error)", output.splitlines()[-1] if output.strip() else "")
@@ -227,6 +231,8 @@ def repro_failure(check):
         return False, "The new test passed, so it does not reproduce the issue."
     if any("test_issue_repro" not in l for l in bad):
         return False, "An existing test failed; the new test must not disturb the current suite."
-    if any(l.endswith("ERROR") or l.startswith("ERROR") for l in bad) or "AssertionError" not in out:
+    asserted = "AssertionError" in out or re.search(r"^FAILED \S+ - (assert|AssertionError)", out, re.M) \
+        or re.search(r"^E\s+assert ", out, re.M)
+    if any(l.endswith("ERROR") or l.startswith("ERROR") for l in bad) or not asserted:
         return False, "The new test crashed instead of failing an assertion about the reported behavior."
     return True, f"{len(bad)} new test(s) fail by assertion; all existing tests still pass."

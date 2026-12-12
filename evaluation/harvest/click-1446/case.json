@@ -1,0 +1,16 @@
+{
+  "id": "click-1446",
+  "title": "Use difflib for potential suggestions in cli error messages",
+  "summary": "Currently click only does startswith match at https://github.com/pallets/click/blob/6c454c88b76f7a0be396dba72513bd316cd141e6/click/parser.py#L328-L329 so a typo like using `--boun` suggests `--bount` but using `--bound` doesn't make any suggestions. Using [difflib.get_close_matches](https://docs.python.org/3/library/difflib.html#difflib.get_close_matches) could get better suggestions and nearest matches.\r\n\r\nSample implementation : https://github.com/tirkarthi/click/tree/difflib-suggestions\r\n\r\n```python\r\nimport click\r\n\r\n@click.option(\"--count\")\r\n@click.option(\"--bount\")\r\n@click.command()\r\ndef cli(count, bount):\r\n    click.echo(f\"count = {count}, bount = {bount}\")\r\n\r\nif __name__ == \"__main__\":\r\n    cli()\r\n```\r\n\r\n```shell\r\npython sample.py --boun 1 \r\nUsage: sample.py [OPTIONS]\r\nTry \"sample.py --help\" for help.\r\n\r\nError: no such option: --boun  Did you mean --bount?\r\n```\r\n\r\n```shell\r\npython sample.py --bound 1\r\nUsage: sample.py [OPTIONS]\r\nTry \"sample.py --help\" for help.\r\n\r\nError: no such option: --bound\r\n```\r\n\r\nUsing `--bound` with `difflib.get_close_matches`\r\n\r\n```shell\r\npython sample.py --bound 1\r\nUsage: sample.py [OPTIONS]\r\nTry \"sample.py --help\" for help.\r\n\r\nError: no such option: --bound  (Possible options: --bount, --count)\r\n```\r\n\r\nUsing `--counter` with `difflib.get_close_matches`\r\n\r\n```shell\r\npython sample.py --counter 1\r\nUsage: sample.py [OPTIONS]\r\nTry \"sample.py --help\" for help.\r\n\r\nError: no such option: --counter  (Possible options: --count, --bount)\r\n```",
+  "upstream": "https://github.com/pallets/click",
+  "issue_url": "https://github.com/pallets/click/issues/1446",
+  "base_sha": "7147f41d0fd6676a8c0410875f43250dc8e54dc8",
+  "fix_sha": "27ec93877b7b93094dba967c636a290807b511b3",
+  "previous_sha": "",
+  "expected_files": [
+    "src/click/parser.py"
+  ],
+  "upstream_package_path": "src/click/",
+  "license": "BSD-3-Clause",
+  "provenance": "Harvested by evaluation/harvest_cases.py: parent of the fix commit, Click's own tests."
+}

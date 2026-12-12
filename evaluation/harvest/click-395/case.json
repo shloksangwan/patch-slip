@@ -1,0 +1,16 @@
+{
+  "id": "click-395",
+  "title": "Allow custom retainable temporary directories in CLIRunner.isolated_filesystem",
+  "summary": "I would like to propose two changes to `CLIRunner.isolated_filesystem`, which I believe would significantly improve the experience of debugging tests using it:\n1. Add an argument that allows users to specify the temporary directory.\n2. Add an argument indicating that the temporary directory shouldn't be deleted (if an exception occurs).\n\nThe current behavior of `isolated_filesystem` of creating a random temporary directory without allowing specifying a specific directory or even a (partial) name and deleting it no matter what, makes it impossible to inspect the directory in case of test failures to gather more information. Even if the directory wouldn't be deleted, it's difficult to find.\n\nBy allowing the user to define a temporary directory, it's possible to take advantage of mechanisms such as [py.test's `tmpdir` fixture](http://pytest.org/latest/tmpdir.html) or other systems to separate setup code from the actual test and to make the directory known to the user for inspection.",
+  "upstream": "https://github.com/pallets/click",
+  "issue_url": "https://github.com/pallets/click/issues/395",
+  "base_sha": "90a6c78ae574de35d3783e0d575b688a12f09a3d",
+  "fix_sha": "a9711c50be5ee37104068b309431c5ab02968b8f",
+  "previous_sha": "",
+  "expected_files": [
+    "src/click/testing.py"
+  ],
+  "upstream_package_path": "src/click/",
+  "license": "BSD-3-Clause",
+  "provenance": "Harvested by evaluation/harvest_cases.py: parent of the fix commit, Click's own tests."
+}

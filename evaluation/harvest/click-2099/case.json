@@ -1,0 +1,16 @@
+{
+  "id": "click-2099",
+  "title": "No way to alter dynamic default value help text representation",
+  "summary": "Before 78a62b37c956e71b32689a0d5c75a684aa9ab56d it was possible to pass a default value in a form of a callable object with `__str__` defined. An object's string representation made its way to the help text - a behavior which was actually a feature. Now it's always just `(dynamic)` which is fine for simple functions, but not very useful and limiting in case of callable objects. To showcase that this can be actually a useful feature, an example:\r\n\r\n```py\r\nclass EnvDefault:\r\n    \"\"\"A default which shows the actual value of an environment variable\r\n    in the help text. This is different from envvar=.\r\n    \"\"\"\r\n    def __init__(self, envvar, default):\r\n        self.envvar = envvar\r\n        self.default = default\r\n    def __call__(self):\r\n        return os.environ.get(self.envvar, self.default)\r\n    def __str__(self):\r\n        return str(self())\r\n```",
+  "upstream": "https://github.com/pallets/click",
+  "issue_url": "https://github.com/pallets/click/issues/2099",
+  "base_sha": "08a825d2fcc2d7704b883a97227d6e89839c6a12",
+  "fix_sha": "280827938a505b2a380ee96b16d2f431605bad83",
+  "previous_sha": "",
+  "expected_files": [
+    "src/click/core.py"
+  ],
+  "upstream_package_path": "src/click/",
+  "license": "BSD-3-Clause",
+  "provenance": "Harvested by evaluation/harvest_cases.py: parent of the fix commit, Click's own tests."
+}

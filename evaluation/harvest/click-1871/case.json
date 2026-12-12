@@ -1,0 +1,16 @@
+{
+  "id": "click-1871",
+  "title": "`HelpFormatter.write_text()` is not using all the available line width",
+  "summary": "`HelpFormatter.write_text()` uses the function `wrap_text(text, width, initial_indent, ...)` internally. This function expects `width` to be the line width **including** the eventual indentation. `HelpFormatter.write_text()` gets this wrong and passes `self.width - self.current_indent` instead of just `self.width`.",
+  "upstream": "https://github.com/pallets/click",
+  "issue_url": "https://github.com/pallets/click/issues/1871",
+  "base_sha": "5215fc1030ed911c0c67b18e2fcad95fc173dd0e",
+  "fix_sha": "dcd991d986d43c4f12cc838c4008dfafc015c21d",
+  "previous_sha": "",
+  "expected_files": [
+    "src/click/formatting.py"
+  ],
+  "upstream_package_path": "src/click/",
+  "license": "BSD-3-Clause",
+  "provenance": "Harvested by evaluation/harvest_cases.py: parent of the fix commit, Click's own tests."
+}

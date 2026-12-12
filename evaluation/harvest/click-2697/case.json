@@ -1,0 +1,16 @@
+{
+  "id": "click-2697",
+  "title": "Broken message about invalid argument value for template \"File ... is a directory\"",
+  "summary": "**User Actions**\r\n```sh\r\nmkdir $'my\\ndir'\r\nmy-tool $'my\\ndir'\r\n```\r\n\r\n**Expected Output**\r\n```\r\nInvalid value for 'PATH': File 'my\\ndir' is a directory.\r\n```\r\n\r\n\r\n**Actual Output**\r\n```\r\nInvalid value for 'PATH': File 'my\r\ndir' is a directory.\r\n```\r\n\r\n\r\n**Code**\r\n```python\r\nfrom pathlib import Path\r\nfrom typing import Annotated\r\n\r\nimport typer\r\n\r\n\r\ndef main(path: Annotated[Path, typer.Argument(dir_okay=False)]) -> None:\r\n    pass\r\n\r\n\r\nif __name__ == '__main__':\r\n    typer.run(main)\r\n```\r\n\r\n**Cause**\r\nYou clearly forgot `!r` on [this](https://github.com/pallets/click/blob/f8857cb03268b5b952b88b2acb3e11d9f0f7b6e4/src/click/types.py#L896) line and are using quotes instead.\r\n\r\nJust compare these lines in [click.types](https://github.com/pallets/click/blob/f8857cb03268b5b952b88b2acb3e11d9f0f7b6e4/src/click/types.py#L870-L928):\r\n```python\r\n_(\"{name} {filename!r} does not exist.\").format(\r\n_(\"{name} {filename!r} is a file.\").format(\r\n_(\"{name} '{filename}' is a directory.\").format(\r\n_(\"{name} {filename!r} is not readable.\").format(\r\n_(\"{name} {filename!r} is not writable.\").format(\r\n_(\"{name} {filename!r} is not executable.\").format(\r\n```",
+  "upstream": "https://github.com/pallets/click",
+  "issue_url": "https://github.com/pallets/click/issues/2697",
+  "base_sha": "e88c11239971d309744fd3f9139259f64787f45a",
+  "fix_sha": "3f91d2154ebc47651f0cd9798250a03821473521",
+  "previous_sha": "",
+  "expected_files": [
+    "src/click/types.py"
+  ],
+  "upstream_package_path": "src/click/",
+  "license": "BSD-3-Clause",
+  "provenance": "Harvested by evaluation/harvest_cases.py: parent of the fix commit, Click's own tests."
+}

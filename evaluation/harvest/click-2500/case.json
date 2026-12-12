@@ -1,0 +1,16 @@
+{
+  "id": "click-2500",
+  "title": "Empty string default values are not displayed",
+  "summary": "If an option has a default value of `\"\"`, the `show_default` option does not display anything. \r\n\r\nReproducible example:\r\n```\r\nimport click\r\n\r\n@click.group()\r\ndef test_cli() -> None:\r\n    pass \r\n\r\n\r\n@test_cli.command(help=\"Test CLI\")\r\n@click.option(\"--test_value\", type=str, default=\"\", show_default=True)\r\ndef test_function(\r\n    test_value: str\r\n) -> None:\r\n    print(test_value)\r\n\r\n\r\n@click.group()\r\ndef cli() -> None:\r\n    pass\r\n\r\n\r\ncli.add_command(test_cli)\r\ncli()\r\n```\r\n\r\nExpected to see a default displayed. Actual behavior:\r\n<img width=\"653\" alt=\"image\" src=\"https://user-images.githubusercontent.com/53453358/235223998-5e387b8b-45ac-41bd-af56-59ac177991fc.png\">\r\n\r\nEnvironment:\r\n\r\n- Python version: 3.11.3\r\n- Click version: 8.0.3",
+  "upstream": "https://github.com/pallets/click",
+  "issue_url": "https://github.com/pallets/click/issues/2500",
+  "base_sha": "c021f05c838c1d0401ebc340d1de9b663c7fb578",
+  "fix_sha": "61f8101f4e0d02cb902ef17853fa35ad88185265",
+  "previous_sha": "",
+  "expected_files": [
+    "src/click/core.py"
+  ],
+  "upstream_package_path": "src/click/",
+  "license": "BSD-3-Clause",
+  "provenance": "Harvested by evaluation/harvest_cases.py: parent of the fix commit, Click's own tests."
+}

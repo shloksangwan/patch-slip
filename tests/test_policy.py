@@ -36,3 +36,21 @@ class PolicyTests(unittest.TestCase):
             result = run(engine.ROOT/"cases/boolean-option",strategy="model",backend="local")
         self.assertEqual(result["status"], "blocked")
         self.assertEqual(result["checks"], [])
+
+
+class ReproGate(unittest.TestCase):
+    def check(self, output, code=1):
+        from proofpatch.engine import repro_failure
+        return repro_failure({"returncode": code, "output": output})[0]
+
+    def test_pytest_plain_assert_counts_as_reproduction(self):
+        out = "E   assert '' == '\"\"'\nFAILED tests/test_issue_repro.py::test_x - assert '' == '\"\"'\n1 failed, 5 passed"
+        self.assertTrue(self.check(out))
+
+    def test_pytest_crash_is_refused(self):
+        out = "E   TypeError: bad\nFAILED tests/test_issue_repro.py::test_x - TypeError: bad\n1 failed, 5 passed"
+        self.assertFalse(self.check(out))
+
+    def test_existing_test_failure_is_refused(self):
+        out = "FAILED tests/test_basic.py::test_y - assert 1 == 2\nFAILED tests/test_issue_repro.py::test_x - assert 0\n"
+        self.assertFalse(self.check(out))

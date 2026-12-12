@@ -1,0 +1,16 @@
+{
+  "id": "click-2368",
+  "title": "Spurious empty lines in the help output (regression)",
+  "summary": "Click since version 8.1.0 doesn't properly account for a scenario that the callback's docstring can have no \"help text\" part, like so:\r\n\r\n```python\r\n@click.command()\r\ndef callback():\r\n    \"\"\"\r\n    \\f\r\n    More stuff.\r\n    \"\"\"\r\n```\r\nThis results in empty lines in the output:\r\n\r\n```\r\n% python3 test --help\r\nUsage: test [OPTIONS]\r\n\r\n\r\n\r\nOptions:\r\n  --help  Show this message and exit.\r\n```\r\n\r\nBefore 8.1.0:\r\n```\r\n% python3 test --help\r\nUsage: test [OPTIONS]\r\n\r\nOptions:\r\n  --help  Show this message and exit.\r\n```\r\n\r\nEnvironment:\r\n\r\n- Python version: 3.9.2\r\n- Click version: 8.1.3",
+  "upstream": "https://github.com/pallets/click",
+  "issue_url": "https://github.com/pallets/click/issues/2368",
+  "base_sha": "a4f5450a2541e2f2f8cacf57f50435eb78422f99",
+  "fix_sha": "589ca314ae8d200ff55263a2c49c8ae6341866f3",
+  "previous_sha": "",
+  "expected_files": [
+    "src/click/core.py"
+  ],
+  "upstream_package_path": "src/click/",
+  "license": "BSD-3-Clause",
+  "provenance": "Harvested by evaluation/harvest_cases.py: parent of the fix commit, Click's own tests."
+}

@@ -1,0 +1,16 @@
+{
+  "id": "click-848",
+  "title": "Behavioural difference between unicode decoding in `click.testing.CliRunner` and outside of `click.testing` (`UnicodeDecodeError`)",
+  "summary": "```console\r\n(e2e) Adam@Adams-MBP ~/D/click-experiment> env | grep LANG\r\nLANG=en_gb.UTF-8\r\n(e2e) Adam@Adams-MBP ~/D/click-experiment> env | grep PYTHONIOENCODING\r\n(e2e) Adam@Adams-MBP ~/D/click-experiment>\r\n```\r\n\r\n```console\r\n(e2e) Adam@Adams-MBP ~/D/click-experiment> env\r\nApple_PubSub_Socket_Render=/private/tmp/com.apple.launchd.VygZz7PVFg/Render\r\nEDITOR=vim\r\nHOME=/Users/Adam\r\nLANG=en_gb.UTF-8\r\nLOGNAME=Adam\r\nLSCOLORS=gxfxbEaEBxxEhEhBaDaCaD\r\nMYVIMRC=/Users/Adam/.config/nvim/init.vim\r\nNVIM_LISTEN_ADDRESS=/var/folders/3l/ffdytd9n2cnbgch4rwt6k7jm0000gn/T/nvimmMGW7R/0\r\nPATH=/Users/Adam/.virtualenvs/e2e/bin:/Users/Adam/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/Library/TeX/texbin:/Users/Ada\r\nm/.local/bin\r\nPWD=/Users/Adam/Desktop/click-experiment\r\nSECURITYSESSIONID=186a7\r\nSHELL=/usr/local/bin/fish\r\nSHLVL=3\r\nSSH_AUTH_SOCK=/private/tmp/com.apple.launchd.JaAq6mgZJg/Listeners\r\nTERM=xterm-256color\r\nTERM_PROGRAM=Apple_Terminal\r\nTERM_PROGRAM_VERSION=388.1.1\r\nTERM_SESSION_ID=33676A3D-5E6B-4BB7-8BFB-E16430E5ED91\r\nTMPDIR=/var/folders/3l/ffdytd9n2cnbgch4rwt6k7jm0000gn/T/\r\nUSER=Adam\r\nVIM=\r\nVIMRUNTIME=\r\nVIRTUAL_ENV=/Users/Adam/.virtualenvs/e2e\r\nXPC_FLAGS=0x0\r\nXPC_SERVICE_NAME=0\r\n__CF_USER_TEXT_ENCODING=0x1F5:0x0:0x2\r\n```\r\n\r\nThe expected behaviour of the `Result` object is that it includes `output` as a combined `stdout` and `stderr`.\r\nHowever, in the following case, the output in the `Result` object is not the same as the output would be from `stderr`.\r\n\r\n```python\r\nimport sys\r\nimport click\r\nfrom click.testing import CliRunner\r\n\r\nEXAMPLE = '\\udce2\\udc98\\udcba\\udced\\udca0\\udcbd\\udce4\\udcbd\\udca0\\udce5\\udca5\\udcbd'\r\n\r\n@click.command()\r\ndef write_to_stderr():\r\n    sys.stderr.write(EXAMPLE)\r\n\r\n\r\nrunner = CliRunner()\r\nresult = runner.invoke(write_to_stderr, [])\r\nprint(result)\r\nassert result.output == ''\r\n\r\nsys.stderr.write(EXAMPLE)\r\n```\r\n\r\nThis outputs:\r\n\r\n```console\r\n<Result UnicodeEncodeError('utf-8', '\\udce2\\udc98\\udcba\\udced\\udca0\\udcbd\\udce4\\udcbd\\udca0\\udce5\\udca5\\udcbd', 0, 12, 'surrogates not allowed')>\r\n\\udce2\\udc98\\udcba\\udced\\udca0\\udcbd\\udce4\\udcbd\\udca0\\udce5\\udca5\\udcbd\r\n```\r\n\r\nI would expect that the `result.output` would be the same as the `stderr` output.\r\n\r\nI believe that a solution to this problem is https://github.com/pallets/click/issues/371.\r\nI put this up as a new issue because https://github.com/pallets/click/issues/371 is a feature request but this is a bug.",
+  "upstream": "https://github.com/pallets/click",
+  "issue_url": "https://github.com/pallets/click/issues/848",
+  "base_sha": "c4542263a96dd067ed1ded12a83553da05bb61dd",
+  "fix_sha": "ad2482bf696df25025ee78fb81a8cf91256af6a5",
+  "previous_sha": "",
+  "expected_files": [
+    "src/click/testing.py"
+  ],
+  "upstream_package_path": "src/click/",
+  "license": "BSD-3-Clause",
+  "provenance": "Harvested by evaluation/harvest_cases.py: parent of the fix commit, Click's own tests."
+}
