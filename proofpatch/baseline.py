@@ -14,7 +14,7 @@ import time
 from pathlib import Path
 
 from . import engine
-from .agent import DEFAULT_MODEL, READ_LIMIT, _lines, call_llm
+from .agent import DEFAULT_MODEL, READ_LIMIT, _lines, call_llm, nudge
 from .retrieval import rank
 
 SYSTEM = (
@@ -83,7 +83,9 @@ def solve(case: Path, ranker="lexical", backend="docker", model: str | None = No
             return "Unknown tool."
 
         messages = [{"role": "user", "content": f'Issue report:\n{meta["title"]}\n{meta.get("summary", "")}'}]
-        for _ in range(MAX_TURNS):
+        for turn in range(MAX_TURNS):
+            if turn == MAX_TURNS - 4 and not result["edits"]:
+                nudge(messages, "Only 4 turns remain. Make and check your fix now, or stop if you cannot fix it.")
             reply = call_llm(messages, models, TOOLS, SYSTEM)
             result["turns"] += 1
             result["model"] = reply.get("_model")

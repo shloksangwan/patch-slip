@@ -22,6 +22,22 @@ class Refused(ValueError):
     pass
 
 
+def protect_controller():
+    """Agent-written code runs as the controller's user on hosts without Docker (Render).
+
+    Marking the controller non-dumpable makes Linux hand its /proc entries to root, so that
+    code cannot read the controller's environment (API keys, GitHub token) from
+    /proc/<pid>/environ or attach a debugger. Children get a stripped environment anyway.
+    """
+    if not sys.platform.startswith("linux"):
+        return False
+    import ctypes
+    libc = ctypes.CDLL(None, use_errno=True)
+    if libc.prctl(4, 0, 0, 0, 0) != 0:  # PR_SET_DUMPABLE = 4
+        raise OSError(ctypes.get_errno(), "prctl(PR_SET_DUMPABLE, 0) failed")
+    return True
+
+
 def edit_target(tree, relative):
     from pathlib import PurePosixPath
     p = PurePosixPath(relative)
@@ -219,8 +235,24 @@ def check_repro_source(code, package):
         raise Refused("The test may only call the library, not files, processes or the network.")
 
 
+TEST_MISTAKES = {"ImportError", "ModuleNotFoundError", "NameError", "SyntaxError", "IndentationError", "AssertionError"}
+
+
+def library_crash(output):
+    """The exception a test hit inside library code (src/), or None if the test's own code crashed."""
+    lines = output.splitlines()
+    for i, line in enumerate(lines):
+        found = re.match(r"^E\s+(\w+(?:Error|Exception))\b", line) or re.match(r"^(\w+(?:Error|Exception)):", line)
+        if not found or found[1] in TEST_MISTAKES:
+            continue
+        frames = [l for l in lines[:i] if re.match(r"^\S+\.py:\d+: in ", l) or re.match(r'^\s*File "[^"]+", line \d+, in ', l)]
+        if frames and re.search(r'(^|[/"\s])src/', frames[-1]):
+            return found[1]
+    return None
+
+
 def repro_failure(check):
-    """True when only the new test fails, by assertion, and every existing test still passes."""
+    """True when only the new test fails, by assertion or by a crash inside the library, and every existing test passes."""
     out = check["output"]
     if check["returncode"] == 0:
         return False, "The new test passed, so it does not reproduce the issue."
@@ -233,6 +265,9 @@ def repro_failure(check):
         return False, "An existing test failed; the new test must not disturb the current suite."
     asserted = "AssertionError" in out or re.search(r"^FAILED \S+ - (assert|AssertionError)", out, re.M) \
         or re.search(r"^E\s+assert ", out, re.M)
-    if any(l.endswith("ERROR") or l.startswith("ERROR") for l in bad) or not asserted:
-        return False, "The new test crashed instead of failing an assertion about the reported behavior."
-    return True, f"{len(bad)} new test(s) fail by assertion; all existing tests still pass."
+    if asserted and not any(l.endswith("ERROR") or l.startswith("ERROR") for l in bad):
+        return True, f"{len(bad)} new test(s) fail by assertion; all existing tests still pass."
+    crash = library_crash(out)
+    if crash:
+        return True, f"{len(bad)} new test(s) fail because the library raises {crash}; all existing tests still pass."
+    return False, "The new test crashed in its own code instead of reproducing the reported behavior."

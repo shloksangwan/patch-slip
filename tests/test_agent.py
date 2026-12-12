@@ -153,3 +153,20 @@ class SelfGradedBaseline(unittest.TestCase):
                         reply(("done", {"summary": "fixed"}))])
         self.assertTrue(r["claimed"])
         self.assertFalse(r["heldout"]["passed"])
+
+
+class DecideBeforeTurnsRunOut(unittest.TestCase):
+    def test_repair_agent_is_asked_to_decide_with_four_turns_left(self):
+        seen = []
+        script = iter([reply(("search_code", {"query": f"look {i}"})) for i in range(agent.MAX_TURNS - 4)]
+                      + [reply(("give_up", {"reason": "stuck"}))])
+
+        def fake(messages, model, tools=None, system=None):
+            seen.append(json.dumps(messages[-1]))
+            return next(script)
+        with mock.patch.dict(os.environ, {"PROOFPATCH_CONTAINER": "1", "LLM_API_KEY": "test"}), \
+                mock.patch.object(agent, "call_llm", fake):
+            result = run(ROOT / "cases" / "empty-default", "lexical", "agent")
+        self.assertEqual(result["status"], "abstained")
+        self.assertIn("Only 4 turns remain", seen[-1])
+        self.assertNotIn("Only 4 turns remain", seen[-2])

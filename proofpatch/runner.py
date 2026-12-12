@@ -118,6 +118,10 @@ def run(case: Path, ranker="lexical", strategy="history", backend="local", budge
             elif strategy == "agent":
                 from .agent import repair
                 issue = f'{metadata.get("title","")}\n{metadata.get("summary","")}'
+                if result.get("repro_test"):
+                    t = result["repro_test"]
+                    issue += ("\n\nThe frozen test written from this issue (it must pass; you cannot edit it):\n" + t["code"]
+                              + ("\nThe test writer read these regions: " + "; ".join(t["read"]) if t.get("read") else ""))
                 outcome = repair(tree, query, issue, candidates, spans, ranker, trial, event,
                                  history if history.is_dir() else None, budget=min(budget, 6))
                 result["agent"] = outcome["usage"]
@@ -209,6 +213,8 @@ def reproduce_issue(tree, case, metadata, ranker, backend, result, event):
     if outcome["status"] != "reproduced":
         from .model import Abstained
         raise Abstained(outcome["reason"])
-    result["repro_test"] = {"path": engine.REPRO, "code": target.read_text(), "expected": outcome.get("expected", "")}
+    reads = [e["detail"][5:] for e in result["events"] if e["step"] == "Agent read"]
+    result["repro_test"] = {"path": engine.REPRO, "code": target.read_text(), "expected": outcome.get("expected", ""),
+                            "read": list(dict.fromkeys(reads))[-6:]}
     event("Reproduced from issue", f'Frozen: {engine.REPRO}. {outcome["reason"]} A reviewer approves this test as the spec.')
     return state["check"]

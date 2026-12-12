@@ -36,8 +36,8 @@ def case_list(jobs):
 def metrics():
     file=ROOT/"eval/metrics.json"
     data=json.loads(file.read_text()) if file.is_file() else {"status":"unavailable"}
-    duel=ROOT/"evaluation/head-to-head/summary.json"
-    if duel.is_file():
+    duel=next((p for p in (ROOT/"evaluation/head-to-head/summary.json",ROOT/"evaluation/head-to-head-v1/summary.json") if p.is_file()),None)
+    if duel:
         summary=json.loads(duel.read_text())
         keep=("verdict","wrote_test","intent_match","issue_url","model")
         data["head_to_head"]={"table":summary["table"],"cases":[
@@ -250,6 +250,8 @@ def main():
     parser.add_argument("--port",type=int,default=int(os.getenv("PORT","8080")))
     args=parser.parse_args()
     folder=Path(os.getenv("PROOFPATCH_STATE","runs/command-center"))
+    from .engine import protect_controller
+    protect_controller()
     with Service((args.host,args.port),folder) as service:
         print(f"Patch Slip listening on http://{args.host}:{service.server_port}",flush=True)
         service.serve_forever()

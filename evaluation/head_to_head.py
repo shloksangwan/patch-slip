@@ -12,7 +12,8 @@ Intent: Patch Slip's frozen test is also run against the maintainers' own fix. I
 there, the agent's test asked for the same behavior the maintainers chose.
 
 Results are written one file per case and system, so a run stopped by free-tier quota
-resumes where it left off.
+resumes where it left off. Each result records the commit it ran on. head-to-head-v1/ holds
+the first 12 cases measured before the v2 agent changes.
 """
 from __future__ import annotations
 
@@ -32,6 +33,7 @@ from proofpatch.agent import AgentError  # noqa: E402
 from proofpatch.runner import run  # noqa: E402
 
 OUT = ROOT / "evaluation" / "head-to-head"
+COMMIT = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
 
 
 def intent_match(case, meta, code, repo):
@@ -91,7 +93,7 @@ def evaluate(cases, repo, ranker):
             except AgentError as err:
                 print(f"Stopping: model quota or outage ({err}). Rerun later to resume.")
                 return False
-            scored.update(id=meta["id"], system=system, issue_url=meta.get("issue_url", ""),
+            scored.update(id=meta["id"], system=system, issue_url=meta.get("issue_url", ""), commit=COMMIT,
                           model=",".join(sorted({u.get("model") or "" for u in usage} - {""})),
                           calls=sum(u.get("turns", 0) for u in usage))
             path.write_text(json.dumps({"score": scored, "record": record}, indent=1, default=str) + "\n")
@@ -114,7 +116,10 @@ def summary():
     intents = [v["patchslip"]["intent_match"] for v in both.values() if v["patchslip"]["intent_match"] is not None]
     table["patchslip"]["intent_checked"] = len(intents)
     table["patchslip"]["intent_match"] = sum(intents)
-    (OUT / "summary.json").write_text(json.dumps({"table": table, "cases": both}, indent=1) + "\n")
+    runs = [r for v in both.values() for r in v.values()]
+    meta = {"commits": sorted({r.get("commit", "") for r in runs} - {""}),
+            "models": sorted({m for r in runs for m in (r.get("model") or "").split(",") if m})}
+    (OUT / "summary.json").write_text(json.dumps({"table": table, **meta, "cases": both}, indent=1) + "\n")
     print(json.dumps(table, indent=1))
 
 
