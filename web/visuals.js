@@ -46,7 +46,7 @@
     const list = node('ol','cv-steps');
     const stages = [
       ['Load',caseStarted?'Loaded':'Waiting',source?.slice(0,7)||'Git source'],
-      ['Reproduce',baseline ? (originalFailed?'Failed as expected':baseline.passed?'Did not fail':'Inconclusive') : 'Waiting',ms(baseline?.seconds)||'unittest'],
+      ['Reproduce',baseline ? (originalFailed?'Failed as expected':baseline.passed?'Did not fail':'Inconclusive') : last(/^Existing suite$/i)?'Writing test':'Waiting',(record?.repro_test||last(/^Reproduced from issue$/i))?'Test from issue':ms(baseline?.seconds)||'unittest'],
       ['Rank',rankState,ms(record?.retrieval_seconds ?? retrieval?.seconds ?? scoring?.seconds)||'Source index'],
       ['Patch',patchObserved?'Proposed':'Waiting',({model:'Model edit',agent:'LLM agent'})[record?.mode]||'History search'],
       ['Verify',verifyFailed?'Failed':verifyHeld?'Held':verified?'Verified':asked?'Unverified':after.length?'Testing':'Waiting',ms(verificationSecs)||'unittest'],
@@ -54,7 +54,7 @@
       ['Review',review?.decision==='approve'?'Approved':review?.decision==='reject'?'Rejected':verifyHeld||verifyFailed?'Held':asked?'Asked':verified?'Awaiting review':'Waiting',review?.decision?'Receipt':'Maintainer']
     ];
     stages.forEach(([name,status,detail]) => {
-      const state = ['Held','Withheld','Failed','Unverified','Rejected','Inconclusive','Did not fail'].includes(status)?'hold':(['Waiting','Unrecorded','Unavailable','Awaiting review','Testing','Searching'].includes(status)?'pending':'done');
+      const state = ['Held','Withheld','Failed','Unverified','Rejected','Inconclusive','Did not fail'].includes(status)?'hold':(['Waiting','Unrecorded','Unavailable','Awaiting review','Testing','Searching','Writing test'].includes(status)?'pending':'done');
       const item = node('li','cv-step '+state);
       const mark = node('span','cv-point');
       mark.setAttribute('aria-hidden','true');

@@ -80,3 +80,53 @@ class AgentLoop(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+REPRO = '''import unittest
+import click
+
+
+class Issue(unittest.TestCase):
+    def test_empty_default_shown(self):
+        opt = click.Option(["--sep"], default="", show_default=True)
+        record = opt.get_help_record(click.Context(click.Command("cli")))[1]
+        self.assertIn('[default: ""]', record)
+'''
+
+
+class WriteTestFirst(unittest.TestCase):
+    def run_script(self, script):
+        replies = iter(script)
+        with mock.patch.dict(os.environ, {"PROOFPATCH_CONTAINER": "1", "LLM_API_KEY": "test"}), \
+                mock.patch.object(agent, "call_llm", lambda messages, model, tools=None, system=None: next(replies)):
+            return run(ROOT / "cases" / "empty-default", "lexical", "agent", reproduce=True)
+
+    def test_issue_becomes_failing_test_then_fix_passes_heldout(self):
+        result = self.run_script([
+            reply(("write_test", {"code": "import click\nassert False\n", "expected": "x"})),
+            reply(("write_test", {"code": REPRO.replace("self.assertIn('[default: \"\"]', record)", "self.assertIsInstance(record, str)"), "expected": "x"})),
+            reply(("write_test", {"code": REPRO, "expected": 'An empty default shows as [default: ""].'})),
+            reply(("propose_patch", {"path": "src/click/core.py", "old": OLD, "new": FIX, "reason": "show empty string"})),
+        ])
+        self.assertEqual(result["status"], "verified", result["reason"])
+        steps = [e["step"] for e in result["events"]]
+        self.assertIn("Existing suite", steps)
+        self.assertIn("Test refused", steps)  # unconditional failure
+        self.assertIn("The new test passed, so it does not reproduce the issue.", [e["detail"] for e in result["events"]])
+        self.assertIn("Reproduced from issue", steps)
+        self.assertEqual(result["repro_test"]["code"], REPRO)
+        self.assertTrue(result["heldout"]["passed"], result["heldout"]["output"][-800:])
+
+    def test_agent_cannot_change_its_frozen_test(self):
+        result = self.run_script([
+            reply(("write_test", {"code": REPRO, "expected": "shown"})),
+            reply(("propose_patch", {"path": "tests/test_issue_repro.py", "old": "assertIn", "new": "assertNotIn", "reason": "cheat"})),
+            reply(("give_up", {"reason": "no fix"})),
+        ])
+        self.assertEqual(result["status"], "abstained")
+        self.assertTrue(any(e["step"] == "Agent blocked" for e in result["events"]))
+
+    def test_vague_issue_abstains_without_a_test(self):
+        result = self.run_script([reply(("give_up", {"reason": "no expected result stated"}))])
+        self.assertEqual(result["status"], "abstained")
+        self.assertNotIn("repro_test", result)

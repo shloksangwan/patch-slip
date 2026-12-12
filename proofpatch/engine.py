@@ -119,8 +119,8 @@ PYTEST_ARGS = ["-B", "-m", "pytest", "--tb=short"]
 
 def execute_tests(tree, backend, stage):
     pytest = (tree / "pytest.ini").is_file()  # the Break-it playground runs Click's own pytest suite
-    test_args = PYTEST_ARGS if pytest else [
-        "compatibility" if value == "tests" and stage.startswith("compat_") else value for value in TEST_ARGS]
+    folder = "compatibility" if stage.startswith("compat_") else "tests_heldout" if stage == "heldout" else "tests"
+    test_args = PYTEST_ARGS if pytest else [folder if value == "tests" else value for value in TEST_ARGS]
     if backend == "docker":
         command = ["docker", "run", "--rm", "--pull=never", "--network=none",
                    "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
@@ -191,3 +191,42 @@ def make_edit(tree, edit, allowed_files):
 def delta(rel,before,after):
     return "".join(difflib.unified_diff(before.splitlines(keepends=True),after.splitlines(keepends=True),
                                          fromfile="a/"+rel,tofile="b/"+rel))
+
+
+REPRO = "tests/test_issue_repro.py"
+TRIVIAL = re.compile(r"assert\s+False\b|self\.fail\(|pytest\.fail\(|raise\s+AssertionError|assert\s+0\b")
+
+
+def check_repro_source(code, package):
+    """Static gate for an agent-written reproduction test. The run decides the rest."""
+    if len(code) > 8000:
+        raise Refused("The reproduction test is too long; keep it to the reported behavior.")
+    try:
+        module = ast.parse(code)
+    except SyntaxError as err:
+        raise Refused(f"The reproduction test is not valid Python: {err.msg}.") from None
+    imported = {(n.module or "").split(".")[0] for n in ast.walk(module) if isinstance(n, ast.ImportFrom)}
+    imported |= {a.name.split(".")[0] for n in ast.walk(module) if isinstance(n, ast.Import) for a in n.names}
+    if package not in imported:
+        raise Refused(f"The test must exercise the library: import {package}.")
+    if TRIVIAL.search(code):
+        raise Refused("The test may not fail unconditionally; assert on the library's behavior.")
+    if re.search(r"\b(open|exec|eval|compile|__import__|subprocess|socket|os\.system)\s*\(", code):
+        raise Refused("The test may only call the library, not files, processes or the network.")
+
+
+def repro_failure(check):
+    """True when only the new test fails, by assertion, and every existing test still passes."""
+    out = check["output"]
+    if check["returncode"] == 0:
+        return False, "The new test passed, so it does not reproduce the issue."
+    if check["returncode"] != 1:
+        return False, "The suite did not finish with test failures (import or collection error)."
+    bad = [l for l in out.splitlines() if re.search(r"\.\.\. (FAIL|ERROR)$", l) or re.match(r"(FAILED|ERROR) \S+::", l)]
+    if not bad:
+        return False, "The new test passed, so it does not reproduce the issue."
+    if any("test_issue_repro" not in l for l in bad):
+        return False, "An existing test failed; the new test must not disturb the current suite."
+    if any(l.endswith("ERROR") or l.startswith("ERROR") for l in bad) or "AssertionError" not in out:
+        return False, "The new test crashed instead of failing an assertion about the reported behavior."
+    return True, f"{len(bad)} new test(s) fail by assertion; all existing tests still pass."

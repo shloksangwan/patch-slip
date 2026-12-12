@@ -107,6 +107,9 @@ def open_pr(meta: dict, result: dict, base_content: bytes, fixed_content: bytes,
         base_sha = _branch_sha(repo, base)
     _ensure_branch(repo, head, base_sha)
     _put_file(repo, head, path, fixed_content, f'Patch Slip: {result["reason"][:120]}')
+    if (result.get("repro_test") or {}).get("code"):
+        _put_file(repo, head, f"tests/test_issue_{case_id.replace('-', '_')}.py", result["repro_test"]["code"].encode(),
+                  "Patch Slip: regression test written from the issue")
     pr = _call("POST", f"/repos/{repo}/pulls", {
         "title": (f'Patch Slip: repair a planted bug in {meta["planted"]["function"]}' if meta.get("planted")
                   else f'Patch Slip: {result["title"]}')[:200], "head": head, "base": base,
@@ -131,6 +134,12 @@ def pr_body(meta: dict, result: dict, signature: str, note: str) -> str:
         p = meta["planted"]
         lines += ["", f'This repairs a bug a judge planted live: it {p["description"]} in `{p["function"]}` '
                       f'(`{p["file"]}` line {p["line"]}). The agent was not told where.']
+    if result.get("repro_test"):
+        t = result["repro_test"]
+        lines += ["", "### Test written from the issue",
+                  "The existing suite passed while the bug was present, so the agent first wrote this test. "
+                  f'It failed before the fix and passes after. Expected behavior: {t.get("expected", "")}',
+                  "```python", _tail(t["code"], 200), "```"]
     lines += ["", "### Before", f'{before.get("tests", "?")} tests ran; the suite failed.', "```", _tail(before.get("output", "")), "```",
               "", "### Patch", "```diff", result.get("diff", "").strip(), "```",
               "", "### After", f'{after.get("tests", "?")} tests passed with the original test files (checksum unchanged).']

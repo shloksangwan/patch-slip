@@ -120,7 +120,7 @@ class Jobs:
                 raise Problem(400,"Choose a bug from the Break-it catalog.") from None
             if mode!="agent":
                 raise Problem(400,"Planted bugs are repaired by the agent.")
-        elif cid not in ("all",*CASE_IDS) or mode not in ("sie","lexical","replay","agent") or type(paused) is not bool:
+        elif cid not in ("all",*CASE_IDS) or mode not in ("sie","lexical","replay","agent","issue") or type(paused) is not bool:
             raise Problem(400,"Choose a bundled case, execution mode and Boolean pause setting.")
         rid=secrets.token_hex(12)
         with self.changed:
@@ -173,20 +173,22 @@ class Jobs:
                 def observe(stage,detail,data):
                     self.checkpoint(rid)
                     self.emit(rid,case,stage,detail,data,active)
-                if active=="agent" and not agent_configured():
+                if active=="issue" and is_break(case):
+                    active="agent"  # a planted bug already fails Click's suite; nothing to reproduce
+                if active in ("agent","issue") and not agent_configured():
                     active="replay"
                     observe("fallback","The repair agent is unconfigured. Opening the recorded run.",{"reason":"no_model_key"})
-                if active=="agent":
+                if active in ("agent","issue"):
                     ranker="sie" if sie_configured() else "lexical"
                     if is_break(case):
                         with tempfile.TemporaryDirectory(prefix="patch-slip-break-") as tmp:
                             record=run(materialize(case,Path(tmp)),ranker,"agent",observer=observe)
                     else:
-                        record=run(ROOT/"cases"/case,ranker,"agent",observer=observe)
+                        record=run(ROOT/"cases"/case,ranker,"agent",observer=observe,reproduce=active=="issue")
                 elif active=="sie" and not sie_configured():
                     active="replay"
                     observe("fallback","SIE is unconfigured. Opening the recorded SIE run.",{"reason":"no_endpoint"})
-                if active not in ("replay","agent"):
+                if active not in ("replay","agent","issue"):
                     record=run(ROOT/"cases"/case,active,observer=observe)
                     if record["status"]=="failed" and active=="sie" and not record["ranking"] and any(
                             e["step"]=="Source search" for e in record["events"]):

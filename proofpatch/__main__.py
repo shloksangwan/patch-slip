@@ -21,7 +21,7 @@ def execute(args, cases, backend, history=None):
     for case in cases:
         for ranker in (["lexical","sie"] if args.ranker == "compare" else [args.ranker]):
             print(f"Running {case.name} ({args.strategy}, {ranker}) ...", flush=True)
-            result = run(case, ranker, args.strategy, backend, args.budget, history)
+            result = run(case, ranker, args.strategy, backend, args.budget, history, reproduce=args.reproduce)
             runs.append(result)
             print(f'  {result["status"]}: {result["reason"]}', flush=True)
             for filename, content in (("evidence.json",json.dumps(runs, indent=2)),
@@ -44,6 +44,8 @@ def main():
     parser.add_argument("--backend", choices=("local","docker"))
     parser.add_argument("--out", type=Path, default=Path("runs/latest"))
     parser.add_argument("--budget", type=int, default=24)
+    parser.add_argument("--reproduce", action="store_true",
+                        help="Agent strategy only: start from the green existing suite and write a failing test from the issue first")
     group = parser.add_argument_group("test a local Git repository")
     group.add_argument("--repo", type=Path, help="Existing local Git checkout")
     group.add_argument("--package", help="Package directory within the repository, e.g. src/click")

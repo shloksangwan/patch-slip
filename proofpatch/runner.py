@@ -5,6 +5,7 @@ import itertools
 import os
 import hashlib
 import platform
+import shutil
 import tempfile
 import time
 from pathlib import Path
@@ -15,13 +16,15 @@ from .history import expressions
 from .model import Abstained
 
 
-def run(case: Path, ranker="lexical", strategy="history", backend="local", budget=24, history_root=None, observer=None):
+def run(case: Path, ranker="lexical", strategy="history", backend="local", budget=24, history_root=None, observer=None,
+        reproduce=False):
+    """reproduce=True: the existing suite is green; the agent must first write a failing test from the issue."""
     metadata = json.loads((case / "case.json").read_text())
     start = time.perf_counter()
     result = {key:metadata.get(key, "") for key in ("id","title","summary","issue_url","base_sha","fix_sha","previous_sha")}
     if metadata.get("planted"):
         result["planted"] = metadata["planted"]  # shown to reviewers only; never passed to the agent
-    result.update(controller_python=platform.python_version(), mode=strategy, retrieval_mode=ranker, backend=backend, status="failed", reason="", diff="",
+    result.update(controller_python=platform.python_version(), mode=strategy, reproduce=reproduce, retrieval_mode=ranker, backend=backend, status="failed", reason="", diff="",
                   checks=[], ranking=[], events=[], source_rank=None, attempts=0)
     def event(step, detail, **data):
         if observer is not None:
@@ -38,7 +41,11 @@ def run(case: Path, ranker="lexical", strategy="history", backend="local", budge
             result["test_sha256"] = test_digest
             if strategy in ("model","agent") and backend != "docker" and os.getenv("PROOFPATCH_CONTAINER") != "1":
                 raise engine.Refused("Generated Python must run in the isolated Docker backend.")
-            before = engine.execute_tests(tree, backend, "before")
+            if reproduce:
+                before = reproduce_issue(tree, case, metadata, ranker, backend, result, event)
+                test_digest = result["test_sha256"] = engine.digest(tree)
+            else:
+                before = engine.execute_tests(tree, backend, "before")
             result["checks"].append(before)
             event("Baseline test", "Ran the frozen regression tests on the broken revision.", check=before)
             if before["returncode"] != 1 or before["tests"] < 1 or not any(m in before["output"] for m in ("FAIL:", "ERROR:", "FAILED ")):
@@ -125,6 +132,11 @@ def run(case: Path, ranker="lexical", strategy="history", backend="local", budge
                 trial(rel, new, label)
             if result["status"] not in {"verified","needs_review"}:
                 result.update(status="abstained",reason=result["reason"] or f'No verified patch within {result["attempts"]} trials.')
+            if reproduce and result["status"] == "verified" and (case / "tests").is_dir():
+                # Evaluation only: the maintainers' own regression test, never shown to the agent.
+                shutil.copytree(case / "tests", tree / "tests_heldout")
+                result["heldout"] = engine.execute_tests(tree, backend, "heldout")
+                event("Held-out maintainer test", "Ran the maintainers' regression test, unseen by the agent.", check=result["heldout"])
             # Evaluation only. Neither label nor reference fixes are supplied to ranking or proposals.
             expected = set(metadata.get("expected_symbols", []))
             expected_files = set(metadata.get("expected_files", []))
@@ -150,3 +162,53 @@ def run(case: Path, ranker="lexical", strategy="history", backend="local", budge
                 result.update(status="needs_review",reason="A matching independent upstream run reported a failure.")
     result["elapsed_seconds"] = round(time.perf_counter()-start,4)
     return result
+
+
+def reproduce_issue(tree, case, metadata, ranker, backend, result, event):
+    """Swap in the project's existing passing suite, then have the agent add one failing test from the issue."""
+    if not (case / "compatibility").is_dir():
+        raise ValueError("Reproduce mode needs the project's existing passing tests.")
+    shutil.rmtree(tree / "tests")
+    shutil.copytree(case / "compatibility", tree / "tests")
+    shutil.rmtree(tree / "compatibility")
+    if os.getenv("PROOFPATCH_CONTAINER") != "1" and backend != "docker":
+        raise engine.Refused("Agent-written tests must run in the isolated Docker backend.")
+    green = engine.execute_tests(tree, backend, "existing")
+    result["checks"].append(green)
+    event("Existing suite", f'{green["tests"]} existing tests pass, yet the issue is reported. CI alone would not catch it.', check=green)
+    if not green["passed"]:
+        raise ValueError("The existing suite already fails; use the normal repair mode.")
+    candidates, spans = engine.source_units(tree)
+    package = next(iter(spans.values()))[0].split("/")[1]
+    framework = "pytest" if (tree / "pytest.ini").is_file() else "unittest"
+    target = tree / engine.REPRO
+    state = {}
+
+    def submit(code, expected):
+        try:
+            engine.check_repro_source(code, package)
+        except engine.Refused as err:
+            event("Test refused", str(err))
+            return False, str(err), None
+        target.write_text(code)
+        check = engine.execute_tests(tree, backend, "before")
+        ok, message = engine.repro_failure(check)
+        if ok and check["tests"] <= green["tests"]:
+            ok, message = False, "No new test ran."
+        event("Proposed test", message, code=code, expected=expected, check=check)
+        if ok:
+            state["check"] = check
+        else:
+            target.unlink()
+        return ok, message, check
+
+    from .agent import write_repro
+    issue = f'{metadata.get("title","")}\n{metadata.get("summary","")}'
+    outcome = write_repro(tree, issue, candidates, spans, ranker, submit, event, framework)
+    result["test_writer"] = outcome["usage"]
+    if outcome["status"] != "reproduced":
+        from .model import Abstained
+        raise Abstained(outcome["reason"])
+    result["repro_test"] = {"path": engine.REPRO, "code": target.read_text(), "expected": outcome.get("expected", "")}
+    event("Reproduced from issue", f'Frozen: {engine.REPRO}. {outcome["reason"]} A reviewer approves this test as the spec.')
+    return state["check"]

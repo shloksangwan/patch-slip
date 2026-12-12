@@ -17,7 +17,7 @@ function link(label, href, cls = '') {
 }
 function safeExternal(url) { try { return ['https:', 'http:'].includes(new URL(url).protocol); } catch { return false; } }
 const S = {cases: [], recordings: [], job: null, runList: [], active: null, preview: true, tab: 'trace', stream: null, metrics: null, intake: null, sie: false, busy: false, pendingReview: null, reconnect: 0, openDetails: new Set(), lastTick: 0};
-const modes = {agent:'Live agent', sie:'Live SIE', lexical:'Live BM25', local:'Local extraction', replay:'Replay of recorded run'};
+const modes = {agent:'Live agent', issue:'Agent · test first', sie:'Live SIE', lexical:'Live BM25', local:'Local extraction', replay:'Replay of recorded run'};
 const statusLabels = {verified:'Verified', needs_review:'Held', failed:'Failed', abstained:'Abstained', blocked:'Blocked', approved:'Approved', rejected:'Rejected', new:'New', processing:'Processing', paused:'Paused', recorded:'Recorded',queued:'Queued',not_run:'Not run'};
 function statusPill(status) {
   const kind = ['verified','approved'].includes(status) ? 'good' : ['needs_review','paused','abstained','processing'].includes(status) ? 'warn' : ['failed','blocked','rejected'].includes(status) ? 'bad' : '';
@@ -155,7 +155,8 @@ function tracePanel(r,events){
       const text=typeof e.detail==='string'?e.detail:'';
       const title=stage.replaceAll('_',' ');
       const head=add(el('summary'),el('span','marker',String(i+1).padStart(2,'0')),add(el('span','fit'),el('strong','',title.charAt(0).toUpperCase()+title.slice(1)),el('small','',text),when?el('small','mono',when):null));
-      body.append(taggedDetails('trace:'+S.active+':'+i,head,jsonView(e),'event'+(i===events.length-1?' new':'')));
+      const inner=typeof e.data?.code==='string'?add(el('div'),el('pre','terminal',e.data.code),jsonView(e)):jsonView(e);
+      body.append(taggedDetails('trace:'+S.active+':'+i,head,inner,'event'+(i===events.length-1?' new':'')));
     }
     if(!events.length)body.append(el('p','empty',S.preview?'No recorded trace is available.':terminal(S.job)?'No events for this case.':'Waiting for the agent to begin this case…'));
   }
@@ -165,7 +166,7 @@ function formatTime(t){const d=new Date(typeof t==='number'&&t<1e11?t*1000:t);re
 function checksView(r){
   const body=el('div');if(!r?.checks?.length)return el('p','empty','Test results appear when verification finishes.');
   for(const [i,c] of r.checks.entries()){
-    const title=({before:'Regression · before',after:'Regression · trial '+(c.attempt||1),compat_before:'Compatibility · before',compat_after:'Compatibility · after'})[c.stage]||c.stage;
+    const title=({existing:'Existing suite · before any change',heldout:'Maintainers\u2019 hidden test · after fix',before:'Regression · before',after:'Regression · trial '+(c.attempt||1),compat_before:'Compatibility · before',compat_after:'Compatibility · after'})[c.stage]||c.stage;
     const head=add(el('summary'),el('strong','',title+'  '),pill('Exit '+c.returncode,c.returncode===0?'good':'bad'),el('small','hint','  '+(c.tests??'—')+' tests · '+(c.seconds??'—')+' s'));
     body.append(taggedDetails('checks:'+r.id+':'+i,head,el('pre','terminal',c.command+'\n\n'+c.output),'checkrow'));
   }
@@ -177,7 +178,9 @@ function checksView(r){
 function diffBlock(diff){const pre=el('pre','diff');pre.tabIndex=0;for(const l of diff.split('\n'))pre.append(el('span',l.startsWith('@@')?'hunk':l.startsWith('+')&&!l.startsWith('+++')?'plus':l.startsWith('-')&&!l.startsWith('---')?'minus':'',l||' '));return pre;}
 function patchView(r){
   if(!r?.diff)return el('p','empty','No candidate diff is available.');
-  const body=el('div');add(body,diffBlock(r.diff),add(el('div','padded'),action('Download diff',()=>download(r.id+'.patch',r.diff),'tiny'),el('p','hint trust','Base '+(r.base_sha||'unspecified')+' · human review required.')));return body;
+  const body=el('div');
+  if(r.repro_test)add(body,add(el('div','padded'),el('h4','','Test written from the issue'),el('p','hint','Frozen before the fix. Approval covers this test and the patch.'+(r.repro_test.expected?' Expected: '+r.repro_test.expected:''))),el('pre','terminal',r.repro_test.code));
+  add(body,diffBlock(r.diff),add(el('div','padded'),action('Download diff',()=>download(r.id+'.patch',r.diff),'tiny'),el('p','hint trust','Base '+(r.base_sha||'unspecified')+' · human review required.')));return body;
 }
 function recordView(r,events){
   const data=r||{case_id:S.active,mode:S.job?.mode,events};
@@ -296,15 +299,16 @@ function renderCase(){
   const review=S.preview?null:reviewFor(S.active);
   main.append(CaseVisuals.pipeline(r,events,review),tracePanel(r,events));
   const runActions=el('div','case-actions');
-  add(runActions,action('Run case',()=>start(S.active,liveMode()),'tiny',!terminal(S.job)||S.busy),action('Replay',()=>start(S.active,'replay'),'tiny',!terminal(S.job)||S.busy));
+  add(runActions,action('Run case',()=>start(S.active,liveMode()),'tiny',!terminal(S.job)||S.busy),
+    S.agent&&!S.active?.startsWith('break-')?action('Write test first',()=>start(S.active,'issue'),'tiny',!terminal(S.job)||S.busy):null,action('Replay',()=>start(S.active,'replay'),'tiny',!terminal(S.job)||S.busy));
   main.append(runActions);
   add(target,main,decisionRail(r,events));
 }
 function currentMode(){
   if(S.preview)return 'Replay of recorded run';
   const m=activeResult()?.case_mode || forCase(S.active).at(-1)?.mode;
-  if(!m)return terminal(S.job)?'Not run':S.job?.mode==='replay'?'Queued for replay':({sie:'SIE requested',agent:'Agent requested'})[S.job?.mode]||'BM25 requested';
-  if(activeResult() && (m==='sie'||m==='lexical'||m==='agent'))return {sie:'Completed · SIE',lexical:'Completed · BM25',agent:'Completed · Agent'}[m];
+  if(!m)return terminal(S.job)?'Not run':S.job?.mode==='replay'?'Queued for replay':({sie:'SIE requested',agent:'Agent requested',issue:'Test-first requested'})[S.job?.mode]||'BM25 requested';
+  if(activeResult() && (m==='sie'||m==='lexical'||m==='agent'||m==='issue'))return {sie:'Completed · SIE',lexical:'Completed · BM25',agent:'Completed · Agent',issue:'Completed · Test first'}[m];
   return modes[m]||'Ready';
 }
 function runPicker(){
@@ -313,7 +317,7 @@ function runPicker(){
   const select=el('select');select.setAttribute('aria-label','Review a session run');
   for(const r of S.runList){
     const job=r.id===S.job?.id?S.job:r;
-    const requested={agent:'Agent requested',sie:'SIE requested',lexical:'BM25 requested',replay:'Replay'}[job.mode]||job.mode;
+    const requested={issue:'Test-first requested',agent:'Agent requested',sie:'SIE requested',lexical:'BM25 requested',replay:'Replay'}[job.mode]||job.mode;
     const label=job.paused?'Paused':({complete:'Complete',failed:'Failed',interrupted:'Interrupted',running:'Running'})[job.status]||job.status;
     const opt=el('option','',label+' · '+requested+' · '+job.case_id+' · '+dateTime(job.created));opt.value=r.id;opt.selected=r.id===S.job?.id;select.append(opt);
   }

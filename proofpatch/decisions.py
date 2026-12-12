@@ -20,6 +20,9 @@ def adjudicate(record):
          "The previously passing compatibility test must still pass.")
     rule("Independent upstream suite", not bool(upstream.get("conflict")) if upstream else None,
          "A matching audited patch must preserve the wider suite." if upstream else "No matching independent run.")
+    if record.get("repro_test"):
+        rule("Issue test written first", True,
+             "The agent turned the issue into a failing test before any fix; approval covers this test as the spec.")
     status = record["status"]
     verdict = {"verified":"Accept","needs_review":"Hold","abstained":"Ask"}.get(status,"Hold")
     return {"verdict":verdict, "rules":rules,"reason":record.get("reason",""),
@@ -28,4 +31,8 @@ def adjudicate(record):
 
 def patch_hash(record):
     patch = record.get("diff")
-    return hashlib.sha256(patch.encode()).hexdigest() if patch else None
+    if not patch:
+        return None
+    test = (record.get("repro_test") or {}).get("code")
+    # The reviewer approves the test and the fix together, so the hash binds both.
+    return hashlib.sha256((patch + ("\0" + test if test else "")).encode()).hexdigest()

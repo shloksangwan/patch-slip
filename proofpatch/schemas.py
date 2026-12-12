@@ -12,7 +12,7 @@ CASES = r"^(all|boolean-option|path-diagnostic|wrapped-help|empty-default|comple
 
 class RunRequest(Record):
     case_id: str=Field(default="all",pattern=CASES)
-    mode: Literal["lexical","sie","replay","agent"]="sie"
+    mode: Literal["lexical","sie","replay","agent","issue"]="sie"
     paused: bool=False
 
 
