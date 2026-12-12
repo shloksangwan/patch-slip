@@ -1,0 +1,101 @@
+{
+ "score": {
+  "verdict": "held",
+  "wrote_test": false,
+  "intent_match": null,
+  "status": "abstained",
+  "reason": "Agent: The test framework requires tests to fail by an assertion, but calling to_info_dict() on a ParamType without a name attribute raises an AttributeError (a crash/exception, rather than returning a dict failing an assertion). Therefore, a test reproducing the exact failure mode must raise Attrib",
+  "id": "click-2168",
+  "system": "patchslip",
+  "issue_url": "https://github.com/pallets/click/issues/2168",
+  "model": "gemini-3.5-flash-lite",
+  "calls": 6
+ },
+ "record": {
+  "id": "click-2168",
+  "title": "`ParamType` missing `name` errors on `to_info_dict`",
+  "summary": "When calling `to_info_dict` on a `ParamType` instance which doesn't have a `name` attribute, an exception is raised. While this is a bug in the downstream code, only `to_info_dict` is affected, so the bug often goes unnoticed.\r\n\r\n```py3\r\nclass TestType(click.ParamType):\r\n    pass\r\n\r\nTestType().to_info_dict()\r\n```\r\n\r\n```\r\n>       return {\"param_type\": param_type, \"name\": self.name}\r\nE       AttributeError: 'TestType' object has no attribute 'name'\r\n\r\nsrc/click/types.py:66: AttributeError\r\n```\r\n\r\nIt would be nice to have some sort of reasonable fallback. I've put coded such possibility at https://github.com/pallets/click/compare/main...phy1729:fix-ParamType-no-name . I also fixed where the docs neglected to specify `name` in an example.\r\n\r\nEnvironment:\r\n\r\n- Python version: Python 3.9.9\r\n- Click version: 8.0.3",
+  "issue_url": "https://github.com/pallets/click/issues/2168",
+  "base_sha": "19be092b6db4e4300e31906498e354ec0adf870c",
+  "fix_sha": "e0033315510510acdba14e880a361ccca091fb4b",
+  "previous_sha": "",
+  "controller_python": "3.9.6",
+  "mode": "agent",
+  "reproduce": true,
+  "retrieval_mode": "sie",
+  "backend": "docker",
+  "status": "abstained",
+  "reason": "Agent: The test framework requires tests to fail by an assertion, but calling to_info_dict() on a ParamType without a name attribute raises an AttributeError (a crash/exception, rather than returning a dict failing an assertion). Therefore, a test reproducing the exact failure mode must raise AttributeError or crash, which is categorized as crashing instead of failing an assertion.",
+  "diff": "",
+  "checks": [
+   {
+    "stage": "existing",
+    "command": "python -B -m pytest --tb=short tests",
+    "returncode": 0,
+    "output": "........................................................................ [ 12%]\n.................................x...................................... [ 24%]\n........................................................................ [ 37%]\n........................................................................ [ 49%]\n........................................................................ [ 61%]\n.................................sssssssssssssssssssss.................. [ 74%]\n........................................................................ [ 86%]\n........................................................................ [ 99%]\n.....                                                                    [100%]\n559 passed, 21 skipped, 2 deselected, 1 xfailed in 0.41s\n",
+    "seconds": 0.6315,
+    "tests": 559,
+    "passed": true
+   }
+  ],
+  "ranking": [],
+  "events": [
+   {
+    "step": "Ingest",
+    "detail": "Preparing a disposable copy of the pinned source and tests."
+   },
+   {
+    "step": "Policy check",
+    "detail": "Only existing Python files under src/ may be changed."
+   },
+   {
+    "step": "Existing suite",
+    "detail": "559 existing tests pass, yet the issue is reported. CI alone would not catch it."
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: `ParamType` missing `name` errors on `to_info_dict`\nWhen calling `to_info_dict` on a `ParamType` instance which doesn't "
+   },
+   {
+    "step": "Test writer start",
+    "detail": "gemini-3.5-flash-lite is turning the issue into a failing test."
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: to_info_dict"
+   },
+   {
+    "step": "Agent read",
+    "detail": "Read src/click/types.py:50-75"
+   },
+   {
+    "step": "Proposed test",
+    "detail": "The new test crashed instead of failing an assertion about the reported behavior."
+   },
+   {
+    "step": "Test refused",
+    "detail": "The test may not fail unconditionally; assert on the library's behavior."
+   },
+   {
+    "step": "Proposed test",
+    "detail": "The new test crashed instead of failing an assertion about the reported behavior."
+   }
+  ],
+  "source_rank": null,
+  "attempts": 0,
+  "blocked_action": {
+   "action": "Modify the regression test",
+   "blocked": true,
+   "reason": "Only existing Python files under src/ may be changed."
+  },
+  "test_sha256": "7fd130fca34a5231b2547057610529e236d15c803b1724f3a9ded8d2efb45bbc",
+  "test_writer": {
+   "input_tokens": 21710,
+   "output_tokens": 525,
+   "turns": 6,
+   "tool_calls": 6,
+   "model": "gemini-3.5-flash-lite"
+  },
+  "elapsed_seconds": 10.4812
+ }
+}

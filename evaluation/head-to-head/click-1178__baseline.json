@@ -1,0 +1,47 @@
+{
+ "score": {
+  "verdict": "correct",
+  "wrote_test": true,
+  "claimed": true,
+  "existing_green": true,
+  "heldout_passed": true,
+  "id": "click-1178",
+  "system": "baseline",
+  "issue_url": "https://github.com/pallets/click/issues/1178",
+  "model": "gemini-3.5-flash-lite",
+  "calls": 23
+ },
+ "record": {
+  "id": "click-1178",
+  "system": "self-graded agent",
+  "claimed": true,
+  "turns": 23,
+  "tool_calls": 23,
+  "input_tokens": 183268,
+  "output_tokens": 1626,
+  "test_runs": 3,
+  "edits": 1,
+  "model": "gemini-3.5-flash-lite",
+  "summary": "Fixed the issue where resultcallback was not being called when invoke_without_command=True on a group command (MultiCommand). Now _process_result is correctly invoked around Command.invoke when invoke_without_command is True and chain is False.",
+  "wrote_test": true,
+  "existing": {
+   "stage": "existing",
+   "command": "python -B -m pytest --tb=short tests",
+   "returncode": 0,
+   "output": "........................................................................ [ 22%]\n............x........................................................... [ 44%]\n........................................................................ [ 67%]\n............sssssssssssssssssssss....................................... [ 89%]\n.................................                                        [100%]\n299 passed, 21 skipped, 1 deselected, 1 xfailed in 0.29s\n",
+   "seconds": 0.5777,
+   "tests": 299,
+   "passed": true
+  },
+  "heldout": {
+   "stage": "heldout",
+   "command": "python -B -m pytest --tb=short tests_heldout",
+   "returncode": 0,
+   "output": ".........x                                                               [100%]\n9 passed, 1 xfailed in 0.03s\n",
+   "seconds": 0.2462,
+   "tests": 9,
+   "passed": true
+  },
+  "elapsed_seconds": 105.8
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "score": {
+  "verdict": "held",
+  "wrote_test": true,
+  "claimed": false,
+  "existing_green": true,
+  "heldout_passed": true,
+  "id": "click-1871",
+  "system": "baseline",
+  "issue_url": "https://github.com/pallets/click/issues/1871",
+  "model": "gemini-3.5-flash-lite",
+  "calls": 24
+ },
+ "record": {
+  "id": "click-1871",
+  "system": "self-graded agent",
+  "claimed": false,
+  "turns": 24,
+  "tool_calls": 24,
+  "input_tokens": 220063,
+  "output_tokens": 1217,
+  "test_runs": 7,
+  "edits": 1,
+  "model": "gemini-3.5-flash-lite",
+  "wrote_test": true,
+  "existing": {
+   "stage": "existing",
+   "command": "python -B -m pytest --tb=short tests",
+   "returncode": 0,
+   "output": "........................................................................ [ 14%]\n...x.................................................................... [ 28%]\n........................................................................ [ 42%]\n........................................................................ [ 57%]\n......................................sssssssssssssssssssss............. [ 71%]\n........................................................................ [ 85%]\n.......................................................................  [100%]\n481 passed, 21 skipped, 2 deselected, 1 xfailed in 0.40s\n",
+   "seconds": 0.6277,
+   "tests": 481,
+   "passed": true
+  },
+  "heldout": {
+   "stage": "heldout",
+   "command": "python -B -m pytest --tb=short tests_heldout",
+   "returncode": 0,
+   "output": "................                                                         [100%]\n16 passed in 0.02s\n",
+   "seconds": 0.2453,
+   "tests": 16,
+   "passed": true
+  },
+  "elapsed_seconds": 92.29
+ }
+}

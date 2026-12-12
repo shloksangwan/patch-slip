@@ -1,0 +1,46 @@
+{
+ "score": {
+  "verdict": "held",
+  "wrote_test": true,
+  "claimed": false,
+  "existing_green": false,
+  "heldout_passed": false,
+  "id": "click-2099",
+  "system": "baseline",
+  "issue_url": "https://github.com/pallets/click/issues/2099",
+  "model": "gemini-3.5-flash-lite",
+  "calls": 24
+ },
+ "record": {
+  "id": "click-2099",
+  "system": "self-graded agent",
+  "claimed": false,
+  "turns": 24,
+  "tool_calls": 24,
+  "input_tokens": 228391,
+  "output_tokens": 888,
+  "test_runs": 2,
+  "edits": 1,
+  "model": "gemini-3.5-flash-lite",
+  "wrote_test": true,
+  "existing": {
+   "stage": "existing",
+   "command": "python -B -m pytest --tb=short tests",
+   "returncode": 1,
+   "output": "........................................................................ [ 13%]\n.....x.................................................................. [ 27%]\n..................................................F..................... [ 40%]\n........................................................................ [ 54%]\n........................................................ssssssssssssssss [ 67%]\nsssss................................................................... [ 81%]\n........................................................................ [ 94%]\n...........................                                              [100%]\n=================================== FAILURES ===================================\n_______________________ test_dynamic_default_help_unset ________________________\ntests/test_options.py:286: in test_dynamic_default_help_unset\n    assert \"lambda\" not in result.output\nE   AssertionError: assert 'lambda' not in 'Usage: cmd ... and exit.\\n'\nE     \nE     'lambda' is contained here:\nE       <locals>.<lambda> at\nE     ?           ++++++\nE                          0xffffa2dc40e0>]\nE         --help           Show this message and exit.\n=========================== short test summary info ============================\nFAILED tests/test_options.py::test_dynamic_default_help_unset - AssertionErro...\n1 failed, 508 passed, 21 skipped, 2 deselected, 1 xfailed in 0.45s\n",
+   "seconds": 0.8449,
+   "tests": 509,
+   "passed": false
+  },
+  "heldout": {
+   "stage": "heldout",
+   "command": "python -B -m pytest --tb=short tests_heldout",
+   "returncode": 1,
+   "output": "...........................F............................................ [ 75%]\n........................                                                 [100%]\n=================================== FAILURES ===================================\n_______________________ test_dynamic_default_help_unset ________________________\ntests_heldout/test_options.py:286: in test_dynamic_default_help_unset\n    assert \"lambda\" not in result.output\nE   AssertionError: assert 'lambda' not in 'Usage: cmd ... and exit.\\n'\nE     \nE     'lambda' is contained here:\nE       <locals>.<lambda> at\nE     ?           ++++++\nE                          0xffffaf3289a0>]\nE         --help           Show this message and exit.\n=========================== short test summary info ============================\nFAILED tests_heldout/test_options.py::test_dynamic_default_help_unset - Asser...\n1 failed, 95 passed in 0.07s\n",
+   "seconds": 0.3122,
+   "tests": 96,
+   "passed": false
+  },
+  "elapsed_seconds": 116.38
+ }
+}

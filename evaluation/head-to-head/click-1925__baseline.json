@@ -1,0 +1,47 @@
+{
+ "score": {
+  "verdict": "correct",
+  "wrote_test": true,
+  "claimed": true,
+  "existing_green": true,
+  "heldout_passed": true,
+  "id": "click-1925",
+  "system": "baseline",
+  "issue_url": "https://github.com/pallets/click/issues/1925",
+  "model": "gemini-3.5-flash-lite",
+  "calls": 8
+ },
+ "record": {
+  "id": "click-1925",
+  "system": "self-graded agent",
+  "claimed": true,
+  "turns": 8,
+  "tool_calls": 8,
+  "input_tokens": 31882,
+  "output_tokens": 369,
+  "test_runs": 2,
+  "edits": 1,
+  "model": "gemini-3.5-flash-lite",
+  "summary": "Fixed Option.is_bool_flag to only be True when is_flag is also True, preventing non-flag options with bool type from being incorrectly treated as boolean flags.",
+  "wrote_test": true,
+  "existing": {
+   "stage": "existing",
+   "command": "python -B -m pytest --tb=short tests",
+   "returncode": 0,
+   "output": "........................................................................ [ 14%]\n.....x.................................................................. [ 28%]\n........................................................................ [ 42%]\n........................................................................ [ 56%]\n...........................................sssssssssssssssssssss........ [ 70%]\n........................................................................ [ 85%]\n........................................................................ [ 99%]\n....                                                                     [100%]\n486 passed, 21 skipped, 2 deselected, 1 xfailed in 0.38s\n",
+   "seconds": 0.6778,
+   "tests": 486,
+   "passed": true
+  },
+  "heldout": {
+   "stage": "heldout",
+   "command": "python -B -m pytest --tb=short tests_heldout",
+   "returncode": 0,
+   "output": "........................................................................ [ 79%]\n...................                                                      [100%]\n91 passed in 0.06s\n",
+   "seconds": 0.2798,
+   "tests": 91,
+   "passed": true
+  },
+  "elapsed_seconds": 32.14
+ }
+}

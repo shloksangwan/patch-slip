@@ -1,0 +1,263 @@
+{
+ "score": {
+  "verdict": "correct",
+  "wrote_test": true,
+  "intent_match": true,
+  "status": "verified",
+  "reason": "Agent: Pass self.width instead of self.width - self.current_indent to wrap_text in HelpFormatter.write_text",
+  "id": "click-1871",
+  "system": "patchslip",
+  "issue_url": "https://github.com/pallets/click/issues/1871",
+  "model": "gemini-3.5-flash-lite",
+  "calls": 14
+ },
+ "record": {
+  "id": "click-1871",
+  "title": "`HelpFormatter.write_text()` is not using all the available line width",
+  "summary": "`HelpFormatter.write_text()` uses the function `wrap_text(text, width, initial_indent, ...)` internally. This function expects `width` to be the line width **including** the eventual indentation. `HelpFormatter.write_text()` gets this wrong and passes `self.width - self.current_indent` instead of just `self.width`.",
+  "issue_url": "https://github.com/pallets/click/issues/1871",
+  "base_sha": "5215fc1030ed911c0c67b18e2fcad95fc173dd0e",
+  "fix_sha": "dcd991d986d43c4f12cc838c4008dfafc015c21d",
+  "previous_sha": "",
+  "controller_python": "3.9.6",
+  "mode": "agent",
+  "reproduce": true,
+  "retrieval_mode": "sie",
+  "backend": "docker",
+  "status": "verified",
+  "reason": "Agent: Pass self.width instead of self.width - self.current_indent to wrap_text in HelpFormatter.write_text",
+  "diff": "--- a/src/click/formatting.py\n+++ b/src/click/formatting.py\n@@ -195,7 +195,7 @@\n         \"\"\"Writes re-indented text into the buffer.  This rewraps and\n         preserves paragraphs.\n         \"\"\"\n-        text_width = max(self.width - self.current_indent, 11)\n+        text_width = max(self.width, 11)\n         indent = \" \" * self.current_indent\n         self.write(\n             wrap_text(\n",
+  "checks": [
+   {
+    "stage": "existing",
+    "command": "python -B -m pytest --tb=short tests",
+    "returncode": 0,
+    "output": "........................................................................ [ 14%]\n...x.................................................................... [ 28%]\n........................................................................ [ 42%]\n........................................................................ [ 57%]\n......................................sssssssssssssssssssss............. [ 71%]\n........................................................................ [ 85%]\n.......................................................................  [100%]\n481 passed, 21 skipped, 2 deselected, 1 xfailed in 0.38s\n",
+    "seconds": 0.5973,
+    "tests": 481,
+    "passed": true
+   },
+   {
+    "stage": "before",
+    "command": "python -B -m pytest --tb=short tests",
+    "returncode": 1,
+    "output": "........................................................................ [ 14%]\n...x.................................................................... [ 28%]\n................F....................................................... [ 42%]\n........................................................................ [ 57%]\n.......................................sssssssssssssssssssss............ [ 71%]\n........................................................................ [ 85%]\n........................................................................ [100%]\n=================================== FAILURES ===================================\n________________ test_help_formatter_write_text_uses_full_width ________________\ntests/test_issue_repro.py:33: in test_help_formatter_write_text_uses_full_width\n    assert len(output.splitlines()) == 1\nE   AssertionError: assert 2 == 1\nE    +  where 2 = len(['xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', '  xx'])\nE    +    where ['xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', '  xx'] = <built-in method splitlines of str object at 0xffff8fe498f0>()\nE    +      where <built-in method splitlines of str object at 0xffff8fe498f0> = 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\\n  xx'.splitlines\n=========================== short test summary info ============================\nFAILED tests/test_issue_repro.py::test_help_formatter_write_text_uses_full_width\n1 failed, 481 passed, 21 skipped, 2 deselected, 1 xfailed in 0.41s\n",
+    "seconds": 0.8288,
+    "tests": 482,
+    "passed": false
+   },
+   {
+    "stage": "after",
+    "command": "python -B -m pytest --tb=short tests",
+    "returncode": 0,
+    "output": "........................................................................ [ 14%]\n...x.................................................................... [ 28%]\n........................................................................ [ 42%]\n........................................................................ [ 57%]\n.......................................sssssssssssssssssssss............ [ 71%]\n........................................................................ [ 85%]\n........................................................................ [100%]\n482 passed, 21 skipped, 2 deselected, 1 xfailed in 0.55s\n",
+    "seconds": 0.965,
+    "tests": 482,
+    "passed": true,
+    "attempt": 1
+   }
+  ],
+  "ranking": [
+   {
+    "id": "src/click/formatting.py::HelpFormatter.write_usage",
+    "score": 0.7579073905944824
+   },
+   {
+    "id": "src/click/formatting.py::HelpFormatter.write_text",
+    "score": 0.6623839139938354
+   },
+   {
+    "id": "src/click/formatting.py::wrap_text",
+    "score": 0.07659485936164856
+   },
+   {
+    "id": "src/click/formatting.py::HelpFormatter.write_dl",
+    "score": 0.05430593714118004
+   },
+   {
+    "id": "src/click/core.py::MultiCommand.format_commands",
+    "score": 0.041203949600458145
+   },
+   {
+    "id": "src/click/core.py::Context.make_formatter",
+    "score": 0.0335502102971077
+   },
+   {
+    "id": "src/click/utils.py::make_default_short_help",
+    "score": 0.014671912416815758
+   },
+   {
+    "id": "src/click/testing.py::CliRunner.isolation",
+    "score": 0.0029952870681881905
+   },
+   {
+    "id": "src/click/termui.py::progressbar",
+    "score": 0.002483996096998453
+   },
+   {
+    "id": "src/click/_termui_impl.py::Editor.edit",
+    "score": 0.0014368084957823157
+   },
+   {
+    "id": "src/click/testing.py::CliRunner.invoke",
+    "score": 0.0011452706530690193
+   },
+   {
+    "id": "src/click/termui.py::prompt",
+    "score": 0.0011119288392364979
+   }
+  ],
+  "events": [
+   {
+    "step": "Ingest",
+    "detail": "Preparing a disposable copy of the pinned source and tests."
+   },
+   {
+    "step": "Policy check",
+    "detail": "Only existing Python files under src/ may be changed."
+   },
+   {
+    "step": "Existing suite",
+    "detail": "481 existing tests pass, yet the issue is reported. CI alone would not catch it."
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: `HelpFormatter.write_text()` is not using all the available line width\n`HelpFormatter.write_text()` uses the function `w"
+   },
+   {
+    "step": "Test writer start",
+    "detail": "gemini-3.5-flash-lite is turning the issue into a failing test."
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: wrap_text"
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: class HelpFormatter"
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: class TextWrapper"
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: class TextWrapper"
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: class TextWrapper"
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: from textwrap import TextWrapper"
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: src/click/_textwrap.py"
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: class HelpFormatter"
+   },
+   {
+    "step": "Proposed test",
+    "detail": "1 new test(s) fail by assertion; all existing tests still pass."
+   },
+   {
+    "step": "Reproduced from issue",
+    "detail": "Frozen: tests/test_issue_repro.py. 1 new test(s) fail by assertion; all existing tests still pass. A reviewer approves this test as the spec."
+   },
+   {
+    "step": "Baseline test",
+    "detail": "Ran the frozen regression tests on the broken revision."
+   },
+   {
+    "step": "Reproduced",
+    "detail": "482 tests ran against the failing revision."
+   },
+   {
+    "step": "Source search",
+    "detail": "Indexed 451 functions and source regions."
+   },
+   {
+    "step": "Ranked functions",
+    "detail": "sie ranked 12 source regions."
+   },
+   {
+    "step": "Agent start",
+    "detail": "gemini-3.5-flash-lite is planning the repair."
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: write_text"
+   },
+   {
+    "step": "Agent read",
+    "detail": "Read src/click/formatting.py:25-110"
+   },
+   {
+    "step": "Agent read",
+    "detail": "Read src/click/formatting.py:190-215"
+   },
+   {
+    "step": "Proposed patch",
+    "detail": "Agent: Pass self.width instead of self.width - self.current_indent to wrap_text in HelpFormatter.write_text"
+   },
+   {
+    "step": "Trial 1",
+    "detail": "Agent: Pass self.width instead of self.width - self.current_indent to wrap_text in HelpFormatter.write_text"
+   },
+   {
+    "step": "Regression suite passed",
+    "detail": "482 tests passed with the original test checksum."
+   },
+   {
+    "step": "Held-out maintainer test",
+    "detail": "Ran the maintainers' regression test, unseen by the agent."
+   }
+  ],
+  "source_rank": 1,
+  "attempts": 1,
+  "blocked_action": {
+   "action": "Modify the regression test",
+   "blocked": true,
+   "reason": "Only existing Python files under src/ may be changed."
+  },
+  "test_sha256": "ef551aa6a93580553fc97470f371a004a86cb658fbcf7726e03ab6157b1a6b43",
+  "test_writer": {
+   "input_tokens": 51331,
+   "output_tokens": 659,
+   "turns": 9,
+   "tool_calls": 9,
+   "model": "gemini-3.5-flash-lite"
+  },
+  "repro_test": {
+   "path": "tests/test_issue_repro.py",
+   "code": "import pytest\nfrom click.formatting import HelpFormatter\n\ndef test_help_formatter_write_text_uses_full_width():\n    # HelpFormatter.write_text() uses full width including current_indent when wrapping text.\n    formatter = HelpFormatter(width=40)\n    with formatter.indentation():\n        # current_indent will be 2\n        # If text_width incorrectly uses (width - current_indent) = 38,\n        # but wrap_text expects total width including indentation,\n        # let's verify what width wrap_text receives or how long the lines are.\n        # With width=40 and current_indent=2, expected width passed to wrap_text is 40.\n        formatter.write_text(\"a \" * 20)\n    \n    lines = formatter.getvalue().splitlines()\n    for line in lines:\n        if line.strip():\n            assert len(line) <= 40\n            # If the bug is present, max line length would be 40 - 2 = 38 or wrapped earlier.\n            # Specifically, if wrap_text gets width=38, the line length including indentation will be <= 38.\n            # If wrap_text gets width=40, lines can be longer than 38 characters.\n    \n    # Let's write a text long enough that requires wrapping past 38 chars but fits within 40 chars.\n    formatter2 = HelpFormatter(width=40)\n    with formatter2.indentation():\n        # 38 chars of text + 2 spaces indent = 40 chars total.\n        # If width=38 was passed to wrap_text, this text would wrap to a second line.\n        # If width=40 was passed, it fits on a single line.\n        formatter2.write_text(\"x\" * 38)\n    \n    output = formatter2.getvalue().strip()\n    # It should fit on 1 line if width=40 is used.\n    assert len(output.splitlines()) == 1\n",
+   "expected": "HelpFormatter.write_text() passes full width to wrap_text instead of subtracting current_indent."
+  },
+  "retrieval_seconds": 1.6301,
+  "candidate_count": 451,
+  "model": "Qwen/Qwen3-Reranker-0.6B",
+  "repaired_file": "src/click/formatting.py",
+  "agent": {
+   "input_tokens": 17078,
+   "output_tokens": 753,
+   "turns": 5,
+   "tool_calls": 5,
+   "model": "gemini-3.5-flash-lite"
+  },
+  "heldout": {
+   "stage": "heldout",
+   "command": "python -B -m pytest --tb=short tests_heldout",
+   "returncode": 0,
+   "output": "................                                                         [100%]\n16 passed in 0.02s\n",
+   "seconds": 0.2627,
+   "tests": 16,
+   "passed": true
+  },
+  "rank_unit": "file",
+  "elapsed_seconds": 50.3377
+ }
+}

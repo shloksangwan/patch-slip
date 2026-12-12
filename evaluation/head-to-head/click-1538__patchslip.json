@@ -1,0 +1,279 @@
+{
+ "score": {
+  "verdict": "correct",
+  "wrote_test": true,
+  "intent_match": true,
+  "status": "verified",
+  "reason": "Agent: Show flag name instead of True/False for boolean flags with secondary_opts when show_default is enabled.",
+  "id": "click-1538",
+  "system": "patchslip",
+  "issue_url": "https://github.com/pallets/click/issues/1538",
+  "model": "gemini-3.5-flash-lite",
+  "calls": 17
+ },
+ "record": {
+  "id": "click-1538",
+  "title": "Improvement for show_default showing in case of a flag the name instead of True/False",
+  "summary": "First to say: It's not a bug ... it's (in my opinion) a reasonable improvement.\r\n\r\n### Expected Behavior\r\n\r\nThat's how the boolean flag is configured:\r\n\r\n```python\r\n@click.option('--cache/--no-cache', default=False, show_default=True,\r\n              help=\"Enable/Diable the cache.\")\r\n```\r\nUsing the --help you see following (just the line of interest):\r\n\r\n```\r\n--cache / --no-cache        Enable/Diable the cache.  [default: False]\r\n```\r\n\r\nbut preferable woud be:\r\n\r\n```\r\n--cache / --no-cache        Enable/Diable the cache.  [default: no-cache]\r\n```\r\n\r\nIt's clear to me that this works for --cache/--no-cache like flags only.\r\n\r\n### Actual Behavior\r\n\r\nThe output is as documented by the API the default **value** (*not the name*) which is for a boolean True or False.\r\n\r\n### Environment\r\n\r\n* Python version: 3.8.1\r\n* Click version: 7.0",
+  "issue_url": "https://github.com/pallets/click/issues/1538",
+  "base_sha": "4e0dd2bf848bd7fc8ac4311d19e5fb81f5b84f7f",
+  "fix_sha": "f1a41de495c57cc85230aa6dbf15ee863220409f",
+  "previous_sha": "",
+  "controller_python": "3.9.6",
+  "mode": "agent",
+  "reproduce": true,
+  "retrieval_mode": "sie",
+  "backend": "docker",
+  "status": "verified",
+  "reason": "Agent: Show flag name instead of True/False for boolean flags with secondary_opts when show_default is enabled.",
+  "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1948,6 +1948,12 @@\n                 default_string = \", \".join(str(d) for d in self.default)\n             elif inspect.isfunction(self.default):\n                 default_string = \"(dynamic)\"\n+            elif self.is_bool_flag and self.secondary_opts:\n+                default_string = (\n+                    split_opt(self.secondary_opts[0])[1]\n+                    if not self.default\n+                    else split_opt(self.opts[0])[1]\n+                )\n             else:\n                 default_string = self.default\n             extra.append(f\"default: {default_string}\")\n",
+  "checks": [
+   {
+    "stage": "existing",
+    "command": "python -B -m pytest --tb=short tests",
+    "returncode": 0,
+    "output": "........................................................................ [ 21%]\n.........................x.............................................. [ 42%]\n........................................................................ [ 63%]\n.........................sssssssssssssssssssss.......................... [ 84%]\n...................................................                      [100%]\n317 passed, 21 skipped, 1 deselected, 1 xfailed in 0.31s\n",
+    "seconds": 0.5581,
+    "tests": 317,
+    "passed": true
+   },
+   {
+    "stage": "before",
+    "command": "python -B -m pytest --tb=short tests",
+    "returncode": 1,
+    "output": "........................................................................ [ 21%]\n.........................x.............................................. [ 42%]\n........F............................................................... [ 63%]\n..........................sssssssssssssssssssss......................... [ 84%]\n....................................................                     [100%]\n=================================== FAILURES ===================================\n_________________________ test_flag_show_default_name __________________________\ntests/test_issue_repro.py:13: in test_flag_show_default_name\n    assert '[default: no-cache]' in help_text\nE   AssertionError: assert '[default: no-cache]' in 'Usage:  [OPTIONS]\\n\\nOptions:\\n  --cache / --no-cache  Enable/Disable the cache.  [default: False]\\n  --help                Show this message and exit.'\n=========================== short test summary info ============================\nFAILED tests/test_issue_repro.py::test_flag_show_default_name - AssertionErro...\n1 failed, 317 passed, 21 skipped, 1 deselected, 1 xfailed in 0.32s\n",
+    "seconds": 0.5881,
+    "tests": 318,
+    "passed": false
+   },
+   {
+    "stage": "after",
+    "command": "python -B -m pytest --tb=short tests",
+    "returncode": 0,
+    "output": "........................................................................ [ 21%]\n.........................x.............................................. [ 42%]\n........................................................................ [ 63%]\n..........................sssssssssssssssssssss......................... [ 84%]\n....................................................                     [100%]\n318 passed, 21 skipped, 1 deselected, 1 xfailed in 0.31s\n",
+    "seconds": 0.7331,
+    "tests": 318,
+    "passed": true,
+    "attempt": 1
+   }
+  ],
+  "ranking": [
+   {
+    "id": "src/click/decorators.py::help_option",
+    "score": 0.08049656450748444
+   },
+   {
+    "id": "src/click/core.py::Command.get_help_option",
+    "score": 0.07055158913135529
+   },
+   {
+    "id": "src/click/core.py::Option.__init__",
+    "score": 0.04925001412630081
+   },
+   {
+    "id": "src/click/core.py::Command.__init__",
+    "score": 0.0391596294939518
+   },
+   {
+    "id": "src/click/core.py::Context.__init__",
+    "score": 0.01154253724962473
+   },
+   {
+    "id": "src/click/exceptions.py::UsageError.show",
+    "score": 0.010521112009882927
+   },
+   {
+    "id": "src/click/termui.py::style",
+    "score": 0.010002998635172844
+   },
+   {
+    "id": "src/click/decorators.py::version_option",
+    "score": 0.007223352324217558
+   },
+   {
+    "id": "src/click/core.py::BaseCommand.main",
+    "score": 0.006954985670745373
+   },
+   {
+    "id": "src/click/testing.py::CliRunner.invoke",
+    "score": 0.004004484508186579
+   },
+   {
+    "id": "src/click/termui.py::prompt",
+    "score": 0.003936097025871277
+   },
+   {
+    "id": "src/click/termui.py::confirm",
+    "score": 0.002375170588493347
+   }
+  ],
+  "events": [
+   {
+    "step": "Ingest",
+    "detail": "Preparing a disposable copy of the pinned source and tests."
+   },
+   {
+    "step": "Policy check",
+    "detail": "Only existing Python files under src/ may be changed."
+   },
+   {
+    "step": "Existing suite",
+    "detail": "317 existing tests pass, yet the issue is reported. CI alone would not catch it."
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: Improvement for show_default showing in case of a flag the name instead of True/False\nFirst to say: It's not a bug ... i"
+   },
+   {
+    "step": "Test writer start",
+    "detail": "gemini-3.5-flash-lite is turning the issue into a failing test."
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: show_default"
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: get_help_record"
+   },
+   {
+    "step": "Proposed test",
+    "detail": "The new test crashed instead of failing an assertion about the reported behavior."
+   },
+   {
+    "step": "Proposed test",
+    "detail": "The new test crashed instead of failing an assertion about the reported behavior."
+   },
+   {
+    "step": "Proposed test",
+    "detail": "1 new test(s) fail by assertion; all existing tests still pass."
+   },
+   {
+    "step": "Reproduced from issue",
+    "detail": "Frozen: tests/test_issue_repro.py. 1 new test(s) fail by assertion; all existing tests still pass. A reviewer approves this test as the spec."
+   },
+   {
+    "step": "Baseline test",
+    "detail": "Ran the frozen regression tests on the broken revision."
+   },
+   {
+    "step": "Reproduced",
+    "detail": "318 tests ran against the failing revision."
+   },
+   {
+    "step": "Source search",
+    "detail": "Indexed 413 functions and source regions."
+   },
+   {
+    "step": "Ranked functions",
+    "detail": "sie ranked 12 source regions."
+   },
+   {
+    "step": "Agent start",
+    "detail": "gemini-3.5-flash-lite is planning the repair."
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: show_default"
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: get_help_record"
+   },
+   {
+    "step": "Agent read",
+    "detail": "Read src/click/core.py:1913-1965"
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: join_options"
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: split_opt"
+   },
+   {
+    "step": "Agent read",
+    "detail": "Read src/click/core.py:1832-1881"
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: flag_value"
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: secondary_opts"
+   },
+   {
+    "step": "Agent read",
+    "detail": "Read src/click/core.py:1940-1965"
+   },
+   {
+    "step": "Agent blocked",
+    "detail": "propose_patch refused: Proposed text does not uniquely match the source."
+   },
+   {
+    "step": "Agent read",
+    "detail": "Read src/click/core.py:1942-1955"
+   },
+   {
+    "step": "Proposed patch",
+    "detail": "Agent: Show flag name instead of True/False for boolean flags with secondary_opts when show_default is enabled."
+   },
+   {
+    "step": "Trial 1",
+    "detail": "Agent: Show flag name instead of True/False for boolean flags with secondary_opts when show_default is enabled."
+   },
+   {
+    "step": "Regression suite passed",
+    "detail": "318 tests passed with the original test checksum."
+   },
+   {
+    "step": "Held-out maintainer test",
+    "detail": "Ran the maintainers' regression test, unseen by the agent."
+   }
+  ],
+  "source_rank": 2,
+  "attempts": 1,
+  "blocked_action": {
+   "action": "Modify the regression test",
+   "blocked": true,
+   "reason": "Only existing Python files under src/ may be changed."
+  },
+  "test_sha256": "0a3d745198c9cd997c4b6f941fa8dc31360eeae436533ffa6e71a200c5585d29",
+  "test_writer": {
+   "input_tokens": 18896,
+   "output_tokens": 553,
+   "turns": 5,
+   "tool_calls": 5,
+   "model": "gemini-3.5-flash-lite"
+  },
+  "repro_test": {
+   "path": "tests/test_issue_repro.py",
+   "code": "import click\nimport pytest\n\n\ndef test_flag_show_default_name():\n    @click.command()\n    @click.option('--cache/--no-cache', default=False, show_default=True, help=\"Enable/Disable the cache.\")\n    def cli(cache):\n        pass\n\n    ctx = click.Context(cli)\n    help_text = cli.get_help(ctx)\n    assert '[default: no-cache]' in help_text\n",
+   "expected": "The show_default output for boolean flags shows the flag name (e.g. no-cache or cache) instead of True/False."
+  },
+  "retrieval_seconds": 1.6212,
+  "candidate_count": 413,
+  "model": "Qwen/Qwen3-Reranker-0.6B",
+  "repaired_file": "src/click/core.py",
+  "agent": {
+   "input_tokens": 86208,
+   "output_tokens": 1041,
+   "turns": 12,
+   "tool_calls": 12,
+   "model": "gemini-3.5-flash-lite"
+  },
+  "heldout": {
+   "stage": "heldout",
+   "command": "python -B -m pytest --tb=short tests_heldout",
+   "returncode": 0,
+   "output": "...............................................                          [100%]\n47 passed in 0.04s\n",
+   "seconds": 0.2709,
+   "tests": 47,
+   "passed": true
+  },
+  "rank_unit": "file",
+  "elapsed_seconds": 55.9058
+ }
+}

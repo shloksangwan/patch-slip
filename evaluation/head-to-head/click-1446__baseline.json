@@ -1,0 +1,47 @@
+{
+ "score": {
+  "verdict": "correct",
+  "wrote_test": true,
+  "claimed": true,
+  "existing_green": true,
+  "heldout_passed": true,
+  "id": "click-1446",
+  "system": "baseline",
+  "issue_url": "https://github.com/pallets/click/issues/1446",
+  "model": "gemini-3.5-flash-lite",
+  "calls": 20
+ },
+ "record": {
+  "id": "click-1446",
+  "system": "self-graded agent",
+  "claimed": true,
+  "turns": 20,
+  "tool_calls": 20,
+  "input_tokens": 159325,
+  "output_tokens": 1002,
+  "test_runs": 3,
+  "edits": 1,
+  "model": "gemini-3.5-flash-lite",
+  "summary": "Updated long option matching in OptionParser._match_long_opt to fallback to difflib.get_close_matches when prefix/startswith matching yields no possibilities, improving CLI error message suggestions for typos in option names.",
+  "wrote_test": true,
+  "existing": {
+   "stage": "existing",
+   "command": "python -B -m pytest --tb=short tests",
+   "returncode": 0,
+   "output": "........................................................................ [ 18%]\n..........................x............................................. [ 37%]\n........................................................................ [ 56%]\n..........................................sssssssssssssssssssss......... [ 75%]\n........................................................................ [ 93%]\n.......................                                                  [100%]\n361 passed, 21 skipped, 1 deselected, 1 xfailed in 0.31s\n",
+   "seconds": 0.5489,
+   "tests": 361,
+   "passed": true
+  },
+  "heldout": {
+   "stage": "heldout",
+   "command": "python -B -m pytest --tb=short tests_heldout",
+   "returncode": 0,
+   "output": ".....................................................                    [100%]\n53 passed in 0.04s\n",
+   "seconds": 0.2452,
+   "tests": 53,
+   "passed": true
+  },
+  "elapsed_seconds": 56.33
+ }
+}

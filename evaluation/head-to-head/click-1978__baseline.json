@@ -1,0 +1,46 @@
+{
+ "score": {
+  "verdict": "held",
+  "wrote_test": false,
+  "claimed": false,
+  "existing_green": true,
+  "heldout_passed": false,
+  "id": "click-1978",
+  "system": "baseline",
+  "issue_url": "https://github.com/pallets/click/issues/1978",
+  "model": "gemini-3.5-flash-lite",
+  "calls": 24
+ },
+ "record": {
+  "id": "click-1978",
+  "system": "self-graded agent",
+  "claimed": false,
+  "turns": 24,
+  "tool_calls": 24,
+  "input_tokens": 380703,
+  "output_tokens": 457,
+  "test_runs": 0,
+  "edits": 0,
+  "model": "gemini-3.5-flash-lite",
+  "wrote_test": false,
+  "existing": {
+   "stage": "existing",
+   "command": "python -B -m pytest --tb=short tests",
+   "returncode": 0,
+   "output": "........................................................................ [ 12%]\n.................................x...................................... [ 24%]\n........................................................................ [ 37%]\n........................................................................ [ 49%]\n........................................................................ [ 62%]\n..............................sssssssssssssssssssss..................... [ 74%]\n........................................................................ [ 87%]\n........................................................................ [ 99%]\n.                                                                        [100%]\n555 passed, 21 skipped, 2 deselected, 1 xfailed in 0.51s\n",
+   "seconds": 1.1244,
+   "tests": 555,
+   "passed": true
+  },
+  "heldout": {
+   "stage": "heldout",
+   "command": "python -B -m pytest --tb=short tests_heldout",
+   "returncode": 1,
+   "output": "..............................................F......................... [ 66%]\n.....................................                                    [100%]\n=================================== FAILURES ===================================\n__________________________ test_missing_required_flag __________________________\ntests_heldout/test_options.py:510: in test_missing_required_flag\n    assert result.exit_code == 2\nE   assert 0 == 2\nE    +  where 0 = <Result okay>.exit_code\n=========================== short test summary info ============================\nFAILED tests_heldout/test_options.py::test_missing_required_flag - assert 0 == 2\n1 failed, 108 passed in 0.08s\n",
+   "seconds": 0.3536,
+   "tests": 109,
+   "passed": false
+  },
+  "elapsed_seconds": 102.15
+ }
+}

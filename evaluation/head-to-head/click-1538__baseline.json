@@ -1,0 +1,46 @@
+{
+ "score": {
+  "verdict": "held",
+  "wrote_test": true,
+  "claimed": false,
+  "existing_green": true,
+  "heldout_passed": false,
+  "id": "click-1538",
+  "system": "baseline",
+  "issue_url": "https://github.com/pallets/click/issues/1538",
+  "model": "gemini-3.5-flash-lite",
+  "calls": 24
+ },
+ "record": {
+  "id": "click-1538",
+  "system": "self-graded agent",
+  "claimed": false,
+  "turns": 24,
+  "tool_calls": 24,
+  "input_tokens": 221052,
+  "output_tokens": 3928,
+  "test_runs": 2,
+  "edits": 1,
+  "model": "gemini-3.5-flash-lite",
+  "wrote_test": true,
+  "existing": {
+   "stage": "existing",
+   "command": "python -B -m pytest --tb=short tests",
+   "returncode": 0,
+   "output": "........................................................................ [ 21%]\n.........................x.............................................. [ 42%]\n........................................................................ [ 63%]\n.........................sssssssssssssssssssss.......................... [ 84%]\n...................................................                      [100%]\n317 passed, 21 skipped, 1 deselected, 1 xfailed in 0.31s\n",
+   "seconds": 0.6656,
+   "tests": 317,
+   "passed": true
+  },
+  "heldout": {
+   "stage": "heldout",
+   "command": "python -B -m pytest --tb=short tests_heldout",
+   "returncode": 1,
+   "output": "............................................FF.                          [100%]\n=================================== FAILURES ===================================\n_____________ test_show_default_boolean_flag_name[False-no-cache] ______________\ntests_heldout/test_options.py:589: in test_show_default_boolean_flag_name\n    assert f\"[default: {expect}]\" in message\nE   AssertionError: assert '[default: no-cache]' in 'Enable/Disable the cache.  [default: False]'\n_______________ test_show_default_boolean_flag_name[True-cache] ________________\ntests_heldout/test_options.py:589: in test_show_default_boolean_flag_name\n    assert f\"[default: {expect}]\" in message\nE   AssertionError: assert '[default: cache]' in 'Enable/Disable the cache.  [default: True]'\n=========================== short test summary info ============================\nFAILED tests_heldout/test_options.py::test_show_default_boolean_flag_name[False-no-cache]\nFAILED tests_heldout/test_options.py::test_show_default_boolean_flag_name[True-cache]\n2 failed, 45 passed in 0.06s\n",
+   "seconds": 0.2797,
+   "tests": 47,
+   "passed": false
+  },
+  "elapsed_seconds": 58.82
+ }
+}

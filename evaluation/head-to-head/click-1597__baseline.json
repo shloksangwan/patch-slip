@@ -1,0 +1,46 @@
+{
+ "score": {
+  "verdict": "held",
+  "wrote_test": true,
+  "claimed": false,
+  "existing_green": true,
+  "heldout_passed": false,
+  "id": "click-1597",
+  "system": "baseline",
+  "issue_url": "https://github.com/pallets/click/issues/1597",
+  "model": "gemini-3.5-flash-lite",
+  "calls": 24
+ },
+ "record": {
+  "id": "click-1597",
+  "system": "self-graded agent",
+  "claimed": false,
+  "turns": 24,
+  "tool_calls": 24,
+  "input_tokens": 262168,
+  "output_tokens": 762,
+  "test_runs": 2,
+  "edits": 0,
+  "model": "gemini-3.5-flash-lite",
+  "wrote_test": true,
+  "existing": {
+   "stage": "existing",
+   "command": "python -B -m pytest --tb=short tests",
+   "returncode": 0,
+   "output": "........................................................................ [ 15%]\n...x.................................................................... [ 30%]\n........................................................................ [ 46%]\n........................................................................ [ 61%]\n..............................sssssssssssssssssssss..................... [ 76%]\n........................................................................ [ 92%]\n.....................................                                    [100%]\n447 passed, 21 skipped, 1 deselected, 1 xfailed in 0.34s\n",
+   "seconds": 0.6329,
+   "tests": 447,
+   "passed": true
+  },
+  "heldout": {
+   "stage": "heldout",
+   "command": "python -B -m pytest --tb=short tests_heldout",
+   "returncode": 1,
+   "output": "............F....                                                        [100%]\n=================================== FAILURES ===================================\n________________________ test_removing_multiline_marker ________________________\ntests_heldout/test_formatting.py:315: in test_removing_multiline_marker\n    assert \"\\b\" not in result.output\nE   AssertionError: assert '\\x08' not in 'Usage: cli ... not be...\\n'\nE     \nE     '\\x08' is contained here:\nE       :\nE         cmd1  \b This is command with a multiline help text which should not be...\nE     ?         +\n=========================== short test summary info ============================\nFAILED tests_heldout/test_formatting.py::test_removing_multiline_marker - Ass...\n1 failed, 16 passed in 0.02s\n",
+   "seconds": 0.2411,
+   "tests": 17,
+   "passed": false
+  },
+  "elapsed_seconds": 88.05
+ }
+}

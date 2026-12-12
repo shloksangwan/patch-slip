@@ -1,0 +1,46 @@
+{
+ "score": {
+  "verdict": "held",
+  "wrote_test": false,
+  "claimed": false,
+  "existing_green": true,
+  "heldout_passed": false,
+  "id": "click-1895",
+  "system": "baseline",
+  "issue_url": "https://github.com/pallets/click/issues/1895",
+  "model": "gemini-3.5-flash-lite",
+  "calls": 24
+ },
+ "record": {
+  "id": "click-1895",
+  "system": "self-graded agent",
+  "claimed": false,
+  "turns": 24,
+  "tool_calls": 24,
+  "input_tokens": 311012,
+  "output_tokens": 507,
+  "test_runs": 0,
+  "edits": 0,
+  "model": "gemini-3.5-flash-lite",
+  "wrote_test": false,
+  "existing": {
+   "stage": "existing",
+   "command": "python -B -m pytest --tb=short tests",
+   "returncode": 0,
+   "output": "........................................................................ [ 14%]\n....x................................................................... [ 28%]\n........................................................................ [ 42%]\n........................................................................ [ 56%]\n.........................................sssssssssssssssssssss.......... [ 71%]\n........................................................................ [ 85%]\n........................................................................ [ 99%]\n..                                                                       [100%]\n484 passed, 21 skipped, 2 deselected, 1 xfailed in 0.44s\n",
+   "seconds": 0.8811,
+   "tests": 484,
+   "passed": true
+  },
+  "heldout": {
+   "stage": "heldout",
+   "command": "python -B -m pytest --tb=short tests_heldout",
+   "returncode": 1,
+   "output": "............F...                                                         [100%]\n=================================== FAILURES ===================================\n_________________________ test_group_add_command_name __________________________\ntests_heldout/test_commands.py:310: in test_group_add_command_name\n    assert result.exit_code == 0\nE   assert 2 == 0\nE    +  where 2 = <Result SystemExit(2)>.exit_code\n=========================== short test summary info ============================\nFAILED tests_heldout/test_commands.py::test_group_add_command_name - assert 2...\n1 failed, 15 passed in 0.02s\n",
+   "seconds": 0.2603,
+   "tests": 16,
+   "passed": false
+  },
+  "elapsed_seconds": 93.17
+ }
+}

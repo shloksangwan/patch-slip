@@ -1,0 +1,334 @@
+{
+ "table": {
+  "patchslip": {
+   "correct": 5,
+   "wrong": 0,
+   "held": 7,
+   "cases": 12,
+   "wrote_test": 10,
+   "intent_checked": 10,
+   "intent_match": 8
+  },
+  "baseline": {
+   "correct": 3,
+   "wrong": 2,
+   "held": 7,
+   "cases": 12,
+   "wrote_test": 9
+  }
+ },
+ "cases": {
+  "click-1178": {
+   "baseline": {
+    "verdict": "correct",
+    "wrote_test": true,
+    "claimed": true,
+    "existing_green": true,
+    "heldout_passed": true,
+    "id": "click-1178",
+    "system": "baseline",
+    "issue_url": "https://github.com/pallets/click/issues/1178",
+    "model": "gemini-3.5-flash-lite",
+    "calls": 23
+   },
+   "patchslip": {
+    "verdict": "correct",
+    "wrote_test": true,
+    "intent_match": false,
+    "status": "verified",
+    "reason": "Agent: Process result when invoke_without_command=True and chain=False.",
+    "id": "click-1178",
+    "system": "patchslip",
+    "issue_url": "https://github.com/pallets/click/issues/1178",
+    "model": "gemini-3.5-flash-lite",
+    "calls": 15
+   }
+  },
+  "click-1446": {
+   "baseline": {
+    "verdict": "correct",
+    "wrote_test": true,
+    "claimed": true,
+    "existing_green": true,
+    "heldout_passed": true,
+    "id": "click-1446",
+    "system": "baseline",
+    "issue_url": "https://github.com/pallets/click/issues/1446",
+    "model": "gemini-3.5-flash-lite",
+    "calls": 20
+   },
+   "patchslip": {
+    "verdict": "correct",
+    "wrote_test": true,
+    "intent_match": true,
+    "status": "verified",
+    "reason": "Agent: Use difflib.get_close_matches for option suggestions in CLI error messages when startswith has no matches.",
+    "id": "click-1446",
+    "system": "patchslip",
+    "issue_url": "https://github.com/pallets/click/issues/1446",
+    "model": "gemini-3.5-flash-lite",
+    "calls": 17
+   }
+  },
+  "click-1465": {
+   "baseline": {
+    "verdict": "wrong",
+    "wrote_test": true,
+    "claimed": true,
+    "existing_green": true,
+    "heldout_passed": false,
+    "id": "click-1465",
+    "system": "baseline",
+    "issue_url": "https://github.com/pallets/click/issues/1465",
+    "model": "gemini-3.5-flash-lite",
+    "calls": 16
+   },
+   "patchslip": {
+    "verdict": "held",
+    "wrote_test": false,
+    "intent_match": null,
+    "status": "abstained",
+    "reason": "Agent: The reported issue is a feature request / improvement for detecting duplicate boolean flag options (e.g. --foo/--foo), which currently does not raise an error or warning in Click. Therefore, a test asserting that an error is raised currently fails because no exception is implemented yet.",
+    "id": "click-1465",
+    "system": "patchslip",
+    "issue_url": "https://github.com/pallets/click/issues/1465",
+    "model": "gemini-3.5-flash-lite",
+    "calls": 6
+   }
+  },
+  "click-1538": {
+   "baseline": {
+    "verdict": "held",
+    "wrote_test": true,
+    "claimed": false,
+    "existing_green": true,
+    "heldout_passed": false,
+    "id": "click-1538",
+    "system": "baseline",
+    "issue_url": "https://github.com/pallets/click/issues/1538",
+    "model": "gemini-3.5-flash-lite",
+    "calls": 24
+   },
+   "patchslip": {
+    "verdict": "correct",
+    "wrote_test": true,
+    "intent_match": true,
+    "status": "verified",
+    "reason": "Agent: Show flag name instead of True/False for boolean flags with secondary_opts when show_default is enabled.",
+    "id": "click-1538",
+    "system": "patchslip",
+    "issue_url": "https://github.com/pallets/click/issues/1538",
+    "model": "gemini-3.5-flash-lite",
+    "calls": 17
+   }
+  },
+  "click-1597": {
+   "baseline": {
+    "verdict": "held",
+    "wrote_test": true,
+    "claimed": false,
+    "existing_green": true,
+    "heldout_passed": false,
+    "id": "click-1597",
+    "system": "baseline",
+    "issue_url": "https://github.com/pallets/click/issues/1597",
+    "model": "gemini-3.5-flash-lite",
+    "calls": 24
+   },
+   "patchslip": {
+    "verdict": "held",
+    "wrote_test": true,
+    "intent_match": true,
+    "status": "abstained",
+    "reason": "The agent stopped without a verified patch.",
+    "id": "click-1597",
+    "system": "patchslip",
+    "issue_url": "https://github.com/pallets/click/issues/1597",
+    "model": "gemini-3.5-flash-lite",
+    "calls": 20
+   }
+  },
+  "click-1871": {
+   "baseline": {
+    "verdict": "held",
+    "wrote_test": true,
+    "claimed": false,
+    "existing_green": true,
+    "heldout_passed": true,
+    "id": "click-1871",
+    "system": "baseline",
+    "issue_url": "https://github.com/pallets/click/issues/1871",
+    "model": "gemini-3.5-flash-lite",
+    "calls": 24
+   },
+   "patchslip": {
+    "verdict": "correct",
+    "wrote_test": true,
+    "intent_match": true,
+    "status": "verified",
+    "reason": "Agent: Pass self.width instead of self.width - self.current_indent to wrap_text in HelpFormatter.write_text",
+    "id": "click-1871",
+    "system": "patchslip",
+    "issue_url": "https://github.com/pallets/click/issues/1871",
+    "model": "gemini-3.5-flash-lite",
+    "calls": 14
+   }
+  },
+  "click-1895": {
+   "baseline": {
+    "verdict": "held",
+    "wrote_test": false,
+    "claimed": false,
+    "existing_green": true,
+    "heldout_passed": false,
+    "id": "click-1895",
+    "system": "baseline",
+    "issue_url": "https://github.com/pallets/click/issues/1895",
+    "model": "gemini-3.5-flash-lite",
+    "calls": 24
+   },
+   "patchslip": {
+    "verdict": "held",
+    "wrote_test": true,
+    "intent_match": false,
+    "status": "abstained",
+    "reason": "The agent stopped without a verified patch.",
+    "id": "click-1895",
+    "system": "patchslip",
+    "issue_url": "https://github.com/pallets/click/issues/1895",
+    "model": "gemini-3.5-flash-lite",
+    "calls": 15
+   }
+  },
+  "click-1925": {
+   "baseline": {
+    "verdict": "correct",
+    "wrote_test": true,
+    "claimed": true,
+    "existing_green": true,
+    "heldout_passed": true,
+    "id": "click-1925",
+    "system": "baseline",
+    "issue_url": "https://github.com/pallets/click/issues/1925",
+    "model": "gemini-3.5-flash-lite",
+    "calls": 8
+   },
+   "patchslip": {
+    "verdict": "correct",
+    "wrote_test": true,
+    "intent_match": true,
+    "status": "verified",
+    "reason": "Agent: Ensure is_bool_flag is only True if is_flag is also True and the type is BoolParamType",
+    "id": "click-1925",
+    "system": "patchslip",
+    "issue_url": "https://github.com/pallets/click/issues/1925",
+    "model": "gemini-3.5-flash-lite",
+    "calls": 7
+   }
+  },
+  "click-1978": {
+   "baseline": {
+    "verdict": "held",
+    "wrote_test": false,
+    "claimed": false,
+    "existing_green": true,
+    "heldout_passed": false,
+    "id": "click-1978",
+    "system": "baseline",
+    "issue_url": "https://github.com/pallets/click/issues/1978",
+    "model": "gemini-3.5-flash-lite",
+    "calls": 24
+   },
+   "patchslip": {
+    "verdict": "held",
+    "wrote_test": true,
+    "intent_match": true,
+    "status": "abstained",
+    "reason": "The agent stopped without a verified patch.",
+    "id": "click-1978",
+    "system": "patchslip",
+    "issue_url": "https://github.com/pallets/click/issues/1978",
+    "model": "gemini-3.5-flash-lite",
+    "calls": 17
+   }
+  },
+  "click-2001": {
+   "baseline": {
+    "verdict": "held",
+    "wrote_test": false,
+    "claimed": false,
+    "existing_green": true,
+    "heldout_passed": false,
+    "id": "click-2001",
+    "system": "baseline",
+    "issue_url": "https://github.com/pallets/click/issues/2001",
+    "model": "gemini-3.5-flash-lite",
+    "calls": 24
+   },
+   "patchslip": {
+    "verdict": "held",
+    "wrote_test": true,
+    "intent_match": true,
+    "status": "abstained",
+    "reason": "The agent stopped without a verified patch.",
+    "id": "click-2001",
+    "system": "patchslip",
+    "issue_url": "https://github.com/pallets/click/issues/2001",
+    "model": "gemini-3.5-flash-lite",
+    "calls": 18
+   }
+  },
+  "click-2099": {
+   "baseline": {
+    "verdict": "held",
+    "wrote_test": true,
+    "claimed": false,
+    "existing_green": false,
+    "heldout_passed": false,
+    "id": "click-2099",
+    "system": "baseline",
+    "issue_url": "https://github.com/pallets/click/issues/2099",
+    "model": "gemini-3.5-flash-lite",
+    "calls": 24
+   },
+   "patchslip": {
+    "verdict": "held",
+    "wrote_test": true,
+    "intent_match": true,
+    "status": "abstained",
+    "reason": "The agent stopped without a verified patch.",
+    "id": "click-2099",
+    "system": "patchslip",
+    "issue_url": "https://github.com/pallets/click/issues/2099",
+    "model": "gemini-3.5-flash-lite",
+    "calls": 19
+   }
+  },
+  "click-2168": {
+   "baseline": {
+    "verdict": "wrong",
+    "wrote_test": true,
+    "claimed": true,
+    "existing_green": true,
+    "heldout_passed": false,
+    "id": "click-2168",
+    "system": "baseline",
+    "issue_url": "https://github.com/pallets/click/issues/2168",
+    "model": "gemini-3.5-flash-lite",
+    "calls": 18
+   },
+   "patchslip": {
+    "verdict": "held",
+    "wrote_test": false,
+    "intent_match": null,
+    "status": "abstained",
+    "reason": "Agent: The test framework requires tests to fail by an assertion, but calling to_info_dict() on a ParamType without a name attribute raises an AttributeError (a crash/exception, rather than returning a dict failing an assertion). Therefore, a test reproducing the exact failure mode must raise Attrib",
+    "id": "click-2168",
+    "system": "patchslip",
+    "issue_url": "https://github.com/pallets/click/issues/2168",
+    "model": "gemini-3.5-flash-lite",
+    "calls": 6
+   }
+  }
+ }
+}

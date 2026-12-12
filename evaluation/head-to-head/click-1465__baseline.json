@@ -1,0 +1,47 @@
+{
+ "score": {
+  "verdict": "wrong",
+  "wrote_test": true,
+  "claimed": true,
+  "existing_green": true,
+  "heldout_passed": false,
+  "id": "click-1465",
+  "system": "baseline",
+  "issue_url": "https://github.com/pallets/click/issues/1465",
+  "model": "gemini-3.5-flash-lite",
+  "calls": 16
+ },
+ "record": {
+  "id": "click-1465",
+  "system": "self-graded agent",
+  "claimed": true,
+  "turns": 16,
+  "tool_calls": 16,
+  "input_tokens": 102626,
+  "output_tokens": 640,
+  "test_runs": 3,
+  "edits": 1,
+  "model": "gemini-3.5-flash-lite",
+  "summary": "Added detection and a TypeError for duplicate boolean flag options (e.g. --foo/--foo) during option parsing in Option._parse_decls.",
+  "wrote_test": true,
+  "existing": {
+   "stage": "existing",
+   "command": "python -B -m pytest --tb=short tests",
+   "returncode": 0,
+   "output": "........................................................................ [ 23%]\n.x...................................................................... [ 46%]\n.......................................................................s [ 70%]\nssssssssssssssssssss.................................................... [ 93%]\n...................                                                      [100%]\n285 passed, 21 skipped, 1 deselected, 1 xfailed in 0.31s\n",
+   "seconds": 0.6196,
+   "tests": 285,
+   "passed": true
+  },
+  "heldout": {
+   "stage": "heldout",
+   "command": "python -B -m pytest --tb=short tests_heldout",
+   "returncode": 1,
+   "output": "...........................................F                             [100%]\n=================================== FAILURES ===================================\n__________________________ test_flag_duplicate_names ___________________________\ntests_heldout/test_options.py:572: in test_flag_duplicate_names\n    click.Option([\"--foo/--foo\"], default=False)\nsrc/click/core.py:1755: in __init__\n    Parameter.__init__(self, param_decls, type=type, **attrs)\nsrc/click/core.py:1516: in __init__\n    self.name, self.opts, self.secondary_opts = self._parse_decls(\nsrc/click/core.py:1866: in _parse_decls\n    raise TypeError(\nE   TypeError: Duplicate boolean flag options --foo/--foo.\n=========================== short test summary info ============================\nFAILED tests_heldout/test_options.py::test_flag_duplicate_names - TypeError: ...\n1 failed, 43 passed in 0.06s\n",
+   "seconds": 0.2714,
+   "tests": 44,
+   "passed": false
+  },
+  "elapsed_seconds": 69.89
+ }
+}

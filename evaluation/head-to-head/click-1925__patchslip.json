@@ -1,0 +1,235 @@
+{
+ "score": {
+  "verdict": "correct",
+  "wrote_test": true,
+  "intent_match": true,
+  "status": "verified",
+  "reason": "Agent: Ensure is_bool_flag is only True if is_flag is also True and the type is BoolParamType",
+  "id": "click-1925",
+  "system": "patchslip",
+  "issue_url": "https://github.com/pallets/click/issues/1925",
+  "model": "gemini-3.5-flash-lite",
+  "calls": 7
+ },
+ "record": {
+  "id": "click-1925",
+  "title": "Option.is_bool_flag is set to True even if the option is not a flag",
+  "summary": "This is relevant only for Click 8.0.1, since the following line was introduced in PR https://github.com/pallets/click/pull/1913:\r\n\r\nhttps://github.com/pallets/click/blob/af0af571cbbd921d3974a0ff9cf58a4b26bb852b/src/click/core.py#L2531\r\n\r\nThe solution is as easy as:\r\n\r\n```python\r\nself.is_bool_flag = self.is_flag and isinstance(self.type, types.BoolParamType)\r\n```\r\nAvailable to open a PR.\r\n\r\n## Demonstration code\r\n```python\r\nimport click\r\n\r\n@click.command()\r\n@click.option('--switch', type=bool)\r\ndef f(switch):\r\n    print(switch)\r\n\r\n\r\nif __name__ == '__main__':\r\n    assert not f.params[0].is_flag\r\n    assert f.params[0].is_bool_flag\r\n    f('--switch'.split())\r\n```\r\n```\r\nError: Option '--switch' requires an argument.\r\n```",
+  "issue_url": "https://github.com/pallets/click/issues/1925",
+  "base_sha": "da2b658e6185b5ae69abcefe755077336024a5e6",
+  "fix_sha": "ee56925bc4f5451a125317e183f498e8bd1aecb3",
+  "previous_sha": "",
+  "controller_python": "3.9.6",
+  "mode": "agent",
+  "reproduce": true,
+  "retrieval_mode": "sie",
+  "backend": "docker",
+  "status": "verified",
+  "reason": "Agent: Ensure is_bool_flag is only True if is_flag is also True and the type is BoolParamType",
+  "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2528,7 +2528,7 @@\n             self.type = types.convert_type(None, flag_value)\n \n         self.is_flag: bool = is_flag\n-        self.is_bool_flag = isinstance(self.type, types.BoolParamType)\n+        self.is_bool_flag = self.is_flag and isinstance(self.type, types.BoolParamType)\n         self.flag_value: t.Any = flag_value\n \n         # Counting\n",
+  "checks": [
+   {
+    "stage": "existing",
+    "command": "python -B -m pytest --tb=short tests",
+    "returncode": 0,
+    "output": "........................................................................ [ 14%]\n.....x.................................................................. [ 28%]\n........................................................................ [ 42%]\n........................................................................ [ 56%]\n...........................................sssssssssssssssssssss........ [ 70%]\n........................................................................ [ 85%]\n........................................................................ [ 99%]\n....                                                                     [100%]\n486 passed, 21 skipped, 2 deselected, 1 xfailed in 0.39s\n",
+    "seconds": 0.6286,
+    "tests": 486,
+    "passed": true
+   },
+   {
+    "stage": "before",
+    "command": "python -B -m pytest --tb=short tests",
+    "returncode": 1,
+    "output": "........................................................................ [ 14%]\n.....x.................................................................. [ 28%]\n....................F................................................... [ 42%]\n........................................................................ [ 56%]\n............................................sssssssssssssssssssss....... [ 70%]\n........................................................................ [ 84%]\n........................................................................ [ 99%]\n.....                                                                    [100%]\n=================================== FAILURES ===================================\n_____________________ test_option_is_bool_flag_not_a_flag ______________________\ntests/test_issue_repro.py:13: in test_option_is_bool_flag_not_a_flag\n    assert not param.is_bool_flag\nE   assert not True\nE    +  where True = <Option switch>.is_bool_flag\n=========================== short test summary info ============================\nFAILED tests/test_issue_repro.py::test_option_is_bool_flag_not_a_flag - asser...\n1 failed, 486 passed, 21 skipped, 2 deselected, 1 xfailed in 0.39s\n",
+    "seconds": 0.666,
+    "tests": 487,
+    "passed": false
+   },
+   {
+    "stage": "after",
+    "command": "python -B -m pytest --tb=short tests",
+    "returncode": 0,
+    "output": "........................................................................ [ 14%]\n.....x.................................................................. [ 28%]\n........................................................................ [ 42%]\n........................................................................ [ 56%]\n............................................sssssssssssssssssssss....... [ 70%]\n........................................................................ [ 84%]\n........................................................................ [ 99%]\n.....                                                                    [100%]\n487 passed, 21 skipped, 2 deselected, 1 xfailed in 0.40s\n",
+    "seconds": 0.6834,
+    "tests": 487,
+    "passed": true,
+    "attempt": 1
+   }
+  ],
+  "ranking": [
+   {
+    "id": "src/click/core.py::Option.__init__",
+    "score": 0.6907677054405212
+   },
+   {
+    "id": "src/click/core.py::Option.prompt_for_value",
+    "score": 0.04823382943868637
+   },
+   {
+    "id": "src/click/parser.py::OptionParser._process_opts",
+    "score": 0.042755164206027985
+   },
+   {
+    "id": "src/click/decorators.py::help_option",
+    "score": 0.012696695514023304
+   },
+   {
+    "id": "src/click/core.py::Option._parse_decls",
+    "score": 0.01203381922096014
+   },
+   {
+    "id": "src/click/decorators.py::confirmation_option",
+    "score": 0.010874375700950623
+   },
+   {
+    "id": "src/click/formatting.py::join_options",
+    "score": 0.008094470016658306
+   },
+   {
+    "id": "src/click/testing.py::CliRunner.invoke",
+    "score": 0.004251884762197733
+   },
+   {
+    "id": "src/click/decorators.py::version_option",
+    "score": 0.0041703893803060055
+   },
+   {
+    "id": "src/click/termui.py::prompt",
+    "score": 0.0019119253847748041
+   },
+   {
+    "id": "src/click/_compat.py::open_stream",
+    "score": 0.0012003530282527208
+   },
+   {
+    "id": "src/click/_termui_impl.py::Editor.edit_file",
+    "score": 0.0006414538947865367
+   }
+  ],
+  "events": [
+   {
+    "step": "Ingest",
+    "detail": "Preparing a disposable copy of the pinned source and tests."
+   },
+   {
+    "step": "Policy check",
+    "detail": "Only existing Python files under src/ may be changed."
+   },
+   {
+    "step": "Existing suite",
+    "detail": "486 existing tests pass, yet the issue is reported. CI alone would not catch it."
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: Option.is_bool_flag is set to True even if the option is not a flag\nThis is relevant only for Click 8.0.1, since the fol"
+   },
+   {
+    "step": "Test writer start",
+    "detail": "gemini-3.5-flash-lite is turning the issue into a failing test."
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: is_bool_flag"
+   },
+   {
+    "step": "Agent read",
+    "detail": "Read src/click/core.py:2461-2568"
+   },
+   {
+    "step": "Proposed test",
+    "detail": "1 new test(s) fail by assertion; all existing tests still pass."
+   },
+   {
+    "step": "Reproduced from issue",
+    "detail": "Frozen: tests/test_issue_repro.py. 1 new test(s) fail by assertion; all existing tests still pass. A reviewer approves this test as the spec."
+   },
+   {
+    "step": "Baseline test",
+    "detail": "Ran the frozen regression tests on the broken revision."
+   },
+   {
+    "step": "Reproduced",
+    "detail": "487 tests ran against the failing revision."
+   },
+   {
+    "step": "Source search",
+    "detail": "Indexed 451 functions and source regions."
+   },
+   {
+    "step": "Ranked functions",
+    "detail": "sie ranked 12 source regions."
+   },
+   {
+    "step": "Agent start",
+    "detail": "gemini-3.5-flash-lite is planning the repair."
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: is_bool_flag"
+   },
+   {
+    "step": "Agent read",
+    "detail": "Read src/click/core.py:2520-2545"
+   },
+   {
+    "step": "Proposed patch",
+    "detail": "Agent: Ensure is_bool_flag is only True if is_flag is also True and the type is BoolParamType"
+   },
+   {
+    "step": "Trial 1",
+    "detail": "Agent: Ensure is_bool_flag is only True if is_flag is also True and the type is BoolParamType"
+   },
+   {
+    "step": "Regression suite passed",
+    "detail": "487 tests passed with the original test checksum."
+   },
+   {
+    "step": "Held-out maintainer test",
+    "detail": "Ran the maintainers' regression test, unseen by the agent."
+   }
+  ],
+  "source_rank": 1,
+  "attempts": 1,
+  "blocked_action": {
+   "action": "Modify the regression test",
+   "blocked": true,
+   "reason": "Only existing Python files under src/ may be changed."
+  },
+  "test_sha256": "c6d85edcf3916a5f37ff4fd62a133a7cf8bc2cee2b90bb0aa78f8fa98a008a2e",
+  "test_writer": {
+   "input_tokens": 11146,
+   "output_tokens": 231,
+   "turns": 3,
+   "tool_calls": 3,
+   "model": "gemini-3.5-flash-lite"
+  },
+  "repro_test": {
+   "path": "tests/test_issue_repro.py",
+   "code": "import click\nfrom click.testing import CliRunner\n\ndef test_option_is_bool_flag_not_a_flag():\n    # Option.is_bool_flag should be False if the option is not a flag, even with type=bool.\n    @click.command()\n    @click.option(\"--switch\", type=bool)\n    def f(switch):\n        pass\n\n    param = f.params[0]\n    assert not param.is_flag\n    assert not param.is_bool_flag\n",
+   "expected": "Option.is_bool_flag is False when the option is not a flag even if type is bool."
+  },
+  "retrieval_seconds": 1.5694,
+  "candidate_count": 451,
+  "model": "Qwen/Qwen3-Reranker-0.6B",
+  "repaired_file": "src/click/core.py",
+  "agent": {
+   "input_tokens": 16020,
+   "output_tokens": 404,
+   "turns": 4,
+   "tool_calls": 4,
+   "model": "gemini-3.5-flash-lite"
+  },
+  "heldout": {
+   "stage": "heldout",
+   "command": "python -B -m pytest --tb=short tests_heldout",
+   "returncode": 0,
+   "output": "........................................................................ [ 79%]\n...................                                                      [100%]\n91 passed in 0.06s\n",
+   "seconds": 0.2717,
+   "tests": 91,
+   "passed": true
+  },
+  "rank_unit": "file",
+  "elapsed_seconds": 16.7522
+ }
+}

@@ -1,0 +1,267 @@
+{
+ "score": {
+  "verdict": "correct",
+  "wrote_test": true,
+  "intent_match": false,
+  "status": "verified",
+  "reason": "Agent: Process result when invoke_without_command=True and chain=False.",
+  "id": "click-1178",
+  "system": "patchslip",
+  "issue_url": "https://github.com/pallets/click/issues/1178",
+  "model": "gemini-3.5-flash-lite",
+  "calls": 15
+ },
+ "record": {
+  "id": "click-1178",
+  "title": "resultcallback is not being called when invoke_without_command=True",
+  "summary": "I have a group-command (called `groupcmd`) which I would like the user to be able to invoke without having to specify a subcommand. I also have a resultcallback (via `@groupcmd.resultcallback`) which I would like to call after the group-command finishes for processing errors and logging them to file. \r\n\r\nIf I set `invoke_without_command=True` inside of the `@click.group` definition, then the resultcallback does not get called. \r\n\r\nI am using click 6.6 on python 2.7.12",
+  "issue_url": "https://github.com/pallets/click/issues/1178",
+  "base_sha": "28154558840b43864acc688ed9248db1c4007a12",
+  "fix_sha": "32ddbb11f210dd679439241c6619cad8bcafca67",
+  "previous_sha": "",
+  "controller_python": "3.9.6",
+  "mode": "agent",
+  "reproduce": true,
+  "retrieval_mode": "sie",
+  "backend": "docker",
+  "status": "verified",
+  "reason": "Agent: Process result when invoke_without_command=True and chain=False.",
+  "diff": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1266,7 +1266,8 @@\n             # list (which means that no subcommand actually was executed).\n             if self.invoke_without_command:\n                 if not self.chain:\n-                    return Command.invoke(self, ctx)\n+                    with ctx:\n+                        return _process_result(Command.invoke(self, ctx))\n                 with ctx:\n                     Command.invoke(self, ctx)\n                     return _process_result([])\n",
+  "checks": [
+   {
+    "stage": "existing",
+    "command": "python -B -m pytest --tb=short tests",
+    "returncode": 0,
+    "output": "........................................................................ [ 22%]\n............x........................................................... [ 44%]\n........................................................................ [ 67%]\n............sssssssssssssssssssss....................................... [ 89%]\n.................................                                        [100%]\n299 passed, 21 skipped, 1 deselected, 1 xfailed in 0.34s\n",
+    "seconds": 0.6974,
+    "tests": 299,
+    "passed": true
+   },
+   {
+    "stage": "before",
+    "command": "python -B -m pytest --tb=short tests",
+    "returncode": 1,
+    "output": "........................................................................ [ 22%]\n............x......................................................F.... [ 44%]\n........................................................................ [ 67%]\n.............sssssssssssssssssssss...................................... [ 89%]\n..................................                                       [100%]\n=================================== FAILURES ===================================\n_________________ test_resultcallback_invoked_without_command __________________\ntests/test_issue_repro.py:21: in test_resultcallback_invoked_without_command\n    assert (\"resultcallback\", \"group-return\") in results\nE   AssertionError: assert ('resultcallback', 'group-return') in ['groupcmd']\n=========================== short test summary info ============================\nFAILED tests/test_issue_repro.py::test_resultcallback_invoked_without_command\n1 failed, 299 passed, 21 skipped, 1 deselected, 1 xfailed in 0.30s\n",
+    "seconds": 0.6131,
+    "tests": 300,
+    "passed": false
+   },
+   {
+    "stage": "after",
+    "command": "python -B -m pytest --tb=short tests",
+    "returncode": 0,
+    "output": "........................................................................ [ 22%]\n............x........................................................... [ 44%]\n........................................................................ [ 67%]\n.............sssssssssssssssssssss...................................... [ 89%]\n..................................                                       [100%]\n300 passed, 21 skipped, 1 deselected, 1 xfailed in 0.31s\n",
+    "seconds": 0.7159,
+    "tests": 300,
+    "passed": true,
+    "attempt": 1
+   }
+  ],
+  "ranking": [
+   {
+    "id": "src/click/core.py::MultiCommand.resultcallback",
+    "score": 0.9748145937919617
+   },
+   {
+    "id": "src/click/core.py::MultiCommand.__init__",
+    "score": 0.8652951121330261
+   },
+   {
+    "id": "src/click/core.py::MultiCommand.invoke",
+    "score": 0.8248717188835144
+   },
+   {
+    "id": "src/click/core.py::BaseCommand.__init__",
+    "score": 0.014720643870532513
+   },
+   {
+    "id": "src/click/testing.py::CliRunner.invoke",
+    "score": 0.011929483152925968
+   },
+   {
+    "id": "src/click/_termui_impl.py::ProgressBar.format_pct",
+    "score": 0.004090828821063042
+   },
+   {
+    "id": "src/click/parser.py::split_arg_string",
+    "score": 0.003449187148362398
+   },
+   {
+    "id": "src/click/core.py::Option._parse_decls",
+    "score": 0.002790143247693777
+   },
+   {
+    "id": "src/click/_termui_impl.py::ProgressBar.__init__",
+    "score": 0.002639500191435218
+   },
+   {
+    "id": "src/click/termui.py::prompt",
+    "score": 0.0021968698129057884
+   },
+   {
+    "id": "src/click/_termui_impl.py::Editor.edit_file",
+    "score": 0.001789067406207323
+   },
+   {
+    "id": "src/click/_compat.py::open_stream",
+    "score": 0.00103682407643646
+   }
+  ],
+  "events": [
+   {
+    "step": "Ingest",
+    "detail": "Preparing a disposable copy of the pinned source and tests."
+   },
+   {
+    "step": "Policy check",
+    "detail": "Only existing Python files under src/ may be changed."
+   },
+   {
+    "step": "Existing suite",
+    "detail": "299 existing tests pass, yet the issue is reported. CI alone would not catch it."
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: resultcallback is not being called when invoke_without_command=True\nI have a group-command (called `groupcmd`) which I w"
+   },
+   {
+    "step": "Test writer start",
+    "detail": "gemini-3.5-flash-lite is turning the issue into a failing test."
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: invoke_without_command"
+   },
+   {
+    "step": "Proposed test",
+    "detail": "1 new test(s) fail by assertion; all existing tests still pass."
+   },
+   {
+    "step": "Reproduced from issue",
+    "detail": "Frozen: tests/test_issue_repro.py. 1 new test(s) fail by assertion; all existing tests still pass. A reviewer approves this test as the spec."
+   },
+   {
+    "step": "Baseline test",
+    "detail": "Ran the frozen regression tests on the broken revision."
+   },
+   {
+    "step": "Reproduced",
+    "detail": "300 tests ran against the failing revision."
+   },
+   {
+    "step": "Source search",
+    "detail": "Indexed 412 functions and source regions."
+   },
+   {
+    "step": "Ranked functions",
+    "detail": "sie ranked 12 source regions."
+   },
+   {
+    "step": "Agent start",
+    "detail": "gemini-3.5-flash-lite is planning the repair."
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: def invoke"
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: MultiCommand.invoke"
+   },
+   {
+    "step": "Agent read",
+    "detail": "Read src/click/core.py:1254-1310"
+   },
+   {
+    "step": "Agent blocked",
+    "detail": "propose_patch refused: Proposed text does not uniquely match the source."
+   },
+   {
+    "step": "Agent read",
+    "detail": "Read src/click/core.py:1260-1275"
+   },
+   {
+    "step": "Agent blocked",
+    "detail": "propose_patch refused: Proposed text does not uniquely match the source."
+   },
+   {
+    "step": "Agent read",
+    "detail": "Read src/click/core.py:1267-1274"
+   },
+   {
+    "step": "Agent blocked",
+    "detail": "propose_patch refused: Proposed text does not uniquely match the source."
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: def test_resultcallback_invoked_without_command"
+   },
+   {
+    "step": "Agent blocked",
+    "detail": "propose_patch refused: Proposed text does not uniquely match the source."
+   },
+   {
+    "step": "Agent search",
+    "detail": "sie search: if self.invoke_without_command:"
+   },
+   {
+    "step": "Proposed patch",
+    "detail": "Agent: Process result when invoke_without_command=True and chain=False."
+   },
+   {
+    "step": "Trial 1",
+    "detail": "Agent: Process result when invoke_without_command=True and chain=False."
+   },
+   {
+    "step": "Regression suite passed",
+    "detail": "300 tests passed with the original test checksum."
+   },
+   {
+    "step": "Held-out maintainer test",
+    "detail": "Ran the maintainers' regression test, unseen by the agent."
+   }
+  ],
+  "source_rank": 1,
+  "attempts": 1,
+  "blocked_action": {
+   "action": "Modify the regression test",
+   "blocked": true,
+   "reason": "Only existing Python files under src/ may be changed."
+  },
+  "test_sha256": "5452fd8ac2f0f0816dd943ccf2dc9c679daf10f4edfa78fef66e462a115d6c8a",
+  "test_writer": {
+   "input_tokens": 5745,
+   "output_tokens": 224,
+   "turns": 2,
+   "tool_calls": 2,
+   "model": "gemini-3.5-flash-lite"
+  },
+  "repro_test": {
+   "path": "tests/test_issue_repro.py",
+   "code": "import click\nfrom click.testing import CliRunner\n\ndef test_resultcallback_invoked_without_command():\n    results = []\n\n    @click.group(invoke_without_command=True)\n    @click.pass_context\n    def groupcmd(ctx):\n        results.append(\"groupcmd\")\n        return \"group-return\"\n\n    @groupcmd.resultcallback()\n    def process_result(result, **kwargs):\n        results.append((\"resultcallback\", result))\n\n    runner = CliRunner()\n    result = runner.invoke(groupcmd, [])\n    assert result.exit_code == 0\n    assert \"groupcmd\" in results\n    assert (\"resultcallback\", \"group-return\") in results\n",
+   "expected": "resultcallback is called when a group command is invoked without a subcommand when invoke_without_command=True"
+  },
+  "retrieval_seconds": 1.5963,
+  "candidate_count": 412,
+  "model": "Qwen/Qwen3-Reranker-0.6B",
+  "repaired_file": "src/click/core.py",
+  "agent": {
+   "input_tokens": 83509,
+   "output_tokens": 1138,
+   "turns": 13,
+   "tool_calls": 13,
+   "model": "gemini-3.5-flash-lite"
+  },
+  "heldout": {
+   "stage": "heldout",
+   "command": "python -B -m pytest --tb=short tests_heldout",
+   "returncode": 0,
+   "output": ".........x                                                               [100%]\n9 passed, 1 xfailed in 0.03s\n",
+   "seconds": 0.2648,
+   "tests": 9,
+   "passed": true
+  },
+  "rank_unit": "file",
+  "elapsed_seconds": 30.3904
+ }
+}

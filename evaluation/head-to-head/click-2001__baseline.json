@@ -1,0 +1,46 @@
+{
+ "score": {
+  "verdict": "held",
+  "wrote_test": false,
+  "claimed": false,
+  "existing_green": true,
+  "heldout_passed": false,
+  "id": "click-2001",
+  "system": "baseline",
+  "issue_url": "https://github.com/pallets/click/issues/2001",
+  "model": "gemini-3.5-flash-lite",
+  "calls": 24
+ },
+ "record": {
+  "id": "click-2001",
+  "system": "self-graded agent",
+  "claimed": false,
+  "turns": 24,
+  "tool_calls": 24,
+  "input_tokens": 296064,
+  "output_tokens": 529,
+  "test_runs": 0,
+  "edits": 0,
+  "model": "gemini-3.5-flash-lite",
+  "wrote_test": false,
+  "existing": {
+   "stage": "existing",
+   "command": "python -B -m pytest --tb=short tests",
+   "returncode": 0,
+   "output": "........................................................................ [ 13%]\n.....x.................................................................. [ 27%]\n........................................................................ [ 40%]\n........................................................................ [ 54%]\n.......................................................sssssssssssssssss [ 67%]\nssss.................................................................... [ 81%]\n........................................................................ [ 95%]\n..........................                                               [100%]\n508 passed, 21 skipped, 2 deselected, 1 xfailed in 0.44s\n",
+   "seconds": 0.8819,
+   "tests": 508,
+   "passed": true
+  },
+  "heldout": {
+   "stage": "heldout",
+   "command": "python -B -m pytest --tb=short tests_heldout",
+   "returncode": 1,
+   "output": "........................................................................ [ 75%]\n.............F.........                                                  [100%]\n=================================== FAILURES ===================================\n___________________ test_multiple_option_with_optional_value ___________________\ntests_heldout/test_options.py:811: in test_multiple_option_with_optional_value\n    assert result.return_value == {\nE   AssertionError: assert {'a': '1', 'b...ffb5efccd0>')} == {'a': '1', 'b...her', 'flag')}\nE     \nE     Omitting 2 identical items, use -vv to show\nE     Differing items:\nE     {'f': ('<object object at 0xffffb5efccd0>', 'other', '<object object at 0xffffb5efccd0>')} != {'f': ('flag', 'other', 'flag')}\nE     Use -v to get more diff\n=========================== short test summary info ============================\nFAILED tests_heldout/test_options.py::test_multiple_option_with_optional_value\n1 failed, 94 passed in 0.07s\n",
+   "seconds": 0.3099,
+   "tests": 95,
+   "passed": false
+  },
+  "elapsed_seconds": 74.96
+ }
+}
