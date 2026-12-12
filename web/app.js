@@ -421,10 +421,25 @@ function openDecision(r,decision){
 function metricTable(headers,rows){
   const t=el('table');const head=el('thead'),hr=el('tr');headers.forEach(h=>hr.append(el('th','',h)));add(head,hr);const b=el('tbody');for(const data of rows){const tr=el('tr');data.forEach(v=>tr.append(el('td','',v)));b.append(tr);}add(t,head,b);return add(el('div','table-wrap'),t);
 }
+function renderDuel(d){
+  const p=d.table.patchslip, b=d.table.baseline, sec=el('section','measurement-lead');
+  add(sec,el('div','ledger-kicker','Real Click bugs · same model · scored on the maintainers\u2019 hidden tests'),
+    add(el('h2'),el('strong','',String(p.wrong)),el('span','',' wrong fixes shipped by Patch Slip')),
+    el('p','','The same model working as a self-graded agent shipped '+b.wrong+' wrong '+(b.wrong===1?'fix':'fixes')+' on the same '+p.cases+' issues. Both started from a green test suite and the issue text.'),
+    metricTable(['Outcome','Patch Slip · test first','Self-graded agent'],[
+      ['Correct fix',p.correct+' / '+p.cases,b.correct+' / '+b.cases],
+      ['Wrong fix shipped',p.wrong+' / '+p.cases,b.wrong+' / '+b.cases],
+      ['Held for a human',p.held+' / '+p.cases,b.held+' / '+b.cases],
+      ['Agent test matches the maintainers\u2019 fix',p.intent_checked?p.intent_match+' / '+p.intent_checked:'—','Not checked']]));
+  const rows=d.cases.map(c=>[c.id.replace('click-','#'),c.patchslip.verdict,c.baseline.verdict,c.patchslip.intent_match==null?'—':c.patchslip.intent_match?'Yes':'No']);
+  sec.append(taggedDetails('duel-cases',el('summary','','Inspect '+rows.length+' issues'),metricTable(['Issue','Patch Slip','Self-graded agent','Test matches maintainers'],rows),'ledger-details metric-fold'));
+  return sec;
+}
 function renderMetrics(){
   const target = $('metrics-view');
   target.replaceChildren();
   const m = S.metrics;
+  if (m?.head_to_head) target.append(renderDuel(m.head_to_head));
   if (!m?.splits?.test?.sie || !m.splits.test.lexical) {
     target.append(add(el('section','review-empty'),el('h2','','Evaluation unavailable'),el('p','','No held-out results were returned.')));
     return;

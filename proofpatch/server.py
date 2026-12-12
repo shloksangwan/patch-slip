@@ -35,7 +35,15 @@ def case_list(jobs):
 
 def metrics():
     file=ROOT/"eval/metrics.json"
-    return json.loads(file.read_text()) if file.is_file() else {"status":"unavailable"}
+    data=json.loads(file.read_text()) if file.is_file() else {"status":"unavailable"}
+    duel=ROOT/"evaluation/head-to-head/summary.json"
+    if duel.is_file():
+        summary=json.loads(duel.read_text())
+        keep=("verdict","wrote_test","intent_match","issue_url","model")
+        data["head_to_head"]={"table":summary["table"],"cases":[
+            {"id":cid,**{s:{k:row[s].get(k) for k in keep} for s in ("patchslip","baseline")}}
+            for cid,row in sorted(summary["cases"].items())]}
+    return data
 
 
 class Service(ThreadingHTTPServer):
