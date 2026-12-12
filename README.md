@@ -7,6 +7,18 @@ Proof: The review record shows the tests and actions actually observed, includin
 
 **Can a patch fix the reported bug and still be wrong to ship?** In Click issue #1831, a developer wanted an unwanted blank line removed from command help. Patch Slip repairs the output. Four focused checks turn green. An existing upstream test then fails because it explicitly requires that blank line. Patch Slip holds the change and shows the maintainer both expectations.
 
+## Finals update: a live repair agent
+
+The original submission is tagged [`submission-2026-12-07`](https://github.com/shloksangwan/patch-slip/tree/submission-2026-12-07). Since then:
+
+- **An LLM proposes, Patch Slip proves.** A tool-calling agent (free Gemini Flash tier, any OpenAI-compatible model) searches the code with SIE, reads source and proposes a patch. Every proposal runs through the same frozen-test verifier. The agent can also give up, which is how it abstains. Model-written code only runs inside a container.
+- **Break it.** Pick one of 40 vetted one-line bugs and plant it live in Click. Click's own 590-test pytest suite catches it. The agent is told only that tests fail, not where.
+- **Approval opens a real pull request**, on our fork of Click only (upstream is refused in code). The planted bug is its own commit, so the PR shows only the repair, with the failing tests before and the patch. One PR per patch hash, at most 20 a day. Example: [shloksangwan/click#2](https://github.com/shloksangwan/click/pull/2).
+- **SIE in three places:** Qwen3-Reranker ranks code, Qwen3.5-4B extracts the failing test, exception and frame from a raw CI log with a cited line for each, and Qwen3Guard checks every outgoing message (English and Hindi).
+- **Two more real Click bugs** with no earlier good version to roll back to: [#2500](https://github.com/pallets/click/issues/2500) and [#2581](https://github.com/pallets/click/issues/2581).
+
+**Measured** (gemini-3.5-flash-lite pinned, two rounds, 51 completed agent runs): 44 reached the right decision and 7 gave up and said so. **0 wrong verdicts, 0 test edits accepted.** Per case: #1925 11/11 verified, #2236 11/11, #2581 12/12, #1831 6/6 held (correct), #2500 4/11 verified and the rest abstained. With the agent free to search, repair success was the same with SIE or BM25 ranking (22/25 vs 22/26); SIE's gain shows in ranking (7 of 16 held-out queries first, vs 5). [Raw results](evaluation/agent-compare-v2-code-previews.json) · [Finals pitch](docs/pitch.md)
+
 [View the five-slide judge deck](demo/patch-slip.pdf) or [download the PowerPoint](demo/patch-slip.pptx).
 
 **Try it online:** [live Command Center](https://proofpatch-review.onrender.com) (click *Run judge demo*; free host, first load can take about a minute to wake) · [recorded evidence report](https://shloksangwan.github.io/patch-slip/) (static, always available).
@@ -99,9 +111,9 @@ The package importer reads Python source under the selected package directory. P
 | Read pinned package source, earlier source and test output | Retrieval does not receive later fixes or evaluation labels. Hosted SIE receives the query and candidate snippets. Use self-hosted SIE for local processing. |
 | Edit an existing Python file under `src/` | The controller validates the destination and blocks edits to tests, paths outside the tree and symlink escapes. Each audit records a deliberate probe that tries to select a test file for editing and is rejected. |
 | Run a fixed unittest command | Trusted bundled history cases can use the local interpreter. Imported projects and generated patches use Docker with networking disabled, read-only mounts, dropped capabilities and CPU, process and memory limits. |
-| Produce evidence for approval | The controller writes reports and exposes the diff for review. It has no publish, push, merge or deployment action. |
+| Produce evidence for approval | The controller writes reports and exposes the diff for review. After a human approves, it can open one pull request on the configured fork (`PROOFPATCH_PR_REPO`), never on the upstream project. It has no merge, push-to-default-branch or deployment action. |
 
-The optional `--strategy model` requests one edit from a SIE generation model. Set `SIE_REPAIR_MODEL` to a model your endpoint serves and pull the Docker image first. Its proposal format has automated tests. The reported hackathon results use the history strategy. Cases were selected for history-based repair, and a maintainer supplies the earlier revision. Performance on arbitrary CI failures remains unmeasured.
+The optional `--strategy model` requests one edit from a SIE generation model. Set `SIE_REPAIR_MODEL` to a model your endpoint serves and pull the Docker image first. Its proposal format has automated tests. The original submission's results use the history strategy; the finals numbers above use the `--strategy agent` path. Cases were selected from Click's history, and performance on arbitrary CI failures remains unmeasured.
 
 The [model inventory](docs/models.md) distinguishes measured local inference, hosted alternatives, optional intake and message checks, and the generation path.
 
