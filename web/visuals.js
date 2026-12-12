@@ -41,7 +41,7 @@
     const caseStarted = !!(record || last(/^(Ingest|Recorded baseline)$/i));
     const rankingSeen = !!(record?.ranking?.length || retrieval);
     const rankState = rankingSeen ? 'Ranked' : scoring ? 'Scored' : last(/^Source search$/i) ? 'Searching' : 'Waiting';
-    const originalFailed = baseline && baseline.returncode===1 && baseline.tests>0 && /(?:FAIL|ERROR):/.test(baseline.output || '');
+    const originalFailed = baseline && baseline.returncode===1 && baseline.tests>0 && /(?:FAIL|ERROR):|\bFAILED\b|\b\d+ failed\b/.test(baseline.output || '');
     const source = record?.base_sha || last(/^Ingest$/i)?.data?.revision;
     const list = node('ol','cv-steps');
     const stages = [
