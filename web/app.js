@@ -177,9 +177,9 @@ function checksView(r){
 }
 function diffBlock(diff){const pre=el('pre','diff');pre.tabIndex=0;for(const l of diff.split('\n'))pre.append(el('span',l.startsWith('@@')?'hunk':l.startsWith('+')&&!l.startsWith('+++')?'plus':l.startsWith('-')&&!l.startsWith('---')?'minus':'',l||' '));return pre;}
 function patchView(r){
-  if(!r?.diff)return el('p','empty','No candidate diff is available.');
   const body=el('div');
-  if(r.repro_test)add(body,add(el('div','padded'),el('h4','','Test written from the issue'),el('p','hint','Frozen before the fix. Approval covers this test and the patch.'+(r.repro_test.expected?' Expected: '+r.repro_test.expected:''))),el('pre','terminal',r.repro_test.code));
+  if(r?.repro_test)add(body,add(el('div','padded'),el('h4','','Test written from the issue'),el('p','hint',(r.diff?'Frozen before the fix. Approval covers this test and the patch.':'Frozen and failing on today\'s code. No fix passed it, so nothing ships.')+(r.repro_test.expected?' Expected: '+r.repro_test.expected:''))),el('pre','terminal',r.repro_test.code));
+  if(!r?.diff)return add(body,el('p','empty','No candidate diff is available.'));
   add(body,diffBlock(r.diff),add(el('div','padded'),action('Download diff',()=>download(r.id+'.patch',r.diff),'tiny'),el('p','hint trust','Base '+(r.base_sha||'unspecified')+' · human review required.')));return body;
 }
 function recordView(r,events){
